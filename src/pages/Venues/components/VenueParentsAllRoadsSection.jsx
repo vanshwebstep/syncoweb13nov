@@ -132,7 +132,7 @@ export function VenueParentsAllRoadsSection() {
                   src={swoosh}
                   alt=""
                   aria-hidden="true"
-                  className="absolute left-0 -bottom-2 w-full h-auto pointer-events-none select-none"
+                  className="absolute left-0 -bottom-1.5 lg:-bottom-2 w-full h-[5px] sm:h-[7px] lg:h-auto object-fill pointer-events-none select-none"
                 />
               </span>
             </h2>

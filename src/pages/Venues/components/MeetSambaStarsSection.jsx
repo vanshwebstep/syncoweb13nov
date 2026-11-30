@@ -106,7 +106,12 @@ export function MeetSambaStarsSection({ onBookTrial }) {
               </span>
               <span className="gasoek relative inline-block text-[#FFDE14] text-[34px] sm:text-[42px] lg:text-[48px] mt-1">
                 See you {dayName}!
-                <img src={WHITELINE} alt="" aria-hidden="true" className="absolute left-0 -bottom-1 w-full h-auto pointer-events-none select-none" />
+                <img
+                  src={WHITELINE}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute left-0 -bottom-1 w-[210px] sm:w-[260px] lg:w-full max-w-full h-[5px] sm:h-[7px] lg:h-auto object-fill pointer-events-none select-none"
+                />
               </span>
             </h2>
 

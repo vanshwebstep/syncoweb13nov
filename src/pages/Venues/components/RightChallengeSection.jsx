@@ -105,7 +105,12 @@ export function RightChallengeSection() {
               <span className="recline block font-bold text-[#042C89] text-[34px] sm:text-[36px] lg:text-[40px]">The right challenge</span>
               <span className="gasoek relative inline-block text-[#0DD180] text-[34px] sm:text-[42px] lg:text-[50px] mt-1">
                 at every stage.
-                <img src={SWOOSH} alt="" aria-hidden="true" className="absolute left-0 -bottom-2 w-full h-auto pointer-events-none select-none" />
+                <img
+                  src={SWOOSH}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute left-0 -bottom-1.5 lg:-bottom-2 w-[210px] sm:w-[260px] lg:w-full max-w-full h-[5px] sm:h-[7px] lg:h-auto object-fill pointer-events-none select-none"
+                />
               </span>
             </h2>
 

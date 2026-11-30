@@ -18,7 +18,7 @@ import { useToast } from "../../../components/common/Toaster";
 import { fetchVenues } from "../../../services/venueService";
 
 const BASE = "https://webstepdev.com/demo/syncoWebsiteImages";
-const BG_DESKTOP = `${BASE}/coaches/ready-image.png`; // dark blue pattern + green wave
+const BG_DESKTOP = `${BASE}/one-to-one/bookingbg.png`; // dark blue pattern + green wave
 const BG_MOBILE = `${BASE}/coaches/ready-image-mobile.png`;
 const COACH_IMG = `${BASE}/holiday-camps/sambacoachimg.png`;
 const WHITELINE = `${BASE}/roadtorio/whiteline.png`;

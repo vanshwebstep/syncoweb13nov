@@ -285,8 +285,12 @@ export function transformApiVenue(raw) {
   const primaryDayLower = (primaryDay || '').toLowerCase();
   const dayIndex = DAY_NAME_TO_INDEX[primaryDayLower] != null ? DAY_NAME_TO_INDEX[primaryDayLower] : 6;
 
-  // NOTE: API's distanceMiles is NOT reliable (backend has no user location -> 10000+ mi).
-  // Distance is calculated client side via withDistance().
+  const apiDistance =
+    raw.distanceMiles != null && Number.isFinite(Number(raw.distanceMiles))
+      ? Number(raw.distanceMiles)
+      : null;
+  const apiDistanceDisplay = apiDistance != null ? `${apiDistance.toFixed(1)} mi` : '-';
+
   return {
     id: venueIdStr,
     venueId: rawId,
@@ -304,9 +308,9 @@ export function transformApiVenue(raw) {
     parkingNote: raw.parkingNote || '',
     hasParking: Boolean(raw.hasParking),
     isCongested: Boolean(raw.isCongested),
-    distanceMiles: null,
-    distanceDisplay: '-',
-    mapDistanceDisplay: '-',
+    distanceMiles: apiDistance,
+    distanceDisplay: apiDistanceDisplay,
+    mapDistanceDisplay: apiDistanceDisplay,
     parkingInfo,
     schedule: {
       day: primaryDay,

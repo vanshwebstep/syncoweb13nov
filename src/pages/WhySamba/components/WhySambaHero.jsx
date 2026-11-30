@@ -31,18 +31,18 @@ export function WhySambaHero() {
             Bring back
           </h2>
 
-        <h1 className="gasoek  text-[#042C89] text-[40px] md:text-[44px] lg:text-[60px] xl:text-[70px] 2xl:text-[88px] leading-[1] md:leading-[0.95] tracking-[1.57px] mt-1 mb-6">
-  the beautiful <br />
-  <span className="relative inline-block">
-    game
-    <img
-      src={yellowUnderline}
-      alt=""
-      aria-hidden="true"
-      className="absolute left-0 -bottom-2 md:-bottom-10 w-[100%] h-auto  object-contain pointer-events-none"
-    />
-  </span>
-</h1>
+          <h1 className="gasoek  text-[#042C89] text-[40px] md:text-[44px] lg:text-[60px] xl:text-[70px] 2xl:text-[88px] leading-[1] md:leading-[0.95] tracking-[1.57px] mt-1 mb-6">
+            the beautiful <br />
+            <span className="relative inline-block">
+              game
+              <img
+                src={yellowUnderline}
+                alt=""
+                aria-hidden="true"
+                className="absolute left-0 -bottom-2 md:-bottom-10 w-[100%] h-auto  object-contain pointer-events-none"
+              />
+            </span>
+          </h1>
 
           <p className="poppins mt-14 text-[#042C89] font-semibold text-[14px] md:text-[15.5px] lg:text-[17px] xl:text-[22px] leading-[1.4] md:max-w-[340px] lg:max-w-[500px] xl:max-w-[55%]">
             Somewhere along the way, children’s football lost a little <br className="hidden lg:block" /> of what made so many of us fall in love with it.

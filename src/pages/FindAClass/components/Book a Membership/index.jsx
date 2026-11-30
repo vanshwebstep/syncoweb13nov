@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Clock, Check } from 'lucide-react';
 import { Container } from '../../../../components/common/Container';
@@ -267,13 +267,13 @@ export function BookMembershipPage() {
     }
   };
 
-  const updateChildData = (index, data) => {
+  const updateChildData = useCallback((index, data) => {
     setChildrenData((prev) => {
       const updated = [...prev];
       updated[index] = { ...updated[index], ...data };
       return updated;
     });
-  };
+  }, []);
 
   const updateParentData = (data) => {
     setParentData((prev) => ({ ...prev, ...data }));
@@ -591,6 +591,7 @@ export function BookMembershipPage() {
               {typeof currentStep === 'string' &&
                 currentStep.startsWith('child-') && (
                   <Step4ChildDetails
+                    key={currentStep}
                     childIndex={parseInt(currentStep.split('-')[1], 10)}
                     totalChildren={childrenCount}
                     childData={childrenData[parseInt(currentStep.split('-')[1], 10)]}

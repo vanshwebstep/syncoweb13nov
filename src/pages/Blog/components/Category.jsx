@@ -169,31 +169,36 @@ export function Category() {
                       {post.title}
                     </Link>
 
-                    <p className="mt-2 line-clamp-2 text-[14px] font-normal leading-[1.5] text-[#475569]">
+                    <p className="mt-2 mb-6 line-clamp-2 text-[14px] font-normal leading-[1.5] text-[#475569]">
                       {excerpt}
                     </p>
 
                     <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#EAEFF7] pt-4 mt-5">
-                      <div className="flex min-w-0 flex-wrap items-center gap-2">
+                      <div className="flex min-w-0 flex-wrap items-center gap-4">
                         <span
-                          className={`rounded-full px-3 py-1 text-[11.5px] font-semibold ${
+                          className={`rounded-full px-3 py-1 text-[11.5px] font-bold ${
                             TAG_STYLES[tag] || 'bg-[#DDF7E8] text-[#042C89]'
                           }`}
                         >
                           {tag}
                         </span>
-                        <span className="text-[12.5px] font-medium text-[#64748B]">
+                        <span className="text-[12.5px] font-bold text-[#64748B]">
                           {date} · {readTime}
                         </span>
                       </div>
 
-                      <Link
-                        to={link}
-                        aria-label={`Read ${post.title}`}
-                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#DCEEFB] text-[#042C89] transition-colors hover:bg-[#042C89] hover:text-white"
-                      >
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
+                <Link
+  to={link}
+  aria-label={`Read ${post.title}`}
+  className="flex h-6 w-6 shrink-0 p-1 items-center justify-center rounded-full bg-[#DCEEFB] transition-colors hover:bg-[#DCEEFB]"
+>
+  <img
+    src="https://webstepdev.com/demo/syncoWebsiteImages/arrowr.svg"
+    alt=""
+    aria-hidden="true"
+    className="h-3.5 w-3.5 object-contain"
+  />
+</Link>
                     </div>
                   </div>
                 </article>

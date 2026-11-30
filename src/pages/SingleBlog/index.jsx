@@ -6,6 +6,7 @@ import { VenueProvider } from '../Venues/VenueContext';
 import { Category } from './components/Category';
 import { Community } from './components/Community';
 import { Faq } from './components/Faq';
+import { MoreForParents } from './components/MoreForParents'
 import { MorePosts } from './components/Morepost';
 import textureBg from 'https://webstepdev.com/demo/syncoWebsiteImages/texture.png';
 import { FooterBottom } from '../Contact/components';
@@ -105,14 +106,14 @@ export function SingleBlog() {
 
         {/* 3rd Section - FAQs */}
         <Faq faqs={blog?.faqs} blogTitle={blog?.title} faqTitle={blog?.faqTitle} />
-
+{/* <MoreForParents category="Parents" currentId={blog?.id} /> */}
         {/* 4th Section - More posts */}
         <MorePosts currentSlug={slug} category={blog?.category || blog?.tags?.[0]} />
 
 {/* 5th Section - Newsletter + social bar */}
 <Community />
 
-<FooterBottom />
+
 
       </div>
     </VenueProvider>

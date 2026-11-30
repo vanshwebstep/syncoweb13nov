@@ -4,6 +4,7 @@ import {
   Calendar as CalendarIcon, 
   User, 
   Check, 
+  PhoneCallIcon,
   MessageCircle
 } from 'lucide-react';
 
@@ -38,7 +39,7 @@ export function BookingSidebar({
 const map = `${IMG_BASE}/map_3.png`;
 const calc = `${IMG_BASE}/calc_2.png`;
 const user = `${IMG_BASE}/user.png`;
-const chat = `${IMG_BASE}/chat.png`;
+// const chat = `${IMG_BASE}/call.png`;
 
   return (
     <aside className="w-full">
@@ -77,7 +78,7 @@ const chat = `${IMG_BASE}/chat.png`;
             </div>
             <div>
               {isDateConfirmed && selectedDate ? (
-                <span className="font-bold text-[#797A88] text-[15px]">
+                <span className="font-bold text-[#042C89] text-[15px]">
                   {selectedDate.fullDate || selectedDate.date || 'Saturday 24 October'}
                 </span>
               ) : (
@@ -111,10 +112,10 @@ const chat = `${IMG_BASE}/chat.png`;
                   <div className="min-w-0 flex-1">
                     {hasData ? (
                       <>
-                        <div className="font-bold text-[#797A88] text-[15px] sm:text-[15px] leading-tight truncate">
+                        <div className="font-bold text-[#042C89] text-[15px] sm:text-[15px] leading-tight truncate">
                           {child.firstName}
                         </div>
-                        <div className="text-[12px] text-[#797A88] font-regular leading-none mt-0.5 truncate">
+                        <div className="text-[12px] text-[#34353B] font-regular leading-none mt-0.5 truncate">
                           {child.ageGroupText || `${child.age || '5'} Years · 7:15 – 8:15am`}
                         </div>
                       </>
@@ -166,8 +167,9 @@ const chat = `${IMG_BASE}/chat.png`;
           rel="noreferrer"
           className="flex items-center gap-2 font-bold text-[#042C89] hover:text-[#00D084] transition-colors"
         >
-          <img src={chat} alt="whatsapp for chat" className="w-4 " />
-          <span>Questions? WhatsApp us</span>
+          <PhoneCallIcon className='w-4 h-4' />
+          {/* <img src={chat} alt="whatsapp for chat" className="w-4 " /> */}
+          <span>Questions? Call us</span>
         </a>
 
         <a 

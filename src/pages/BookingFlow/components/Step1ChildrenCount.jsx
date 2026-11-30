@@ -78,7 +78,7 @@ export function Step1ChildrenCount({
       </div>
 
       {/* Pre-selected Notification Banner */}
-      <div className="bg-[#EEF1F8] rounded-[20px] p-4 py-3 flex items-center gap-3.5 ">
+      {/* <div className="bg-[#EEF1F8] rounded-[20px] p-4 py-3 flex items-center gap-3.5 ">
         <div className="w-7 h-7 rounded-full bg-[#34353B] text-white flex items-center justify-center shrink-0">
           <Info className="w-4 h-4 stroke-[3.5]" />
         </div>
@@ -88,7 +88,7 @@ export function Step1ChildrenCount({
           </strong>{' '}
           <span className="font-normal text-[#34353B] block">Each child gets their own age group.</span>
         </div>
-      </div>
+      </div> */}
 
       {/* Desktop / Tablet Navigation Buttons Row */}
       <div className="hidden sm:flex items-center justify-between pt-6  border-t border-[#E4E9F4]">

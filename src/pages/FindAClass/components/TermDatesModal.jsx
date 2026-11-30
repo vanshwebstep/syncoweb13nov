@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { Calendar, ChevronLeft, ChevronRight, ChevronDown, ChevronUp } from 'lucide-react';
 import { ModalShell } from './ModalShell';
 
@@ -56,12 +56,22 @@ function buildTerm(term, dow) {
   const end = toDate(term.endDate || term.end);
   if (!start || !end) return null;
 
+  const excludedFromMap = [];
+  const notAvailable = (term.exclusionDates || []).map(toDate).filter(Boolean);
+
   let sessions = [];
   if (Array.isArray(term.sessionsMap) && term.sessionsMap.length > 0) {
-    sessions = term.sessionsMap
-      .map((s) => toDate(s.sessionDate))
-      .filter(Boolean)
-      .sort((a, b) => a - b);
+    term.sessionsMap.forEach((s) => {
+      const dt = toDate(s?.sessionDate || s?.date || s);
+      if (!dt) return;
+      const status = String(s?.status || '').toLowerCase();
+      if (s?.isAvailable === false || status === 'cancelled' || status === 'excluded' || status === 'unavailable') {
+        excludedFromMap.push(dt);
+      } else {
+        sessions.push(dt);
+      }
+    });
+    sessions.sort((a, b) => a - b);
   } else {
     const d = new Date(start);
     while (d.getDay() !== dow) d.setDate(d.getDate() + 1);
@@ -71,22 +81,26 @@ function buildTerm(term, dow) {
     }
   }
 
-  const half = (term.exclusionDates || [])
-    .map(toDate)
-    .filter(Boolean);
+  const allNotAvailable = [...notAvailable, ...excludedFromMap];
+  sessions = sessions.filter((s) => !allNotAvailable.some((ex) => same(ex, s)));
 
   const totalSessions =
     term.totalSessions != null
       ? term.totalSessions
       : sessions.length;
 
-  return { start, end, sessions, half, totalSessions };
+  return { start, end, sessions, notAvailable: allNotAvailable, totalSessions, dow };
 }
 
-function TermCalendar({ built, dow, today }) {
+function TermCalendar({ built, today }) {
   const next = built.sessions.find((s) => s >= today);
   const initial = today >= built.start && today <= built.end ? today : built.start;
   const [cursor, setCursor] = useState(new Date(initial.getFullYear(), initial.getMonth(), 1));
+
+  useEffect(() => {
+    const init = today >= built.start && today <= built.end ? today : built.start;
+    setCursor(new Date(init.getFullYear(), init.getMonth(), 1));
+  }, [built.start, built.end, today]);
 
   const first = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
   const offset = (first.getDay() + 6) % 7;
@@ -98,7 +112,7 @@ function TermCalendar({ built, dow, today }) {
   const minM = built.start.getFullYear() * 12 + built.start.getMonth();
   const maxM = built.end.getFullYear() * 12 + built.end.getMonth();
   const curM = cursor.getFullYear() * 12 + cursor.getMonth();
-  const dowCol = (dow + 6) % 7;
+  const dowCol = (built.dow + 6) % 7;
 
   return (
     <div>
@@ -146,39 +160,40 @@ function TermCalendar({ built, dow, today }) {
         {cells.map((date, i) => {
           if (!date) return <span key={i} className="w-9 h-9 mx-auto" />;
 
+          const isNotAvailable = built.notAvailable.some((s) => same(s, date));
           const isSession = built.sessions.some((s) => same(s, date));
-          const isHalf = built.half.some((s) => same(s, date));
           const isNext = next && same(next, date);
           const isToday = same(date, today);
           const inTerm = date >= built.start && date <= built.end;
+          const todayRing = isToday ? 'ring-2 ring-[#00A3E0] ring-offset-2' : '';
 
           let cellNode;
 
-          if (isNext) {
+          if (isNotAvailable) {
             cellNode = (
-              <span className="w-9 h-9 mx-auto rounded-full bg-[#00D084] text-[#042C89] font-bold flex items-center justify-center text-[13px] shadow-sm">
+              <span className={`relative w-9 h-9 mx-auto rounded-full border border-[#D0DBEA] text-[#797A88] font-bold flex items-center justify-center text-[13px] overflow-hidden ${todayRing}`}>
+                <svg className="absolute inset-0 w-full h-full text-[#94A3B8]" viewBox="0 0 36 36">
+                  <line x1="6" y1="30" x2="30" y2="6" stroke="currentColor" strokeWidth="1.5" />
+                </svg>
+                <span className="relative z-10">{date.getDate()}</span>
+              </span>
+            );
+          } else if (isNext) {
+            cellNode = (
+              <span className={`w-9 h-9 mx-auto rounded-full bg-[#00D084] text-[#042C89] font-bold flex items-center justify-center text-[13px] shadow-sm ${todayRing}`}>
                 {date.getDate()}
               </span>
             );
           } else if (isSession && date < today) {
             cellNode = (
-              <span className="w-9 h-9 mx-auto rounded-full bg-[#EEF3FB] text-[#64748B] font-bold flex items-center justify-center text-[13px]">
+              <span className={`w-9 h-9 mx-auto rounded-full bg-[#EEF3FB] text-[#64748B] font-bold flex items-center justify-center text-[13px] ${todayRing}`}>
                 {date.getDate()}
               </span>
             );
           } else if (isSession) {
             cellNode = (
-              <span className="w-9 h-9 mx-auto rounded-full bg-[#042C89] text-white font-bold flex items-center justify-center text-[13px]">
+              <span className={`w-9 h-9 mx-auto rounded-full bg-[#042C89] text-white font-bold flex items-center justify-center text-[13px] ${todayRing}`}>
                 {date.getDate()}
-              </span>
-            );
-          } else if (isHalf) {
-            cellNode = (
-              <span className="relative w-9 h-9 mx-auto rounded-full border border-[#D0DBEA] text-[#797A88] font-bold flex items-center justify-center text-[13px] overflow-hidden">
-                <svg className="absolute inset-0 w-full h-full text-[#94A3B8]" viewBox="0 0 36 36">
-                  <line x1="6" y1="30" x2="30" y2="6" stroke="currentColor" strokeWidth="1.5" />
-                </svg>
-                <span className="relative z-10">{date.getDate()}</span>
               </span>
             );
           } else if (isToday) {
@@ -204,26 +219,30 @@ function TermCalendar({ built, dow, today }) {
       </div>
 
       {/* Legend */}
-      <div className="flex items-center justify-between border-t border-[#E2E8F0] mt-5 pt-3.5 px-2 text-[12px] font-bold text-[#061838]">
-        <span className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-[#E2E8F0] mt-5 pt-3.5 px-1 text-[11.5px] sm:text-[12px] font-bold text-[#061838]">
+        <span className="flex items-center gap-1.5">
           <span className="w-3 h-3 rounded-full bg-[#EEF3FB] border border-[#CBD5E1]" />
           <span>Done</span>
         </span>
-        <span className="flex items-center gap-2">
+        <span className="flex items-center gap-1.5">
           <span className="w-3 h-3 rounded-full bg-[#042C89]" />
           <span>Session</span>
         </span>
-        <span className="flex items-center gap-2">
+        <span className="flex items-center gap-1.5">
           <span className="w-3 h-3 rounded-full bg-[#00D084]" />
           <span>Next</span>
         </span>
-        <span className="flex items-center gap-2">
+        <span className="flex items-center gap-1.5">
+          <span className="w-3 h-3 rounded-full border-2 border-[#00A3E0]" />
+          <span>Today</span>
+        </span>
+        <span className="flex items-center gap-1.5">
           <span className="relative w-3.5 h-3.5 rounded-full border border-[#94A3B8] overflow-hidden flex items-center justify-center">
             <svg className="w-full h-full text-[#94A3B8]" viewBox="0 0 14 14">
               <line x1="2" y1="12" x2="12" y2="2" stroke="currentColor" strokeWidth="1.5" />
             </svg>
           </span>
-          <span>Half term</span>
+          <span>Not available</span>
         </span>
       </div>
     </div>
@@ -247,7 +266,8 @@ export function TermDatesModal({ isOpen, onClose, venue }) {
   const built = useMemo(() => {
     return terms
       .map((t) => {
-        const b = buildTerm(t, dow);
+        const termDow = DAY_INDEX[String(t?.day || '').toLowerCase()] ?? dow;
+        const b = buildTerm(t, termDow);
         return b ? { t, b } : null;
       })
       .filter(Boolean);
@@ -257,6 +277,10 @@ export function TermDatesModal({ isOpen, onClose, venue }) {
     (built.find(({ b }) => today >= b.start && today <= b.end) || built[0])?.t?.id || null;
   const [openId, setOpenId] = useState(null);
   const active = openId !== null ? openId : currentId;
+
+  useEffect(() => {
+    setOpenId(null);
+  }, [isOpen, venue?.id, venue?.venueId]);
 
   const venueTitle = venue?.venueName || venue?.name || '-';
 
@@ -328,7 +352,7 @@ export function TermDatesModal({ isOpen, onClose, venue }) {
                   </div>
                 </div>
 
-                {open && <TermCalendar built={b} dow={dow} today={today} />}
+                {open && <TermCalendar built={b} today={today} />}
               </div>
             );
           })}

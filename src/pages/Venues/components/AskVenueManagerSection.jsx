@@ -64,12 +64,12 @@ export function AskVenueManagerSection() {
             <h2 className="recline font-extrabold text-[40px] leading-none text-[#042C89] mt-3">
               Questions
             </h2>
-            <div className="relative inline-block mt-2">
+            <div className="relative inline-block mt-2 pb-1.5 sm:pb-2">
               <span
-                className="absolute left-0 right-0 bottom-1 h-[6px] bg-[#FFE600] rounded-full"
+                className="absolute left-1/2 -translate-x-1/2 w-full max-w-[210px] sm:max-w-none sm:left-0 sm:right-0 sm:translate-x-0 bottom-0.5 sm:bottom-1 h-[4px] sm:h-[6px] bg-[#FFE600] rounded-full"
                 aria-hidden="true"
               />
-              <span className="gasoek relative text-[50px] leading-none text-[#0DD180]">
+              <span className="gasoek relative text-[34px] sm:text-[50px] leading-none text-[#0DD180]">
                 parents ask.
               </span>
             </div>

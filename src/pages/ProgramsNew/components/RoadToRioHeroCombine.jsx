@@ -87,7 +87,7 @@ function GreenBtn({ to = '/book-trial', children }) {
 export function RioHero() {
   return (
     <>
-      <section className="relative bg-[#0A9BE5] overflow-hidden">
+      <section className="relative bg-[#00A5E3] md:bg-[#0A9BE5] overflow-hidden">
         {/* Desktop bg (Ultra High-Resolution 4K/Retina with WebP & PNG fallback) */}
         <picture className="hidden md:block absolute right-0 top-0 h-full w-[100%] pointer-events-none">
           <source
@@ -110,15 +110,15 @@ export function RioHero() {
             }}
           />
         </picture>
-        {/* Mobile bg (bottom anchored: kids neeche) */}
+        {/* Mobile bg (covers full section, bottom anchored so kids stay framed) */}
         <img
           src={img('heromobile')}
           alt=""
           aria-hidden="true"
-          className="block md:hidden absolute bottom-0 left-0 w-full h-auto object-cover pointer-events-none"
+          className="block md:hidden absolute inset-0 w-full h-full object-cover object-bottom pointer-events-none"
         />
 
-        <Container className="relative z-10 pt-8 pb-[480px] md:pt-20 md:pb-36 lg:pt-24 lg:pb-44">
+        <Container className="relative z-10 pt-6 pb-[360px] sm:pb-[360px] md:pt-20 md:pb-36 lg:pt-24 lg:pb-44">
           <div className="max-w-[600px] flex flex-col">
             {/* Rating badge: mobile white, desktop blue */}
             <a  href="https://www.google.com/maps/place/?q=place_id:ChIJafINar4PdkgRiqEM52XuP-I" className="order-1 self-start inline-flex items-center gap-1.5 bg-white text-[#042C89] md:bg-[#042C89] md:text-white font-['Poppins',sans-serif] text-[12px] md:text-[13px] font-semibold px-3.5 py-1.5 rounded-full shadow-sm md:shadow-none">

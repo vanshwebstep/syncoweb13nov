@@ -6,6 +6,7 @@ import { useLanguage } from '../../../context/LanguageContext';
 import heroFutsalImg from 'https://webstepdev.com/demo/syncoWebsiteImages/home/HeroHome.png';
 import map from 'https://webstepdev.com/demo/syncoWebsiteImages/Location2.png';
 import { ArrowRight, MapPin } from 'lucide-react';
+import { fetchVenues } from '../../../services/venueService';
 
 const ANIMATED_WORDS_BY_LANG = {
   en: ["passion", "skills", "flair", "beautiful game"],
@@ -84,6 +85,26 @@ function AnimatedHeroWord({ mobile = false }) {
 
 export function HeroSection() {
   const { openModal } = useModal();
+  const [venueCount, setVenueCount] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchVenues()
+      .then((data) => {
+        if (active && Array.isArray(data)) {
+          setVenueCount(data.length);
+        }
+      })
+      .catch((err) => console.error('Error fetching venue count in HeroSection:', err));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const venueCountPrefix =
+    venueCount != null
+      ? `${venueCount} ${venueCount === 1 ? 'venue' : 'venues'}`
+      : 'Venues';
 
   return (
     <section id="home" className="relative w-full overflow-hidden">
@@ -146,7 +167,7 @@ export function HeroSection() {
           </div>
 
           <p className="poppins text-white text-[12.5px] font-medium text-center mt-4">
-            137 venues across the UK. First session free.
+            {venueCountPrefix} across the UK. First session free.
           </p>
         </div>
 
@@ -187,7 +208,7 @@ export function HeroSection() {
           </div>
 
           <p className="home-hero-subtitle text-white text-[14px] poppins font-medium leading-relaxed pt-1">
-            137 venues across the UK. Try your first session free.
+            {venueCountPrefix} across the UK. Try your first session free.
           </p>
         </div>
       </Container>

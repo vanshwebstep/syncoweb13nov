@@ -84,13 +84,13 @@ export function Category({ blog }) {
   return (
     <section id="article-content" className="w-full bg-white pt-10 pb-14 md:pt-24 lg:pb-20">
       <Container>
-        <div className="mx-auto grid max-w-[1100px] gap-8 lg:grid-cols-[220px_1fr] lg:gap-14">
+        <div className="mx-auto grid max-w-[1100px] gap-8 lg:grid-cols-[280px_1fr] lg:gap-14">
           {/* ===== Sidebar ===== */}
           <aside className="hidden lg:block">
             <div className="sticky top-24 space-y-4">
               {items.length > 0 && (
                 <nav className="rounded-[20px] bg-[#F4F6FC] p-4 pb-6">
-                  <p className="poppins mb-3 px-3 pt-2 text-[9px] font-bold uppercase tracking-wide text-[#0B8AD9]">
+                  <p className="poppins mb-3 px-3 pt-2 text-[11px] font-bold uppercase tracking-wide text-[#0B8AD9]">
                     On this page
                   </p>
                   <ul className="space-y-1">
@@ -101,7 +101,7 @@ export function Category({ blog }) {
                           {on && <span className="absolute left-[-16px] top-1/2 h-4 w-[3px] -translate-y-1/2 rounded bg-[#0DD180]" />}
                           <button
                             onClick={() => goTo(it.id)}
-                            className={`poppins w-full rounded-lg px-3 py-2.5 text-left text-[11px] transition-colors cursor-pointer ${
+                            className={`poppins w-full rounded-lg px-3 py-2.5 text-left text-[14px] transition-colors cursor-pointer ${
                               on ? 'bg-white font-bold text-[#042C89] shadow-sm' : 'font-normal text-[#34353B] hover:text-[#042C89]'
                             }`}
                           >
@@ -114,12 +114,12 @@ export function Category({ blog }) {
                 </nav>
               )}
 
-              <div className="rounded-[20px] bg-[#042C89] p-5">
-                <p className="poppins text-[12px] font-semibold text-white">Want your child</p>
-                <p className="gasoek mt-1 text-[15px] leading-[1.2] text-[#FFDE14]">coached like this?</p>
+              <div className="rounded-[20px] bg-[#042C89] p-4">
+                <p className="poppins text-[20px] font-semibold text-white">Want your child</p>
+                <p className="gasoek mt-1 text-[24px] leading-[1.2] text-[#FFDE14]">coached like this?</p>
                 <Link
                   to="/find-a-class"
-                  className="poppins mt-4 block rounded-full bg-[#FFDE14] py-3 text-center text-[11px] font-bold text-[#042C89] transition-colors hover:bg-yellow-300"
+                  className="poppins mt-4 block rounded-full bg-[#FFDE14] py-3 text-center text-[14px] font-bold text-[#042C89] transition-colors hover:bg-yellow-300"
                 >
                   Book a FREE trial
                 </Link>

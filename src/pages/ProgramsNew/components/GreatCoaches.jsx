@@ -52,10 +52,10 @@ export function GreatCoaches() {
                         <h2 className="recline font-extrabold text-[#042C89] text-[35.18px] md:text-[34px] min-[900px]:text-[42px] lg:text-[48px] xl:text-[51.93px] leading-[1.1] md:leading-[1.05] xl:leading-[1.05]">
                             <span>Great skills need</span>
                             <br className="block" />
-                            <span className="font-normal relative inline-block gasoek text-[#0DD180] mt-1 md:mt-0 text-[43.97px] md:text-[40px] min-[900px]:text-[50px] lg:text-[57px] xl:text-[61.38px] leading-[1.1]">
+                            <span className="font-normal relative inline-block gasoek text-[#0DD180] mt-1 md:mt-0 text-[34px] sm:text-[44px] md:text-[40px] min-[900px]:text-[50px] lg:text-[57px] xl:text-[61.38px] leading-[1.1]">
                                 great coaches.
                                 <img
-                                    className="absolute -bottom-1 md:-bottom-2 left-0 w-full h-3.5 md:h-3.5 lg:h-4 xl:h-[18px] object-fill pointer-events-none"
+                                    className="absolute -bottom-1.5 md:-bottom-2 left-0 w-full max-w-[210px] md:max-w-none h-[6px] md:h-3.5 lg:h-4 xl:h-[18px] object-fill pointer-events-none"
                                     src={yellowVector}
                                     alt=""
                                 />

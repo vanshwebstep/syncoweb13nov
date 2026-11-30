@@ -58,7 +58,7 @@ export function HowToPlanBanner({ blog }) {
       >
         <Container>
           {/* Breadcrumb */}
-          <div className="poppins flex items-center gap-2 text-[11px] font-semibold text-white">
+          <div className="poppins flex items-center gap-2 text-[13px] font-semibold text-white">
             <Home className="h-3 w-3" />
             <Link to="/" className="hover:underline">Home</Link>
             <ChevronRight className="h-3 w-3" />
@@ -67,15 +67,15 @@ export function HowToPlanBanner({ blog }) {
             <span>{category}</span>
           </div>
 
-          <span className="poppins mt-6 inline-block rounded-full bg-[#E3F1FC] px-3 py-1 text-[10px] font-bold text-[#042C89]">
+          <span className="poppins mt-6 mb-4 inline-block rounded-full bg-[#E3F1FC] px-3 py-1 text-[12px] font-bold text-[#042C89]">
             {category}
           </span>
 
           {title && (
             <h1 className="mt-3 max-w-[900px]">
-              <span className="recline block text-[28px] leading-[1.2] text-white md:text-[34px]">{line1}</span>
+              <span className="recline block text-[28px] leading-[1.2] text-white md:text-[48px]">{line1}</span>
               {line2 && (
-                <span className="gasoek block text-[28px] leading-[1.2] text-[#FFDE14] md:text-[36px]">{line2}</span>
+                <span className="gasoek block text-[28px] leading-[1.2] text-[#FFDE14] md:text-[58px]">{line2}</span>
               )}
             </h1>
           )}
@@ -84,31 +84,31 @@ export function HowToPlanBanner({ blog }) {
           <div className="poppins mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
             <div className="flex items-center gap-3">
               {authorImg ? (
-                <img src={authorImg} alt={author} className="h-[26px] w-[26px] rounded-full object-cover md:h-[26px] md:w-[26px]" />
+                <img src={authorImg} alt={author} className="h-[44px] w-[44px] rounded-full object-cover md:h-[44px] md:w-[44px]" />
               ) : (
-                <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[#FFDE14] text-[11px] font-bold text-[#042C89]">
+                <span className="flex h-[44px] w-[44px] items-center justify-center rounded-full bg-[#FFDE14] text-[11px] font-bold text-[#042C89]">
                   {author[0]}
                 </span>
               )}
               <div>
-                <p className="text-[11px] font-bold leading-tight text-white">{author}</p>
-                <p className="text-[10px] font-normal text-white/80">{authorRole}</p>
+                <p className="text-[15px] font-bold leading-tight text-white">{author}</p>
+                <p className="text-[13px] font-normal text-white/80">{authorRole}</p>
               </div>
             </div>
 
             <span className="hidden h-8 w-px bg-white/20 md:block" />
 
             {date && (
-              <div className="flex items-center gap-2 text-[11px] font-bold text-white">
+              <div className="flex items-center gap-2 text-[14px] font-bold text-white">
                 <Calendar className="h-3 w-3 text-[#FFDE14]" /> {date}
               </div>
             )}
-            <div className="flex items-center gap-2 text-[11px] font-bold text-white">
+            <div className="flex items-center gap-2 text-[14px] font-bold text-white">
               <Clock className="h-3 w-3 text-[#FFDE14]" /> {readTime}
             </div>
 
             <div className="flex items-center gap-2 md:ml-auto">
-              <span className="mr-1 text-[10px] font-semibold text-white">Share</span>
+              <span className="mr-1 text-[13px] font-semibold text-white">Share</span>
               {share.map(({ Icon, href, label }) => (
                 <a
                   key={label}
@@ -136,11 +136,11 @@ export function HowToPlanBanner({ blog }) {
       {/* Cover image: hero wave pe overlap */}
       {cover && (
         <Container>
-          <div className="relative z-10 mx-auto max-w-[1100px] -mt-[95px] md:-mt-[150px]">
+          <div className="relative z-10 mx-auto max-w-[1260px] -mt-[95px] md:-mt-[150px]">
             <img
               src={cover}
               alt={title}
-              className="block w-full h-auto rounded-[24px] md:rounded-[32px] shadow-[0_18px_45px_rgba(4,44,137,0.12)]"
+              className="block w-full h-auto rounded-[24px] md:rounded-[32px] "
             />
           </div>
         </Container>
