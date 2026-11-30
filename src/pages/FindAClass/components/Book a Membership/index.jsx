@@ -7,8 +7,9 @@ import {
   fetchDynamicVenues,
   fetchClassById,
   fetchVenueByIdOrName,
-  bookFreeTrial,
-  bookMembership
+  registerWithDraft,
+  getParentPortalLoginUrl,
+  PARENT_PORTAL_URL
 } from '../../../../services/venueService';
 
 import { MembershipHeader } from './MembershipHeader';
@@ -18,11 +19,6 @@ import { Step2PickPlan } from './Step2PickPlan';
 import { Step3StartDate } from './Step3StartDate';
 import { Step4ChildDetails } from './Step4ChildDetails';
 import { Step5ParentDetails } from './Step5ParentDetails';
-import { Step6StarterPack } from './Step6StarterPack';
-import { Step7CheckAndPay } from './Step7CheckAndPay';
-import { Step8MonthlyPayments } from './Step8MonthlyPayments';
-import { Step6Success } from './Step6Success';
-import { SambaLoginModal } from './SambaLoginModal';
 
 const pad = (n) => String(Math.max(0, n)).padStart(2, '0');
 
@@ -102,22 +98,13 @@ export function BookMembershipPage() {
     password: ''
   });
 
-  // Starter pack & delivery state
-  const [kitSize, setKitSize] = useState('S');
-  const [kitsData, setKitsData] = useState([
-    { childIndex: 0, kitSize: 'S', bookLevel: 'Beginners' }
-  ]);
-  const [deliveryAddress, setDeliveryAddress] = useState({
-    postcode: '',
-    street: '',
-    city: ''
-  });
-  const [appliedDiscount, setAppliedDiscount] = useState(0);
-  const [discountCode, setDiscountCode] = useState('');
+  // Redirect existing parents directly to Parent Portal login
+  const handleRedirectToParentPortalLogin = () => {
+    const redirectPath = `/book-membership${typeof window !== 'undefined' ? window.location.search : ''}`;
+    window.location.href = getParentPortalLoginUrl(redirectPath);
+  };
 
   const [paymentBreakdown, setPaymentBreakdown] = useState(null);
-  const [cardPaymentData, setCardPaymentData] = useState(null);
-  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
 
   // 24-Hour Trial Offer & Countdown state
   const isTrialOffer = Boolean(
@@ -145,38 +132,9 @@ export function BookMembershipPage() {
     }
   }, [trialChildName]);
 
-  const handleLoginSuccess = (userData) => {
-    if (userData.email || userData.phone) {
-      setParentData((prev) => ({
-        ...prev,
-        email: userData.email || prev.email,
-        phone: userData.phone || prev.phone,
-        firstName: userData.firstName || prev.firstName,
-        lastName: userData.lastName || prev.lastName
-      }));
-    }
-    if (Array.isArray(userData.children) && userData.children.length > 0) {
-      setChildrenCount(Math.min(userData.children.length, 4));
-      setChildrenData((prev) => {
-        const copy = [...prev];
-        userData.children.forEach((c, idx) => {
-          if (idx < copy.length) {
-            copy[idx] = {
-              ...copy[idx],
-              firstName: c.firstName || copy[idx].firstName,
-              lastName: c.lastName || copy[idx].lastName,
-              age: c.age || copy[idx].age
-            };
-          }
-        });
-        return copy;
-      });
-    }
-  };
-
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
-  const [bookingResult, setBookingResult] = useState(null);
+  const [accountExistsError, setAccountExistsError] = useState(false);
 
   // Fetch dynamic venues & class details
   useEffect(() => {
@@ -273,26 +231,18 @@ export function BookMembershipPage() {
     }
   }, [venue, classIdParam, selectedClass]);
 
-  // Step sequence:
-  // 1: children-count (Screenshot 1)
-  // 2: pick-plan (Screenshot 2)
-  // 3: start-date (Screenshot 3)
-  // 4..N: child-0, child-1 ... (Screenshot 4)
-  // N+1: parent-details (Screenshot 5)
-  // N+2: starter-pack (Screenshot 6 / 1 of new set)
-  // N+3: check-and-pay (Card payment today)
-  // N+4: monthly-payments (Direct Debit setup)
-  // N+5: success
+  // Step sequence on Public Website (Starter Pack & Checkout happen on Parent Portal after handoff):
+  // 1: children-count
+  // 2: pick-plan
+  // 3: start-date
+  // 4..N: child-0, child-1 ...
+  // N+1: parent-details -> Register & Redirect to Parent Portal
   const stepSequence = useMemo(() => {
     const list = ['children-count', 'pick-plan', 'start-date'];
     for (let i = 0; i < childrenCount; i++) {
       list.push(`child-${i}`);
     }
     list.push('parent-details');
-    list.push('starter-pack');
-    list.push('check-and-pay');
-    list.push('monthly-payments');
-    list.push('success');
     return list;
   }, [childrenCount]);
 
@@ -331,27 +281,20 @@ export function BookMembershipPage() {
 
   // Progress Bar %
   const progressPercent = useMemo(() => {
-    if (currentStep === 'success') return 100;
     switch (currentStep) {
       case 'children-count':
-        return 12;
+        return 18;
       case 'pick-plan':
-        return 25;
+        return 36;
       case 'start-date':
-        return 40;
+        return 54;
       case 'parent-details':
-        return 65;
-      case 'starter-pack':
-        return 78;
-      case 'check-and-pay':
-        return 88;
-      case 'monthly-payments':
-        return 96;
+        return 92;
       default:
         if (typeof currentStep === 'string' && currentStep.startsWith('child-')) {
-          return 55;
+          return 72;
         }
-        return 12;
+        return 18;
     }
   }, [currentStep]);
 
@@ -366,12 +309,6 @@ export function BookMembershipPage() {
         return { text: 'About 2 min', type: 'clock' };
       case 'parent-details':
         return { text: 'About 1 min', type: 'clock' };
-      case 'starter-pack':
-        return { text: 'About 1 min', type: 'clock' };
-      case 'check-and-pay':
-        return { text: 'Nearly there', type: 'check' };
-      case 'monthly-payments':
-        return { text: 'Final step', type: 'check' };
       default:
         if (typeof currentStep === 'string' && currentStep.startsWith('child-')) {
           return { text: 'About 2 min', type: 'clock' };
@@ -380,30 +317,30 @@ export function BookMembershipPage() {
     }
   }, [currentStep]);
 
-  // Intermediate Step 5 handler (stores parent data and moves to starter pack)
-  const handleParentDetailsContinue = (formData) => {
+  // Register parent + save draft, then cross-domain redirect to Parent Portal /book-membership
+  const handleParentDetailsContinue = async (formData) => {
+    const mergedParent = { ...parentData, ...formData };
     updateParentData(formData);
-    goToNextStep();
-  };
-
-  // Card Payment Handler from Step 7 (saves card payment data and moves to Step 8: Monthly payments)
-  const handleCardPaymentSubmit = (paymentDetails) => {
-    setCardPaymentData(paymentDetails);
-    setSubmitError('');
-    goToNextStep();
-  };
-
-  // Final Direct Debit & Membership Booking Submission Handler (from Step 8)
-  const handleMonthlyPaymentsSubmit = async (directDebitDetails) => {
     setIsSubmitting(true);
     setSubmitError('');
+    setAccountExistsError(false);
 
     try {
       const venueId = Number(
         venue?.venueId ||
         venue?.id ||
         selectedClass?.venueId ||
-        4
+        venueParam
+      );
+
+      const classScheduleId = Number(
+        selectedClass?.classId ||
+        selectedClass?.id ||
+        selectedClass?.classScheduleId ||
+        venue?.classes?.[selectedClass?.day]?.[0]?.classId ||
+        venue?.schedule?.classes?.[0]?.classId ||
+        classIdParam ||
+        0
       );
 
       const paymentPlanId = Number(
@@ -412,8 +349,8 @@ export function BookMembershipPage() {
         1
       );
 
-      // Start Date: must be YYYY-MM-DD
-      let startDate = '2027-01-09';
+      // Start Date: YYYY-MM-DD
+      let startDate = new Date().toISOString().split('T')[0];
       if (selectedDate?.isoDate) {
         startDate = selectedDate.isoDate.split('T')[0];
       } else if (selectedDate?.dateObj) {
@@ -426,33 +363,6 @@ export function BookMembershipPage() {
       }
 
       const totalStudents = Number(childrenCount) || 1;
-      const password = parentData.password || 'Password@123';
-
-      const GOAL_MAP = {
-        confidence: 'Improve confidence',
-        skills: 'Develop football skills',
-        friends: 'Make new friends',
-        active: 'Get active and fit'
-      };
-      const mainGoal = GOAL_MAP[parentData.goal] || parentData.goal || 'Improve confidence';
-
-      const starterPack = isTransfer ? 0 : 25;
-
-      const starterPackDeliveryAddress = {
-        buildingNumber: deliveryAddress?.buildingNumber || (deliveryAddress?.street ? deliveryAddress.street.split(' ')[0] : '10'),
-        line1: deliveryAddress?.street || deliveryAddress?.line1 || 'Downing Street',
-        city: deliveryAddress?.city || 'London',
-        postcode: deliveryAddress?.postcode || 'SW1A 2AA'
-      };
-
-      const defaultScheduleId = Number(
-        selectedClass?.classId ||
-        selectedClass?.id ||
-        selectedClass?.classScheduleId ||
-        venue?.classes?.[selectedClass?.day]?.[0]?.classId ||
-        venue?.schedule?.classes?.[0]?.classId ||
-        14
-      );
 
       const students = childrenData.slice(0, childrenCount).map((c, idx) => {
         const y = c.dobYear || '2019';
@@ -469,39 +379,26 @@ export function BookMembershipPage() {
         const medicalInformation =
           c.hasMedical === 'Yes' && c.medicalDetails ? c.medicalDetails : 'None';
 
-        const rawKit = kitsData?.[idx]?.kitSize || kitSize || 'Small';
-        const sizeMap = {
-          'XXS': 'Extra Extra Small',
-          'XS': 'Extra Small',
-          'S': 'Small',
-          'M': 'Medium',
-          'L': 'Large',
-          'XL': 'Extra Large'
-        };
-        const size = sizeMap[rawKit] || rawKit || 'Small';
-
         return {
-          classScheduleId: defaultScheduleId,
           studentFirstName: c.firstName?.trim() || `Child ${idx + 1}`,
-          studentLastName: c.lastName?.trim() || parentData.lastName?.trim() || 'Sharma',
+          studentLastName: c.lastName?.trim() || mergedParent.lastName?.trim() || '',
           dateOfBirth,
           age: Number(c.age) || 7,
           gender,
           medicalInformation,
-          size
+          selectedClassId: classScheduleId,
+          classScheduleId
         };
       });
 
-      let rawPhone = (parentData.phone || '').trim();
-      let dialCode = parentData.dialCode || '44';
+      let rawPhone = (mergedParent.phone || '').trim();
+      let dialCode = mergedParent.dialCode || '44';
       let cleanPhone = rawPhone;
       if (cleanPhone.startsWith('+')) {
-        if (cleanPhone.startsWith('+91')) {
-          dialCode = '91';
-          cleanPhone = cleanPhone.slice(3).trim();
-        } else if (cleanPhone.startsWith('+44')) {
-          dialCode = '44';
-          cleanPhone = cleanPhone.slice(3).trim();
+        const match = cleanPhone.match(/^\+(\d{1,3})\s*(.*)$/);
+        if (match) {
+          dialCode = match[1];
+          cleanPhone = match[2];
         } else {
           cleanPhone = cleanPhone.replace(/^\+/, '').trim();
         }
@@ -514,84 +411,83 @@ export function BookMembershipPage() {
       } else if (localDigits.startsWith(dialCode) && localDigits.length > 10) {
         localDigits = localDigits.slice(dialCode.length);
       }
-      const formattedPhoneNumber = localDigits ? `+${dialCode}${localDigits}` : `+${dialCode}7700900123`;
+      const formattedPhoneNumber = localDigits ? `+${dialCode}${localDigits}` : '';
 
-      let relation = parentData.relationship || 'Father';
+      let relation = mergedParent.relationship || 'Father';
       if (relation.toLowerCase().includes('mum') || relation.toLowerCase().includes('mom')) {
         relation = 'Mother';
       } else if (relation.toLowerCase().includes('dad')) {
         relation = 'Father';
       }
 
+      const firstName = mergedParent.firstName?.trim() || '';
+      const lastName = mergedParent.lastName?.trim() || '';
+      const email = mergedParent.email?.trim().toLowerCase() || '';
+
       const parents = [
         {
-          parentFirstName: parentData.firstName?.trim() || 'Parent',
-          parentLastName: parentData.lastName?.trim() || 'User',
-          parentEmail: parentData.email?.trim() || 'parent@example.com',
+          parentFirstName: firstName,
+          parentLastName: lastName,
+          parentEmail: email,
           parentPhoneNumber: formattedPhoneNumber,
           relationToChild: relation,
-          howDidYouHear: parentData.hearAbout || 'Google'
+          howDidYouHear: mergedParent.hearAbout || 'Google'
         }
       ];
 
       const emergency = {
-        emergencyFirstName: parentData.emergencyFirstName?.trim() || (relation === 'Father' ? 'Priya' : 'Rahul'),
-        emergencyLastName: parentData.emergencyLastName?.trim() || parentData.lastName?.trim() || 'Sharma',
+        emergencyFirstName: mergedParent.emergencyFirstName?.trim() || firstName,
+        emergencyLastName: mergedParent.emergencyLastName?.trim() || lastName,
         emergencyPhoneNumber: formattedPhoneNumber,
-        emergencyRelation: parentData.emergencyRelation || (relation === 'Father' ? 'Mother' : 'Father')
-      };
-
-      const paymentType = directDebitDetails?.paymentType || cardPaymentData?.paymentType || 'gocardless';
-      const defaultFullName = `${parentData.firstName || ''} ${parentData.lastName || ''}`.trim() || 'Parent User';
-
-      const payment = {
-        paymentType,
-        price: Number(cardPaymentData?.totalPaid || selectedPlan?.price || 39.99),
-        proRataAmount: 0,
-        firstName: parentData.firstName?.trim() || 'Parent',
-        lastName: parentData.lastName?.trim() || 'User',
-        email: parentData.email?.trim() || 'parent@example.com',
-        line1: starterPackDeliveryAddress.line1,
-        address_line1: starterPackDeliveryAddress.line1,
-        city: starterPackDeliveryAddress.city,
-        postcode: starterPackDeliveryAddress.postcode,
-        countryCode: 'GB',
-        account_holder_name: directDebitDetails?.account_holder_name || cardPaymentData?.account_holder_name || defaultFullName,
-        account_number: directDebitDetails?.account_number || cardPaymentData?.account_number || '55779911',
-        branch_code: directDebitDetails?.branch_code || cardPaymentData?.branch_code || '200000',
-        nameOnCard: cardPaymentData?.nameOnCard || defaultFullName,
-        cardNumber: (cardPaymentData?.cardNumber || '4242424242424242').replace(/\s/g, ''),
-        expiryDate: (cardPaymentData?.expiryDate || '12/28').replace(/\s/g, ''),
-        cvc: cardPaymentData?.cvc || '123'
+        emergencyRelation: mergedParent.emergencyRelation || relation
       };
 
       const payload = {
-        venueId,
-        paymentPlanId,
-        startDate,
-        totalStudents,
-        password,
-        mainGoal,
-        starterPack,
-        starterPackDeliveryAddress,
-        students,
-        parents,
-        emergency,
-        payment,
-        ...(appliedDiscount > 0 && {
-          discountCode: discountCode || cardPaymentData?.discountCode,
-          discountAmount: appliedDiscount
-        })
+        redirectedFrom: 'public_website',
+        redirectFor: 'weekly_membership',
+        account: {
+          firstName,
+          lastName,
+          email,
+          phoneNumber: formattedPhoneNumber,
+          password: mergedParent.password
+        },
+        draft: {
+          venueId,
+          classScheduleId,
+          paymentPlanId,
+          startDate,
+          totalStudents,
+          students,
+          parents,
+          emergency
+        }
       };
 
-      console.log('Submitting Book Membership payload with Card + Direct Debit:', payload);
-      const result = await bookMembership(payload);
-      console.log('Membership booked successfully:', result);
-      setBookingResult(result);
-      goToNextStep();
+      const res = await registerWithDraft(payload);
+      const redirectUrl =
+        res?.data?.redirectUrl ||
+        (res?.data?.shortCode && res?.data?.handoffCode
+          ? `${PARENT_PORTAL_URL}/book-membership?short_code=${encodeURIComponent(res.data.shortCode)}&code=${encodeURIComponent(res.data.handoffCode)}&redirect_from=public_website&redirect_for=weekly_membership`
+          : null);
+
+      if (!redirectUrl) {
+        throw new Error('Registration succeeded, but redirect URL was not returned by server.');
+      }
+
+      window.location.href = redirectUrl;
     } catch (err) {
-      console.error('Error booking membership:', err);
-      setSubmitError(err?.message || 'Membership booking failed. Please check your bank details.');
+      console.error('Error in registerWithDraft:', err);
+      const msg = err?.message || 'Unable to create your account. Please try again.';
+      const looksLikeExisting =
+        err?.status === 409 ||
+        /already|exist|registered|in use/i.test(msg);
+      setAccountExistsError(looksLikeExisting);
+      setSubmitError(
+        looksLikeExisting
+          ? `${msg} Please log in on Samba Connect Parent Portal to continue.`
+          : msg
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -602,220 +498,146 @@ export function BookMembershipPage() {
       {/* 1. Dedicated Header */}
       <MembershipHeader onExit={() => navigate('/find-a-class')} />
 
-      {/* 2. Success screen */}
-      {currentStep === 'success' ? (
-        <Step6Success
-          venue={venue}
-          selectedClass={selectedClass}
-          selectedPlan={selectedPlan}
-          selectedDate={selectedDate}
-          childrenData={childrenData.slice(0, childrenCount)}
-          parentData={parentData}
-          kitsData={kitsData}
-          bookingResult={bookingResult}
-        />
-      ) : (
-        /* 3. Main Multi-Step Form Layout (2 Columns) */
-        <main className="md:py-8 py-5">
-          <Container className="max-w-6xl">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-              {/* Left Column: Progress Bar + Step Content */}
-              <div className="lg:col-span-8">
-                {/* Progress bar + Back + Estimate */}
-                <div className="mb-6 sm:mb-8">
-                  <div className="flex items-center justify-between mb-3.5 text-xs font-bold">
-                    {/* Circular Back Button */}
-                    <button
-                      type="button"
-                      onClick={goToPrevStep}
-                      className="w-8 h-8 rounded-full border border-slate-300 hover:border-slate-400 bg-white flex items-center justify-center text-[#0B2A8A] transition-colors cursor-pointer shadow-2xs"
-                      aria-label="Back"
-                    >
-                      <ArrowLeft className="w-4 h-4" />
-                    </button>
+      {/* 2. Main Multi-Step Form Layout (2 Columns) */}
+      <main className="md:py-8 py-5">
+        <Container className="max-w-6xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            {/* Left Column: Progress Bar + Step Content */}
+            <div className="lg:col-span-8">
+              {/* Progress bar + Back + Estimate */}
+              <div className="mb-6 sm:mb-8">
+                <div className="flex items-center justify-between mb-3.5 text-xs font-bold">
+                  {/* Circular Back Button */}
+                  <button
+                    type="button"
+                    onClick={goToPrevStep}
+                    className="w-8 h-8 rounded-full border border-slate-300 hover:border-slate-400 bg-white flex items-center justify-center text-[#0B2A8A] transition-colors cursor-pointer shadow-2xs"
+                    aria-label="Back"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                  </button>
 
-                    {/* Estimated time or Nearly there */}
-                    {estimateTimeInfo && (
-                      <div
-                        className={`flex items-center gap-1.5 font-bold text-xs sm:text-[13px] ${
-                          estimateTimeInfo.type === 'check'
-                            ? 'text-[#0D7A4A]'
-                            : 'text-[#00A3E0]'
-                        }`}
-                      >
-                        {estimateTimeInfo.type === 'check' ? (
-                          <Check className="w-3.5 h-3.5 stroke-[3]" />
-                        ) : (
-                          <Clock className="w-3.5 h-3.5" />
-                        )}
-                        <span>{estimateTimeInfo.text}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Progress Line */}
-                  <div className="w-full h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
+                  {/* Estimated time or Nearly there */}
+                  {estimateTimeInfo && (
                     <div
-                      className="h-full bg-[#00D084] transition-all duration-300 rounded-full"
-                      style={{ width: `${progressPercent}%` }}
-                    />
-                  </div>
+                      className={`flex items-center gap-1.5 font-bold text-xs sm:text-[13px] ${
+                        estimateTimeInfo.type === 'check'
+                          ? 'text-[#0D7A4A]'
+                          : 'text-[#00A3E0]'
+                      }`}
+                    >
+                      {estimateTimeInfo.type === 'check' ? (
+                        <Check className="w-3.5 h-3.5 stroke-[3]" />
+                      ) : (
+                        <Clock className="w-3.5 h-3.5" />
+                      )}
+                      <span>{estimateTimeInfo.text}</span>
+                    </div>
+                  )}
                 </div>
 
-                {/* Step 1: Children count */}
-                {currentStep === 'children-count' && (
-                  <Step1ChildrenCount
-                    childrenCount={childrenCount}
-                    setChildrenCount={setChildrenCount}
-                    onContinue={goToNextStep}
-                    onBack={goToPrevStep}
-                    onOpenLogin={() => setIsLoginModalOpen(true)}
-                    isTrialOffer={isTrialOffer}
-                    trialCountdown={trialCountdown}
-                    trialChildName={trialChildName}
+                {/* Progress Line */}
+                <div className="w-full h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-[#00D084] transition-all duration-300 rounded-full"
+                    style={{ width: `${progressPercent}%` }}
                   />
-                )}
-
-                {/* Step 2: Pick plan */}
-                {currentStep === 'pick-plan' && (
-                  <Step2PickPlan
-                    paymentPlans={paymentPlans}
-                    childrenCount={childrenCount}
-                    selectedPlan={selectedPlan}
-                    setSelectedPlan={setSelectedPlan}
-                    onContinue={goToNextStep}
-                    onBack={goToPrevStep}
-                  />
-                )}
-
-                {/* Step 3: Start date */}
-                {currentStep === 'start-date' && (
-                  <Step3StartDate
-                    selectedClass={selectedClass}
-                    terms={terms}
-                    selectedPlan={selectedPlan}
-                    selectedDate={selectedDate}
-                    setSelectedDate={setSelectedDate}
-                    onContinue={goToNextStep}
-                    onBack={goToPrevStep}
-                    onBreakdownChange={setPaymentBreakdown}
-                  />
-                )}
-
-                {/* Step 4: Child details */}
-                {typeof currentStep === 'string' &&
-                  currentStep.startsWith('child-') && (
-                    <Step4ChildDetails
-                      childIndex={parseInt(currentStep.split('-')[1], 10)}
-                      totalChildren={childrenCount}
-                      childData={childrenData[parseInt(currentStep.split('-')[1], 10)]}
-                      defaultLastName={parentData.lastName}
-                      updateChildData={updateChildData}
-                      selectedClass={selectedClass}
-                      venue={venue}
-                      onSelectClass={setSelectedClass}
-                      onContinue={goToNextStep}
-                      onBack={goToPrevStep}
-                    />
-                  )}
-
-                {/* Step 5: Parent details */}
-                {currentStep === 'parent-details' && (
-                  <Step5ParentDetails
-                    childrenData={childrenData.slice(0, childrenCount)}
-                    parentData={parentData}
-                    updateParentData={updateParentData}
-                    onSubmit={handleParentDetailsContinue}
-                    onBack={goToPrevStep}
-                    isSubmitting={false}
-                    submitError={submitError}
-                  />
-                )}
-
-                {/* Step 6: Starter pack & Delivery */}
-                {currentStep === 'starter-pack' && (
-                  <Step6StarterPack
-                    childrenData={childrenData.slice(0, childrenCount)}
-                    kitsData={kitsData}
-                    setKitsData={setKitsData}
-                    kitSize={kitSize}
-                    setKitSize={setKitSize}
-                    deliveryAddress={deliveryAddress}
-                    setDeliveryAddress={setDeliveryAddress}
-                    isTransfer={isTransfer}
-                    onContinue={goToNextStep}
-                    onBack={goToPrevStep}
-                  />
-                )}
-
-                {/* Step 7: Check and pay today */}
-                {currentStep === 'check-and-pay' && (
-                  <Step7CheckAndPay
-                    selectedPlan={selectedPlan}
-                    selectedDate={selectedDate}
-                    childrenData={childrenData.slice(0, childrenCount)}
-                    paymentBreakdown={paymentBreakdown}
-                    isTrialOffer={isTrialOffer}
-                    isTransfer={isTransfer}
-                    kitsData={kitsData}
-                    onBack={goToPrevStep}
-                    onFinalSubmit={handleCardPaymentSubmit}
-                    isSubmitting={isSubmitting}
-                    parentData={parentData}
-                    deliveryAddress={deliveryAddress}
-                    submitError={submitError}
-                    appliedDiscount={appliedDiscount}
-                    setAppliedDiscount={setAppliedDiscount}
-                    discountCode={discountCode}
-                    setDiscountCode={setDiscountCode}
-                  />
-                )}
-
-                {/* Step 8: Monthly payments (Direct Debit setup) */}
-                {currentStep === 'monthly-payments' && (
-                  <Step8MonthlyPayments
-                    selectedPlan={selectedPlan}
-                    paymentBreakdown={paymentBreakdown}
-                    parentData={parentData}
-                    totalChildren={childrenCount}
-                    onSubmitDirectDebit={handleMonthlyPaymentsSubmit}
-                    onBack={goToPrevStep}
-                    isSubmitting={isSubmitting}
-                    submitError={submitError}
-                  />
-                )}
+                </div>
               </div>
 
-              {/* Right Column: Sticky Summary Sidebar */}
-              <div className="lg:col-span-4 lg:sticky lg:top-8">
-                <MembershipSidebar
-                  venue={venue}
-                  selectedClass={selectedClass}
-                  selectedPlan={selectedPlan}
-                  selectedDate={selectedDate}
-                  childrenData={childrenData.slice(0, childrenCount)}
+              {/* Step 1: Children count */}
+              {currentStep === 'children-count' && (
+                <Step1ChildrenCount
                   childrenCount={childrenCount}
-                  kitSize={kitSize}
-                  kitsData={kitsData}
-                  paymentBreakdown={paymentBreakdown}
+                  setChildrenCount={setChildrenCount}
+                  onContinue={goToNextStep}
+                  onBack={goToPrevStep}
+                  onOpenLogin={handleRedirectToParentPortalLogin}
                   isTrialOffer={isTrialOffer}
-                  isTransfer={isTransfer}
-                  currentStep={currentStep}
-                  showPaymentSummary={currentStep === 'check-and-pay' || currentStep === 'monthly-payments'}
-                  appliedDiscount={appliedDiscount}
+                  trialCountdown={trialCountdown}
+                  trialChildName={trialChildName}
                 />
-              </div>
-            </div>
-          </Container>
-        </main>
-      )}
+              )}
 
-      {/* Samba Connect Login, SMS Code & Reactivation Modal */}
-      <SambaLoginModal
-        isOpen={isLoginModalOpen}
-        onClose={() => setIsLoginModalOpen(false)}
-        onLoginSuccess={handleLoginSuccess}
-      />
+              {/* Step 2: Pick plan */}
+              {currentStep === 'pick-plan' && (
+                <Step2PickPlan
+                  paymentPlans={paymentPlans}
+                  childrenCount={childrenCount}
+                  selectedPlan={selectedPlan}
+                  setSelectedPlan={setSelectedPlan}
+                  onContinue={goToNextStep}
+                  onBack={goToPrevStep}
+                />
+              )}
+
+              {/* Step 3: Start date */}
+              {currentStep === 'start-date' && (
+                <Step3StartDate
+                  venueId={Number(venue?.venueId || venue?.id || selectedClass?.venueId || venueParam) || null}
+                  selectedClass={selectedClass}
+                  terms={terms}
+                  selectedPlan={selectedPlan}
+                  childrenCount={childrenCount}
+                  selectedDate={selectedDate}
+                  setSelectedDate={setSelectedDate}
+                  onContinue={goToNextStep}
+                  onBack={goToPrevStep}
+                  onBreakdownChange={setPaymentBreakdown}
+                />
+              )}
+
+              {/* Step 4: Child details */}
+              {typeof currentStep === 'string' &&
+                currentStep.startsWith('child-') && (
+                  <Step4ChildDetails
+                    childIndex={parseInt(currentStep.split('-')[1], 10)}
+                    totalChildren={childrenCount}
+                    childData={childrenData[parseInt(currentStep.split('-')[1], 10)]}
+                    defaultLastName={parentData.lastName}
+                    updateChildData={updateChildData}
+                    selectedClass={selectedClass}
+                    venue={venue}
+                    onSelectClass={setSelectedClass}
+                    onContinue={goToNextStep}
+                    onBack={goToPrevStep}
+                  />
+                )}
+
+              {/* Step 5: Parent details -> Register + Cross-domain redirect */}
+              {currentStep === 'parent-details' && (
+                <Step5ParentDetails
+                  childrenData={childrenData.slice(0, childrenCount)}
+                  parentData={parentData}
+                  updateParentData={updateParentData}
+                  onSubmit={handleParentDetailsContinue}
+                  onBack={goToPrevStep}
+                  isSubmitting={isSubmitting}
+                  submitError={submitError}
+                  accountExistsError={accountExistsError}
+                />
+              )}
+            </div>
+
+            {/* Right Column: Sticky Summary Sidebar */}
+            <div className="lg:col-span-4 lg:sticky lg:top-8">
+              <MembershipSidebar
+                venue={venue}
+                selectedClass={selectedClass}
+                selectedPlan={selectedPlan}
+                selectedDate={selectedDate}
+                childrenData={childrenData.slice(0, childrenCount)}
+                childrenCount={childrenCount}
+                paymentBreakdown={paymentBreakdown}
+                isTrialOffer={isTrialOffer}
+                isTransfer={isTransfer}
+                currentStep={currentStep}
+                showPaymentSummary={false}
+              />
+            </div>
+          </div>
+        </Container>
+      </main>
     </div>
   );
 }

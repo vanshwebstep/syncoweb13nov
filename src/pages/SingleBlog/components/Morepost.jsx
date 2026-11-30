@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Container } from '../../../components/common/Container';
+import { BASE_URL } from '../../../services/venueService';
 
 const TAG_STYLES = {
   'Skills & drills': 'bg-[#DDF7E8] text-[#042C89]',
@@ -35,8 +36,9 @@ export function MorePosts({ currentSlug, category }) {
     let isMounted = true;
     (async () => {
       try {
+        const cleanBase = BASE_URL.replace(/\/+$/, '');
         const q = category ? `?category=${encodeURIComponent(category)}` : '';
-        const res = await fetch(`https://api.grabbite.com/api/open/blogs${q}`, { redirect: 'follow' });
+        const res = await fetch(`${cleanBase}/api/open/blogs${q}`, { redirect: 'follow' });
         if (!res.ok) return;
         const json = await res.json();
         const list = json?.data?.blogs || json?.data || json?.blogs || (Array.isArray(json) ? json : []);
@@ -95,7 +97,7 @@ export function MorePosts({ currentSlug, category }) {
                 className="poppins flex flex-col rounded-[20px] border border-[#EAEFF7] bg-white p-3.5 shadow-[0px_8px_24px_0px_rgba(20,37,63,0.04)]"
               >
                 <Link to={link} className="block overflow-hidden rounded-[14px] bg-gray-100">
-                  <img src={banner} alt={post.title} className="aspect-[16/9] w-full object-cover transition-transform duration-300 hover:scale-105" />
+                  <img src={banner} alt={post.title} className="aspect-[3/2] w-full object-cover transition-transform duration-300 hover:scale-105" />
                 </Link>
 
                 <div className="flex flex-1 flex-col px-1.5 pt-4">

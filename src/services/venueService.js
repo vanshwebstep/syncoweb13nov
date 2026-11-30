@@ -4,6 +4,17 @@ export const BASE_URL =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL) ||
   'https://api.grabbite.com';
 
+export const PARENT_PORTAL_URL =
+  ((typeof import.meta !== 'undefined' && import.meta.env?.VITE_PARENT_PORTAL_URL) ||
+    'https://parent-dash.netlify.app').replace(/\/+$/, '');
+
+export function getParentPortalLoginUrl(redirectPath = '') {
+  if (redirectPath) {
+    return `${PARENT_PORTAL_URL}/auth/login?redirect=${encodeURIComponent(redirectPath)}`;
+  }
+  return `${PARENT_PORTAL_URL}/auth/login`;
+}
+
 export const API_URL = `${BASE_URL}/api/open/find-class`;
 
 let cachedRawVenues = null;
@@ -634,6 +645,148 @@ export async function bookMembership(payload) {
 }
 
 /**
+ * Register a new parent account + save a draft (weekly membership OR holiday camp)
+ * for cross-domain handoff: POST /api/parent/auth/register-with-draft
+ * @param {Object} payload
+ * @returns {Promise<Object>}
+ */
+export async function registerWithDraft(payload) {
+  const cleanBase = BASE_URL.replace(/\/+$/, '');
+  const url = `${cleanBase}/api/parent/auth/register-with-draft`;
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    redirect: 'follow'
+  });
+
+  const text = await response.text();
+  let result = null;
+  try {
+    result = JSON.parse(text);
+  } catch (parseErr) {
+    console.error('Non-JSON response from /api/parent/auth/register-with-draft:', text);
+    throw new Error(`Unexpected server response (${response.status}). Please try again.`);
+  }
+
+  if (!response.ok || result?.status === false) {
+    const err = new Error(
+      result?.message || result?.error || `Registration failed with status ${response.status}`
+    );
+    err.status = response.status;
+    err.data = result;
+    throw err;
+  }
+
+  return result;
+}
+
+/**
+ * Exchange a one-time handoff code for parent auth token & draft info:
+ * POST /api/parent/auth/exchange-handoff
+ * @param {string} code
+ * @returns {Promise<Object>}
+ */
+export async function exchangeHandoff(code) {
+  if (!code || !String(code).trim()) {
+    throw new Error('Missing handoff code.');
+  }
+
+  try {
+    const { response, result } = await postJson('/api/parent/auth/exchange-handoff', {
+      code: String(code).trim(),
+    });
+
+    if (!response.ok || result?.status === false) {
+      throw new Error(result?.message || result?.error || `Handoff exchange failed (${response.status}).`);
+    }
+
+    return result;
+  } catch (error) {
+    console.error('Error in exchangeHandoff:', error);
+    throw error;
+  }
+}
+
+/**
+ * Fetch server-calculated payment preview (pro-rata, first payment, recurring):
+ * POST /api/open/book-membership/payment-preview
+ * @param {{ venueId: number, classId: number, paymentPlanId: number, startDate: string, students: number }} params
+ * @returns {Promise<Object|null>}
+ */
+export async function fetchMembershipPaymentPreview({
+  venueId,
+  classId,
+  paymentPlanId,
+  startDate,
+  students = 1
+}) {
+  if (!venueId || !classId || !paymentPlanId || !startDate) return null;
+
+  const cleanBase = BASE_URL.replace(/\/+$/, '');
+  const url = `${cleanBase}/api/open/book-membership/payment-preview`;
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      venueId: Number(venueId),
+      classId: Number(classId),
+      paymentPlanId: Number(paymentPlanId),
+      startDate: String(startDate).split('T')[0],
+      students: Number(students) || 1
+    }),
+    redirect: 'follow'
+  });
+
+  const text = await response.text();
+  let result = null;
+  try {
+    result = JSON.parse(text);
+  } catch (_) {
+    return null;
+  }
+
+  if (!response.ok || result?.status === false) {
+    throw new Error(result?.message || `Failed to fetch payment preview (${response.status})`);
+  }
+
+  return result?.data || result || null;
+}
+
+/**
+ * Payment preview via phone + OTP (old Doc 2 version, renamed to avoid clash):
+ * POST /api/open/book-membership/payment-preview
+ * @param {string} phoneNumber
+ * @param {string} otp
+ */
+export async function fetchMembershipPaymentPreviewWithOtp(phoneNumber, otp) {
+  if (!phoneNumber || !String(phoneNumber).trim()) {
+    throw new Error('Please enter your mobile number.');
+  }
+  if (!otp || !String(otp).trim()) {
+    throw new Error('Please enter the OTP code.');
+  }
+
+  try {
+    const { response, result } = await postJson('/api/open/book-membership/payment-preview', {
+      phoneNumber: String(phoneNumber).trim(),
+      otp: String(otp).trim()
+    });
+
+    if (!response.ok || result?.status === false) {
+      throw new Error(result?.message || 'Failed to fetch payment preview.');
+    }
+
+    return result;
+  } catch (error) {
+    console.error('Error in fetchMembershipPaymentPreviewWithOtp:', error);
+    throw error;
+  }
+}
+
+/**
  * Apply discount code: POST /api/open/discount/apply
  * @param {Object} params { starterPack, code }
  * @returns {Promise<Object>}
@@ -705,25 +858,33 @@ export async function checkParentEmail(email) {
 }
 
 /**
- * Parent login: POST /api/parent/login/
+ * Parent login: POST /api/parent/auth/login
+ * (falls back to legacy /api/parent/login/ if the new route returns 404)
  */
 export async function loginParent(email, password) {
   if (!email || !email.trim()) throw new Error('Please enter your email address.');
   if (!password) throw new Error('Please enter your password.');
 
-  try {
-    const { response, result } = await postJson('/api/parent/login/', {
-      email: email.trim().toLowerCase(),
-      password
-    });
+  const body = {
+    email: email.trim().toLowerCase(),
+    password
+  };
 
-    if (!response.ok) {
+  try {
+    let { response, result } = await postJson('/api/parent/auth/login', body);
+
+    if (response.status === 404) {
+      ({ response, result } = await postJson('/api/parent/login/', body));
+    }
+
+    if (!response.ok || result?.status === false) {
       throw new Error(result?.message || 'Login failed. Please check your credentials.');
     }
 
-    if (result?.token && typeof localStorage !== 'undefined') {
-      localStorage.setItem('token', result.token);
-      localStorage.setItem('parentToken', result.token);
+    const token = result?.token || result?.data?.token;
+    if (token && typeof localStorage !== 'undefined') {
+      localStorage.setItem('token', token);
+      localStorage.setItem('parentToken', token);
     }
 
     return result;
@@ -778,9 +939,10 @@ export async function verifyParentLoginCode(phoneNumber, code) {
       throw new Error(result?.message || 'Invalid login code. Please check and try again.');
     }
 
-    if (result?.token && typeof localStorage !== 'undefined') {
-      localStorage.setItem('token', result.token);
-      localStorage.setItem('parentToken', result.token);
+    const token = result?.token || result?.data?.token;
+    if (token && typeof localStorage !== 'undefined') {
+      localStorage.setItem('token', token);
+      localStorage.setItem('parentToken', token);
     }
 
     return result;
@@ -890,4 +1052,367 @@ export async function fetchDirections(venueId, postalCode) {
     console.error('Error fetching directions from', url, error);
     throw error;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Parent auth helper + Holiday Camps                                  */
+/* ------------------------------------------------------------------ */
+
+export function getParentAuth() {
+  let parentData = null;
+  try {
+    const raw = localStorage.getItem('parentData');
+    if (raw) parentData = JSON.parse(raw);
+  } catch (e) {
+    parentData = null;
+  }
+  const token = localStorage.getItem('parentToken') || localStorage.getItem('parent_token') || localStorage.getItem('token') || '';
+  let parentId = parentData?.id || parentData?._id || parentData?.parentAdminId || null;
+  if (!parentId && token) {
+    try {
+      const parts = token.split('.');
+      if (parts.length === 3) {
+        const decoded = JSON.parse(atob(parts[1]));
+        parentId = decoded.id || decoded.userId || decoded.parentId || null;
+      }
+    } catch (_) {}
+  }
+  return { parentId, parentData, token };
+}
+
+/**
+ * Fetch Holiday Camps list:
+ * GET /api/open/find-a-camp
+ * @returns {Promise<Array|Object>}
+ */
+export async function fetchHolidayCamps() {
+  const cleanBase = BASE_URL.replace(/\/+$/, '');
+  const url = `${cleanBase}/api/open/find-a-camp`;
+
+  const requestOptions = {
+    method: 'GET',
+    redirect: 'follow',
+  };
+
+  console.log(`[fetchHolidayCamps] Calling GET: ${url}`);
+  try {
+    const response = await fetch(url, requestOptions);
+
+    if (!response.ok) {
+      let errJson = null; try { errJson = await response.json(); } catch (_) {}
+      throw new Error(errJson?.message || errJson?.error || `Failed to fetch holiday camps: ${response.status}`);
+    }
+
+    const text = await response.text();
+    let result = null;
+    try {
+      result = JSON.parse(text);
+    } catch (_) {
+      throw new Error(`Invalid JSON response (${response.status})`);
+    }
+
+    return result?.data ?? result;
+  } catch (error) {
+    console.error('Error fetching holiday camps:', error);
+    throw error;
+  }
+}
+
+/**
+ * Fetch Holiday Camp Directions:
+ * GET /api/parent/holiday/directions?venueId=:venueId
+ * @param {string|number} venueId
+ * @param {string} [postalCode]
+ * @returns {Promise<Object>}
+ */
+export async function fetchHolidayDirections(venueId, postalCode) {
+  if (!venueId) {
+    throw new Error('venueId is required to fetch holiday directions.');
+  }
+
+  const { token } = getParentAuth();
+  const cleanBase = BASE_URL.replace(/\/+$/, '');
+  const pCode = postalCode ? `&postal_code=${encodeURIComponent(postalCode.trim())}` : '';
+  const url = `${cleanBase}/api/parent/holiday/directions?venueId=${venueId}${pCode}`;
+
+  const myHeaders = new Headers();
+  if (token) {
+    myHeaders.append('Authorization', `Bearer ${token}`);
+  }
+
+  const requestOptions = {
+    method: 'GET',
+    headers: myHeaders,
+    redirect: 'follow',
+  };
+
+  console.log(`[fetchHolidayDirections] Calling GET: ${url}`);
+  try {
+    let response = await fetch(url, requestOptions);
+
+    if (!response.ok && response.status === 404) {
+      const localhostUrl = `https://api.grabbite.com/api/parent/holiday/directions?venueId=${venueId}${pCode}`;
+      try {
+        const localRes = await fetch(localhostUrl, requestOptions);
+        if (localRes.ok) response = localRes;
+      } catch (_) {}
+    }
+
+    if (!response.ok) {
+      let errJson = null; try { errJson = await response.json(); } catch (_) {} throw new Error(errJson?.message || errJson?.error || `Failed to fetch holiday directions: ${response.status}`);
+    }
+
+    const text = await response.text();
+    let result = null;
+    try {
+      result = JSON.parse(text);
+    } catch (_) {
+      throw new Error(`Invalid JSON response (${response.status})`);
+    }
+
+    return result?.data ?? result;
+  } catch (error) {
+    console.error('Error fetching holiday directions:', error);
+    throw error;
+  }
+}
+
+/**
+ * Fetch Holiday Camp Details by ID:
+ * GET /api/open/find-a-camp/:campId
+ * @param {string|number} campId
+ * @returns {Promise<Object>}
+ */
+export async function fetchHolidayCampById(campId) {
+  if (!campId) {
+    throw new Error('campId is required to fetch camp details.');
+  }
+
+  const cleanBase = BASE_URL.replace(/\/+$/, '');
+  const url = `${cleanBase}/api/open/find-a-camp/${campId}`;
+
+  const requestOptions = {
+    method: 'GET',
+    redirect: 'follow',
+  };
+
+  console.log(`[fetchHolidayCampById] Calling GET: ${url}`);
+  try {
+    const response = await fetch(url, requestOptions);
+
+    if (!response.ok) {
+      let errJson = null; try { errJson = await response.json(); } catch (_) {}
+      throw new Error(errJson?.message || errJson?.error || `Failed to fetch holiday camp ${campId}: ${response.status}`);
+    }
+
+    const text = await response.text();
+    let result = null;
+    try {
+      result = JSON.parse(text);
+    } catch (_) {
+      throw new Error(`Invalid JSON response (${response.status})`);
+    }
+
+    return result?.data ?? result;
+  } catch (error) {
+    console.error(`Error fetching holiday camp ${campId}:`, error);
+    throw error;
+  }
+}
+
+/**
+ * Book a holiday camp: POST /api/parent/holiday/book-a-camp/:parentAdminId
+ */
+export async function bookHolidayCamp(payload, parentAdminIdParam = null) {
+  const { token, parentId } = getParentAuth();
+  const parentAdminId = parentAdminIdParam || parentId;
+  const myHeaders = new Headers();
+  myHeaders.append('Content-Type', 'application/json');
+  if (token) {
+    myHeaders.append('Authorization', `Bearer ${token}`);
+  }
+
+  const cleanBase = (BASE_URL || 'https://api.grabbite.com/').replace(/\/+$/, '');
+  const endpointPath = parentAdminId
+    ? `/api/parent/holiday/book-a-camp/${encodeURIComponent(parentAdminId)}`
+    : '/api/parent/holiday/book-a-camp';
+  const url = `${cleanBase}${endpointPath}`;
+
+  const requestOptions = {
+    method: 'POST',
+    headers: myHeaders,
+    body: JSON.stringify(payload),
+    redirect: 'follow',
+  };
+
+  console.log(`[bookHolidayCamp] Calling POST: ${url}`, payload);
+  let response;
+  try {
+    response = await fetch(url, requestOptions);
+    if (!response.ok && response.status === 404 && !cleanBase.includes('localhost:5000')) {
+      const localhostUrl = `https://api.grabbite.com${endpointPath}`;
+      try {
+        const localRes = await fetch(localhostUrl, requestOptions);
+        if (localRes.ok) response = localRes;
+      } catch (_) {}
+    }
+  } catch (netErr) {
+    if (!cleanBase.includes('localhost:5000')) {
+      try {
+        response = await fetch(`https://api.grabbite.com${endpointPath}`, requestOptions);
+      } catch (_) {
+        throw netErr;
+      }
+    } else {
+      throw netErr;
+    }
+  }
+
+  const text = await response.text();
+  let result = null;
+  try {
+    result = JSON.parse(text);
+  } catch (_) {
+    result = { message: text };
+  }
+
+  if (!response.ok || result?.status === false) {
+    throw new Error(result?.message || result?.error || `Failed to book holiday camp: ${response.status}`);
+  }
+
+  return result;
+}
+
+/**
+ * Apply discount code for Holiday Camp:
+ * POST /api/open/discount/apply
+ * Payload: { "starterPack": 89.99, "code": "HZWK5R" }
+ * @param {{ code: string, price?: number, starterPack?: number }} params
+ * @returns {Promise<Object>}
+ */
+export async function applyHolidayDiscount({ code, price, starterPack }) {
+  const myHeaders = new Headers();
+  myHeaders.append("Content-Type", "application/json");
+
+  const amount = Number(starterPack ?? price) || 0;
+  const raw = JSON.stringify({
+    starterPack: amount,
+    code: String(code || "").trim()
+  });
+
+  const cleanBase = (BASE_URL || 'https://api.grabbite.com/').replace(/\/+$/, "");
+  const url = `${cleanBase}/api/open/discount/apply`;
+
+  const requestOptions = {
+    method: "POST",
+    headers: myHeaders,
+    body: raw,
+    redirect: "follow"
+  };
+
+  const response = await fetch(url, requestOptions);
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result?.status === false) {
+    throw new Error(result?.message || result?.error || "Invalid discount code");
+  }
+  return result;
+}
+
+/**
+ * Add to holiday camp waiting list:
+ * POST /api/open/book-holiday-camp/waiting-list/create
+ * @param {Object} payload
+ * @returns {Promise<Object>}
+ */
+export async function createHolidayWaitingList(payload) {
+  const myHeaders = new Headers();
+  myHeaders.append('Content-Type', 'application/json');
+
+  const cleanBase = (BASE_URL || 'https://api.grabbite.com/').replace(/\/+$/, '');
+  const url = `${cleanBase}/api/open/book-holiday-camp/waiting-list/create`;
+
+  const requestOptions = {
+    method: 'POST',
+    headers: myHeaders,
+    body: JSON.stringify(payload),
+    redirect: 'follow',
+  };
+
+  console.log(`[createHolidayWaitingList] Calling POST: ${url}`, payload);
+  const response = await fetch(url, requestOptions);
+
+  const text = await response.text();
+  let result = null;
+  try {
+    result = JSON.parse(text);
+  } catch (_) {
+    result = { message: text };
+  }
+
+  if (!response.ok || result?.status === false) {
+    throw new Error(result?.message || result?.error || `Failed to add to holiday waiting list: ${response.status}`);
+  }
+
+  return result;
+}
+
+/**
+ * Fetch Holiday Camp Uniform Product:
+ * GET /api/open/book-holiday-camp/uniform-product
+ * @returns {Promise<Object>}
+ */
+export async function fetchHolidayUniformProduct() {
+  const token = localStorage.getItem('parentToken') || localStorage.getItem('token');
+  const myHeaders = new Headers();
+  if (token) {
+    myHeaders.append('Authorization', `Bearer ${token}`);
+  }
+
+  const cleanBase = (BASE_URL || 'https://api.grabbite.com/').replace(/\/+$/, '');
+  const url = `${cleanBase}/api/open/book-holiday-camp/uniform-product`;
+
+  const requestOptions = {
+    method: 'GET',
+    headers: myHeaders,
+    redirect: 'follow',
+  };
+
+  console.log(`[fetchHolidayUniformProduct] Calling GET: ${url}`);
+  let response;
+  try {
+    response = await fetch(url, requestOptions);
+    if (!response.ok && response.status === 404 && !cleanBase.includes('localhost:5000')) {
+      const localhostUrl = 'https://api.grabbite.com/api/open/book-holiday-camp/uniform-product';
+      try {
+        const localRes = await fetch(localhostUrl, requestOptions);
+        if (localRes.ok) response = localRes;
+      } catch (_) {}
+    }
+  } catch (netErr) {
+    if (!cleanBase.includes('localhost:5000')) {
+      try {
+        response = await fetch('https://api.grabbite.com/api/open/book-holiday-camp/uniform-product', requestOptions);
+      } catch (_) {
+        throw netErr;
+      }
+    } else {
+      throw netErr;
+    }
+  }
+
+  const text = await response.text();
+  let result = null;
+  try {
+    result = JSON.parse(text);
+  } catch (_) {
+    result = { message: text };
+  }
+
+  if (!response.ok || result?.status === false) {
+    throw new Error(result?.message || result?.error || `Failed to fetch holiday uniform product: ${response.status}`);
+  }
+
+  const uniformData = result?.data ?? result;
+  console.log('[fetchHolidayUniformProduct] Uniform product loaded successfully:', uniformData);
+  return uniformData;
 }

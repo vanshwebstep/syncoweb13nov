@@ -157,7 +157,7 @@ export function Category() {
                     <img
                       src={banner}
                       alt={post.title}
-                      className="aspect-[16/9] w-full object-cover transition-transform duration-300 hover:scale-105"
+                      className="aspect-[3/2] w-full object-cover transition-transform duration-300 hover:scale-105"
                     />
                   </Link>
 

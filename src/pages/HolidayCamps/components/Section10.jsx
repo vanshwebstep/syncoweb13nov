@@ -55,11 +55,11 @@ export function Section10() {
               </span>
             </h2>
 
-            <p className="poppins font-normal text-[#042C89] text-[18px] leading-[1.6] mt-8 max-w-[520px]">
+            <p className="poppins font-medium text-[#042C89] text-[18px] leading-[1.6] mt-8 max-w-[520px]">
               Our Samba Star Coaches are fun, energetic and know how to make every child feel
               welcome, involved and part of the group.
             </p>
-            <p className="poppins font-normal text-[#042C89] text-[18px] leading-[1.6] mt-4 max-w-[520px]">
+            <p className="poppins font-medium text-[#042C89] text-[18px] leading-[1.6] mt-4 max-w-[520px]">
               They’re qualified, experienced and DBS-checked, so whether your child arrives full
               of confidence or a little nervous, they’re in trusted hands.
             </p>
@@ -69,7 +69,7 @@ export function Section10() {
               {badges.map((b) => (
                 <span
                   key={b}
-                  className="inline-flex items-center gap-1.5 bg-[#E3F7FF] text-[#042C89] poppins font-semibold text-[11px] px-3.5 py-2 rounded-full"
+                  className="inline-flex items-center gap-1.5 bg-[#E3F7FF] text-[#042C89] poppins font-bold text-[13px] px-3.5 py-2 rounded-full"
                 >
                   <Check className="w-3 h-3  text-[#0DD180] stroke-[3]" />
                   {b}
@@ -82,18 +82,13 @@ export function Section10() {
           <div className="flex justify-center md:justify-end">
             <div className="relative w-full max-w-[520px]">
               {/* Green offset shape behind */}
-              <div
-                aria-hidden="true"
-                className="absolute -top-3 -left-3 -right-3 bottom-3 rounded-[30px] bg-[#1FD98A]"
-              />
+             
               {/* Yellow frame + photo */}
-              <div className="relative rounded-[26px] border-[7px] border-[#FFDE14] overflow-hidden bg-[#FFDE14] shadow-[0_10px_30px_rgba(4,44,137,0.18)]">
                 <img
                   src={coachWithStudents}
                   alt="Samba Star Coaches with kids holding trophy"
                   className="w-full h-auto aspect-[1.25/1] object-cover block select-none"
                 />
-              </div>
             </div>
           </div>
         </div>

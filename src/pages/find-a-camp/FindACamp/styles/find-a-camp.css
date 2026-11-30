@@ -1,0 +1,59 @@
+@import url('https://fonts.googleapis.com/css2?family=Gasoek+One&family=Poppins:wght@400;500;600;700;800;900&display=swap');
+
+.font-gasoek,
+.gasoek {
+  font-family: 'Gasoek One', 'Impact', sans-serif;
+  letter-spacing: 0.02em;
+}
+
+.font-recline,
+.recline {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+}
+
+.highlight-line {
+  position: relative;
+  display: inline-block;
+}
+
+.highlight-line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 6px;
+  background-color: #ffde14;
+  border-radius: 9999px;
+  z-index: -1;
+}
+
+.highlight-line-white {
+  position: relative;
+  display: inline-block;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s ease-out forwards;
+}

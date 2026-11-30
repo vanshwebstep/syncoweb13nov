@@ -33,13 +33,21 @@ function FaqItem({ item, isOpen, onToggle }) {
   );
 }
 
-export function Faq({ faqs, blogTitle, highlight }) {
+export function Faq({ faqs, blogTitle, faqTitle, highlight }) {
   const [openIndex, setOpenIndex] = useState(0);
   const items = Array.isArray(faqs) ? faqs : [];
   if (items.length === 0) return null;
 
-  // highlight prop do ("planning sessions.") warna blogTitle use hoga
-  const hl = highlight || blogTitle || '';
+  const rawTitle = (faqTitle || '').trim();
+  const questionsAboutMatch = rawTitle.match(/^Questions about\s+(.+)$/i);
+  const headingText = questionsAboutMatch
+    ? 'Questions about'
+    : rawTitle
+      ? ''
+      : 'Questions about';
+  const hl = questionsAboutMatch
+    ? questionsAboutMatch[1]
+    : rawTitle || highlight || blogTitle || '';
 
   return (
     <section
@@ -50,9 +58,11 @@ export function Faq({ faqs, blogTitle, highlight }) {
       <Container>
         <div className="mb-8 text-center">
           <p className="poppins text-[10px] font-bold uppercase tracking-wide text-[#FFDE14]">FAQs</p>
-          <h2 className="recline mt-3 text-[26px] leading-[1.2] text-white md:text-[28px]">Questions about</h2>
+          {headingText && (
+            <h2 className="recline mt-3 text-[26px] leading-[1.2] text-white md:text-[28px]">{headingText}</h2>
+          )}
           {hl && (
-            <div className="relative inline-block">
+            <div className={`relative inline-block ${headingText ? '' : 'mt-3'}`}>
               <span className="gasoek block text-[30px] leading-[1.2] text-[#0DD180] md:text-[34px]">{hl}</span>
               <svg className="absolute -bottom-1 left-0 w-full" height="8" viewBox="0 0 200 8" preserveAspectRatio="none">
                 <path d="M2 5 Q 50 1, 100 4 T 198 3" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" />

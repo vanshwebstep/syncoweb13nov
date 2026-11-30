@@ -1,6 +1,6 @@
 import React from 'react';
 import { Container } from '../../../components/common/Container';
-import textureBg from 'https://webstepdev.com/demo/syncoWebsiteImages/bluetexturedbg.png';
+import textureBg from 'https://webstepdev.com/demo/syncoWebsiteImages/one-to-one/bluesoftbg.svg';
 
 const BASE = 'https://webstepdev.com/demo/syncoWebsiteImages/one-to-one';
 const img = (name, ext = 'png') => `${BASE}/${encodeURIComponent(name)}.${ext}`;

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Clock } from 'lucide-react';
 import { Container } from '../../../components/common/Container';
-import blueBgTexture from 'https://webstepdev.com/demo/syncoWebsiteImages/bluetexturedbg.png';
+import blueBgTexture from 'https://webstepdev.com/demo/syncoWebsiteImages/one-to-one/blueleapordbg.png';
 
 const BASE = 'https://webstepdev.com/demo/syncoWebsiteImages';
 const HC = `${BASE}/holiday-camps`;

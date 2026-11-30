@@ -2,7 +2,7 @@ import React from 'react';
 import { Eye, Search, Pencil, Megaphone, Trophy, RefreshCw } from 'lucide-react';
 import { Container } from '../../../components/common/Container';
 
-import bgTexture from 'https://webstepdev.com/demo/syncoWebsiteImages/one-to-one/yourfirstsession1.png';
+import bgTexture from 'https://webstepdev.com/demo/syncoWebsiteImages/one-to-one/yourfirstsession1.svg';
 import bgTextureMobile from 'https://webstepdev.com/demo/syncoWebsiteImages/one-to-one/why-one-to-one-mobile.png';
 import bgTextureLayer from 'https://webstepdev.com/demo/syncoWebsiteImages/one-to-one/banner_layer.png';
 import bgLayer from 'https://webstepdev.com/demo/syncoWebsiteImages/one-to-one/one_layer.png';

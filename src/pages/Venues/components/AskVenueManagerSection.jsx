@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { Plus, Minus } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Plus, Minus, Loader2 } from 'lucide-react';
 import { Container } from '../../../components/common/Container';
 import { useVenue } from '../VenueContext';
+import { useServiceFaqs } from '../../../hooks/useServiceFaqs';
 
 const DEFAULT_FAQS = [
   {
@@ -34,16 +35,22 @@ export function AskVenueManagerSection() {
   const { venue } = useVenue();
   const [openIndex, setOpenIndex] = useState(0);
 
-  // Dynamic: use API faqs if available, else defaults
-  const apiFaqs = Array.isArray(venue?.faqs)
-    ? venue.faqs
-        .map((f) => ({
-          q: f.question || f.q || f.title,
-          a: f.answer || f.a || f.description,
-        }))
-        .filter((f) => f.q && f.a)
-    : [];
-  const faqs = apiFaqs.length > 0 ? apiFaqs : DEFAULT_FAQS;
+  // Prefer venue-specific FAQs if provided, otherwise load dynamic single_venue FAQs
+  const venueFaqs = useMemo(
+    () =>
+      Array.isArray(venue?.faqs)
+        ? venue.faqs
+            .map((f, idx) => ({
+              id: f.id ?? idx,
+              q: f.question || f.q || f.title,
+              a: f.answer || f.a || f.description,
+            }))
+            .filter((f) => f.q && f.a)
+        : [],
+    [venue?.faqs]
+  );
+
+  const { faqs, loading } = useServiceFaqs('single_venue', DEFAULT_FAQS, venueFaqs);
 
   return (
     <section className="py-12 sm:py-16 bg-white poppins">
@@ -70,43 +77,50 @@ export function AskVenueManagerSection() {
 
           {/* Accordion */}
           <div className="mt-10 space-y-3">
-            {faqs.map((faq, idx) => {
-              const isOpen = openIndex === idx;
-              return (
-                <div
-                  key={idx}
-                  className="bg-white border border-slate-200 rounded-[22px] px-6 transition-all"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenIndex(isOpen ? -1 : idx)}
-                    aria-expanded={isOpen}
-                    className="w-full flex items-center justify-between gap-4 py-5 text-left cursor-pointer"
+            {loading ? (
+              <div className="flex justify-center items-center py-10">
+                <Loader2 className="w-7 h-7 animate-spin text-[#00A6E3]" />
+              </div>
+            ) : (
+              faqs.map((faq, idx) => {
+                const isOpen = openIndex === idx;
+                return (
+                  <div
+                    key={faq.id ?? `${idx}-${faq.q}`}
+                    className="bg-white border border-slate-200 rounded-[22px] px-6 transition-all"
                   >
-                    <span className="text-[17px] font-bold text-[#042C89] leading-snug">
-                      {faq.q}
-                    </span>
-                    <span
-                      className={`w-[30px] h-[30px] rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                        isOpen ? 'bg-[#042C89] text-white' : 'bg-[#EEF3FB] text-[#042C89]'
-                      }`}
+                    <button
+                      type="button"
+                      onClick={() => setOpenIndex(isOpen ? -1 : idx)}
+                      aria-expanded={isOpen}
+                      className="w-full flex items-center justify-between gap-4 py-5 text-left cursor-pointer"
                     >
-                      {isOpen ? (
-                        <Minus className="w-4 h-4" strokeWidth={3} />
-                      ) : (
-                        <Plus className="w-4 h-4" strokeWidth={3} />
-                      )}
-                    </span>
-                  </button>
+                      <span className="text-[17px] font-bold text-[#042C89] leading-snug">
+                        {faq.q}
+                      </span>
+                      <span
+                        className={`w-[30px] h-[30px] rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                          isOpen ? 'bg-[#042C89] text-white' : 'bg-[#EEF3FB] text-[#042C89]'
+                        }`}
+                      >
+                        {isOpen ? (
+                          <Minus className="w-4 h-4" strokeWidth={3} />
+                        ) : (
+                          <Plus className="w-4 h-4" strokeWidth={3} />
+                        )}
+                      </span>
+                    </button>
 
-                  {isOpen && (
-                    <p className="text-[15px] text-slate-700 font-medium leading-relaxed pb-8">
-                      {faq.a}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
+                    {isOpen && faq.a && (
+                      <div
+                        className="text-[15px] text-slate-700 font-medium leading-relaxed pb-8 [&>p]:mb-1 [&>p:last-child]:mb-0"
+                        dangerouslySetInnerHTML={{ __html: faq.a }}
+                      />
+                    )}
+                  </div>
+                );
+              })
+            )}
           </div>
         </div>
       </Container>

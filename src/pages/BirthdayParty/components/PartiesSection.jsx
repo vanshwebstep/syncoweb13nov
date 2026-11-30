@@ -13,70 +13,101 @@ import trophyTeamPhoto from 'https://webstepdev.com/demo/syncoWebsiteImages/venu
 import googleBg from 'https://webstepdev.com/demo/syncoWebsiteImages/birthday-party/what_happend_banner.png';
 import swoosh from 'https://webstepdev.com/demo/syncoWebsiteImages/roadtorio/Swoosh.png';
 
+const GOOGLE_REVIEWS_URL = 'https://www.google.com/maps/place/?q=place_id:ChIJafINar4PdkgRiqEM52XuP-I'; // TODO: put real Google reviews link
+
 const REVIEWS = [
   {
-    name: 'Priya, mum of Arjun (6)',
+    name: 'Aleksandra Sroka',
     avatar: avatar3,
-    text: 'Every week my son can’t wait to show me the new skill he’s learned. His confidence has gone through the roof.',
+    initial: 'A',
+    text: 'Fantastic organisation of a birthday party football workshop for my 9 year old son! Kids absolutely loved it!',
     cardClass: 'bg-[#00A6E3]',
     textClass: 'text-white',
-    authorClass: 'text-white/80',
+    authorClass: 'text-white',
+    subClass: 'text-white/70',
     starClass: 'fill-[#FFDE14] text-[#FFDE14]',
   },
   {
-    name: 'Mark, dad of Oliver (5)',
-    avatar: avatar1,
-    text: 'The coaches are brilliant with the little ones. It’s the highlight of our weekend, and the Copa was amazing.',
-    cardClass: 'bg-white border border-[#E5EAF3]',
-    textClass: 'text-[#042C89]',
-    authorClass: 'text-[#042C89]',
-    starClass: 'fill-[#FFDE14] text-[#FFDE14]',
-  },
-  {
-    name: 'Amara, mum of Zara (8)',
-    avatar: avatar2,
-    text: 'You can see the progress in the Skills Tracker. She’s gone from shy to scoring in every game.',
+    name: 'Mohamed Hassan',
+    avatar: null,
+    initial: 'M',
+    avatarBg: 'bg-[#5B6BDB]',
+    text: 'We had a fun birthday because of Samba Soccer School! Thank you! And a big shout to Toby!!',
     cardClass: 'bg-[#FFDE14]',
     textClass: 'text-[#042C89]',
     authorClass: 'text-[#042C89]',
+    subClass: 'text-[#042C89]/60',
     starClass: 'fill-[#042C89] text-[#042C89]',
   },
+  {
+    name: 'Ali McCulloch',
+    avatar: avatar2,
+    initial: 'A',
+    text: 'John was super engaging and brilliant at making sure everyone had fun. My son and his friends had a ball! Thank you!',
+    cardClass: 'bg-white border border-[#E5EAF3]',
+    textClass: 'text-[#042C89]',
+    authorClass: 'text-[#042C89]',
+    subClass: 'text-[#797A88]',
+    starClass: 'fill-[#FFDE14] text-[#FFDE14]',
+  },
 ];
+
+function GoogleG({ className = 'w-5 h-5' }) {
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+    </svg>
+  );
+}
 
 function ReviewCard({ r, mobile = false }) {
   return (
     <div
-      className={`${r.cardClass} rounded-[24px] p-6 lg:p-7 ${
-        mobile ? 'min-h-[300px]' : 'min-h-[310px]'
-      } flex flex-col`}
+      className={`${r.cardClass} rounded-[20px] p-6 ${
+        mobile ? 'min-h-[260px]' : 'min-h-[200px]'
+      } flex flex-col text-left`}
     >
-      {/* Avatar + stars */}
-      <div className="flex items-center gap-4">
-        <img
-          src={r.avatar}
-          alt={r.name}
-          className="w-[72px] h-[72px] object-cover shrink-0 rounded-[45%_55%_50%_50%/55%_45%_55%_45%] border-2 border-[#0DD180]"
-        />
-        <div className="flex gap-1.5">
-          {[...Array(5)].map((_, i) => (
-            <Star key={i} className={`w-3 h-3 ${r.starClass}`} />
-          ))}
-        </div>
+      {/* Stars */}
+      <div className="flex gap-1">
+        {[...Array(5)].map((_, i) => (
+          <Star key={i} className={`w-3.5 h-3.5 ${r.starClass}`} />
+        ))}
       </div>
 
       {/* Quote */}
       <p
-        className={`font-['Poppins',sans-serif] font-bold ${r.textClass} text-[15px] lg:text-[16px] leading-[1.5] mt-8`}
+        className={`font-['Poppins',sans-serif] font-bold ${r.textClass} text-[14px] lg:text-[15px] leading-[1.55] mt-5`}
       >
         “{r.text}”
       </p>
 
       {/* Author */}
-      <p
-        className={`font-['Poppins',sans-serif] font-semibold ${r.authorClass} text-[11px] lg:text-[12px] mt-auto pt-6`}
-      >
-        {r.name}
-      </p>
+      <div className="flex items-center gap-3 mt-auto pt-6">
+        {r.avatar ? (
+          <img
+            src={r.avatar}
+            alt={r.name}
+            className="w-[30px] h-[30px] rounded-full object-cover shrink-0"
+          />
+        ) : (
+          <span
+            className={`w-[30px] h-[30px] rounded-full shrink-0 flex items-center justify-center text-white text-[14px] font-['Poppins',sans-serif] font-semibold ${r.avatarBg}`}
+          >
+            {r.initial}
+          </span>
+        )}
+        <div className="leading-tight">
+          <p className={`font-['Poppins',sans-serif] font-bold text-[11px] ${r.authorClass}`}>
+            {r.name}
+          </p>
+          <p className={`font-['Poppins',sans-serif] font-medium text-[10px] ${r.subClass}`}>
+            Google review
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
@@ -101,10 +132,10 @@ export function VenueParentsAllRoadsSection() {
 
   return (
     <div className="">
-      {/* 1. Parents know it best */}
+      {/* 1. Parties they'll remember */}
       <section
-        aria-label={`Parents at Samba ${venueName} know it best`}
-        className="relative w-full overflow-hidden bg-white py-10 sm:py-16 lg:py-20"
+        aria-label={`Samba ${venueName} birthday party reviews`}
+        className="relative w-full overflow-hidden bg-white py-10 sm:py-14 lg:py-16"
         style={{
           backgroundImage: `url(${googleBg})`,
           backgroundSize: 'cover',
@@ -114,16 +145,13 @@ export function VenueParentsAllRoadsSection() {
       >
         <Container className="relative z-10">
           {/* ===== Heading ===== */}
-          <div className="text-left md:text-center">
-            <p className="font-['Poppins',sans-serif] font-bold text-[#00A6E3] text-[11px] tracking-wide uppercase mb-2">
-              Parents
-            </p>
+          <div className="text-center">
             <h2 className="leading-[1.1]">
-              <span className="block font-['Recline',sans-serif] font-bold text-[#042C89] text-[28px] sm:text-[36px] lg:text-[40px]">
-                Parents
+              <span className="block font-['Recline',sans-serif] font-bold text-[#042C89] text-[28px] sm:text-[34px] lg:text-[36px]">
+                Parties they’ll
               </span>
-              <span className="relative inline-block font-['Gasoek_One',sans-serif] text-[#0DD180] text-[36px] sm:text-[44px] lg:text-[50px] mt-1">
-                know it best.
+              <span className="relative inline-block font-['Gasoek_One',sans-serif] text-[#0DD180] text-[40px] sm:text-[48px] lg:text-[54px] mt-2">
+                remember.
                 <img
                   src={swoosh}
                   alt=""
@@ -134,25 +162,23 @@ export function VenueParentsAllRoadsSection() {
             </h2>
 
             {/* Google pill */}
-            <div className="mt-6 md:mt-10 block">
-              <div className="inline-flex items-center gap-3 md:gap-4 bg-[#EEF3FB] rounded-full px-5 md:px-8 py-3 md:py-3.5">
-                <span className="font-['Gasoek_One',sans-serif] text-[#042C89] text-[18px] md:text-[20px] leading-none">
-                  4.8
-                </span>
-                <span className="flex gap-1">
+            <div className="mt-6 block">
+              <a href="https://www.google.com/maps/place/?q=place_id:ChIJafINar4PdkgRiqEM52XuP-I" target="_blank" className="inline-flex items-center gap-3 bg-[#EEF3FB] rounded-full px-5 py-2.5">
+                <GoogleG className="w-5 h-5" />
+                <span className="flex gap-0.5">
                   {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-3 h-3 md:w-3.5 md:h-3.5 fill-[#FFDE14] text-[#FFDE14]" />
+                    <Star key={i} className="w-3 h-3 fill-[#FFDE14] text-[#FFDE14]" />
                   ))}
                 </span>
-                <span className="font-['Poppins',sans-serif] font-semibold text-[#797A88] text-[11px] lg:text-[12px]">
-                  Google reviews
+                <span className="font-['Poppins',sans-serif] font-bold text-[#042C89] text-[11px]">
+                  4.8 on Google
                 </span>
-              </div>
+              </a>
             </div>
           </div>
 
           {/* ===== Cards: Desktop grid ===== */}
-          <div className="hidden md:grid mt-10 grid-cols-3 gap-4 lg:gap-5 max-w-[1100px] mx-auto">
+          <div className="hidden md:grid mt-10 grid-cols-3 gap-5 max-w-[830px] mx-auto">
             {REVIEWS.map((r) => (
               <ReviewCard key={r.name} r={r} />
             ))}
@@ -166,7 +192,7 @@ export function VenueParentsAllRoadsSection() {
               className="flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {REVIEWS.map((r) => (
-                <div key={r.name} className="w-full shrink-0 snap-center">
+                <div key={r.name} className="w-full shrink-0 snap-center px-1">
                   <ReviewCard r={r} mobile />
                 </div>
               ))}
@@ -187,69 +213,22 @@ export function VenueParentsAllRoadsSection() {
               ))}
             </div>
           </div>
+
+          {/* ===== CTA ===== */}
+          <div className="mt-8 text-center">
+            <a
+              href={GOOGLE_REVIEWS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block rounded-full border-2 border-[#042C89] bg-white px-8 py-3 font-['Poppins',sans-serif] font-bold text-[#042C89] text-[12px] hover:bg-[#042C89] hover:text-white transition-colors"
+            >
+              See more reviews on Google
+            </a>
+          </div>
         </Container>
       </section>
 
-      {/* 2. Bottom Curved White Section: All roads lead to Rio */}
-      <section
-        className="py-16 sm:py-24 text-[#042C89]   "
-        style={{
-          backgroundImage: `url(${textureBg})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundBlendMode: 'multiply'
-        }}
-      >
-
-        <Container className="relative z-10 text-center">
-
-          {/* Top Trophy Celebrating Kids Graphic */}
-          <div className="relative mx-auto mb-8 flex justify-center items-center">
-            <div className="w-[600px] ">
-              <img
-                src={trophyTeamPhoto}
-                alt="Copa de Samba Finale"
-                className="w-full h-full"
-              />
-            </div>
-          </div>
-
-          {/* Headline */}
-          <div className="space-y-1 mb-6">
-            <h2 className="text-[70px] recline leading-none text-[#042C89] ">
-              All roads lead
-              <span className="text-[70px] block leading-none gasoek text-[#0DD180] relative">
-                <div className="flex items-center justify-center gap-3">
-                  <img src={vector} alt="" className="w-[45px] rotate-[175deg]" />
-                  to rio
-                  <img src={vector} alt="" className="w-[45px] " />
-                </div>
-
-                <img src={blue} alt="" className="w-[170px] -mt-3 m-auto" />
-              </span>
-            </h2>
-          </div>
-
-          {/* Paragraph Copy */}
-          <p className="text-[#042C89] font-medium poppins text-xs sm:text-[22px] leading-relaxed max-w-xl mx-auto mb-6">
-            Every skill, every player and every week brings them one step closer to the Copa de Samba — the grand finale of their Road to Rio.
-          </p>
-
-          {/* Cyan Highlighting Lines */}
-          <p className="recline text-[#00A6E3] leading-[30px] font-bold text-sm sm:text-[24px] space-y-1 my-6">
-            Brazilian colours. <br />
-            Samba music. Families watching. <br />
-            One massive stage.
-          </p>
-
-          {/* Bottom Summary Lines */}
-          <div className="text-[#042C89] font-medium poppins text-sm sm:text-[22px] space-y-1 pt-2">
-            <p>The road ends in Rio.</p>
-            <p>The football stays with them.</p>
-          </div>
-
-        </Container>
-      </section>
+    
 
     </div>
   );

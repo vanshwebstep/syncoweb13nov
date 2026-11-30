@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, ArrowLeft, Eye, EyeOff, Check, Loader2, ChevronDown } from 'lucide-react';
 import { COUNTRY_CODES } from './SambaLoginModal';
+import { getParentPortalLoginUrl } from '../../../../services/venueService';
 
 const YELLOW_SPLASH = 'https://webstepdev.com/demo/syncoWebsiteImages/find-a-class/yellow.png';
 const sssLogo2 = 'https://webstepdev.com/demo/syncoWebsiteImages/find-a-class/Samba-Connect-logo.png';
@@ -36,7 +37,8 @@ export function Step5ParentDetails({
   onSubmit,
   onBack,
   isSubmitting,
-  submitError
+  submitError,
+  accountExistsError = false
 }) {
   const [firstName, setFirstName] = useState(parentData?.firstName || '');
   const [lastName, setLastName] = useState(parentData?.lastName || '');
@@ -102,8 +104,17 @@ export function Step5ParentDetails({
       </div>
 
       {submitError && (
-        <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl text-xs sm:text-sm font-medium">
-          {submitError}
+        <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl text-xs sm:text-sm font-medium space-y-2">
+          <p>{submitError}</p>
+          {accountExistsError && (
+            <a
+              href={getParentPortalLoginUrl(`/book-membership${typeof window !== 'undefined' ? window.location.search : ''}`)}
+              className="inline-flex items-center gap-1.5 font-bold text-[#042C89] hover:underline"
+            >
+              <span>Log in to your Samba Connect Parent Portal</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+          )}
         </div>
       )}
 

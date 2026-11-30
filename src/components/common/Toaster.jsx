@@ -22,6 +22,20 @@ export const ToastProvider = ({ children }) => {
     remove: removeToast,
   };
 
+  useEffect(() => {
+    const handleSyncoToast = (e) => {
+      if (e?.detail?.message) {
+        addToast({
+          message: e.detail.message,
+          type: e.detail.type || "success",
+          duration: e.detail.duration || 4500
+        });
+      }
+    };
+    window.addEventListener("synco_toast", handleSyncoToast);
+    return () => window.removeEventListener("synco_toast", handleSyncoToast);
+  }, [addToast]);
+
   return (
     <ToastContext.Provider value={toast}>
       {children}

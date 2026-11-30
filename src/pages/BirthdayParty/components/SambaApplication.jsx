@@ -138,11 +138,7 @@ export function SambaApplication() {
       const matchedPkg = packages.find((p) => (typeof p === 'object' ? p.packageName : p) === formData.package);
       const packageId = matchedPkg?.id || (formData.package.toLowerCase() === 'gold' ? 2 : 1);
 
-      let dayStr = 'sat';
-      
-    
-
- let availableDays = ['Saturday'];
+      let availableDays = ['Saturday'];
       const d = new Date(formData.partyDate);
       if (!isNaN(d.getTime())) {
         availableDays = [
@@ -150,7 +146,7 @@ export function SambaApplication() {
         ];
       }
 
-       const payload = {
+      const payload = {
         parentName: formData.name.trim(),
         childName: formData.childName.trim(),
         age: Number(formData.childAge) || formData.childAge,
@@ -163,6 +159,7 @@ export function SambaApplication() {
         availableDays,
         notes: formData.message.trim(),
       };
+
       const response = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -223,9 +220,17 @@ export function SambaApplication() {
       <div className="md:hidden absolute -bottom-28 -right-24 w-[460px] h-[300px] rounded-full bg-[#0DD180] pointer-events-none z-0" />
 
       <Container className="relative z-10 px-4 md:px-6">
-        <div className="flex flex-col lg:flex-row gap-6 lg:gap-12 items-center lg:items-start justify-between max-w-[1200px] mx-auto">
+        <div
+          className={`flex flex-col lg:flex-row gap-6 lg:gap-12 items-center justify-between max-w-[1200px] mx-auto ${
+            submitted ? 'lg:items-center' : 'lg:items-start'
+          }`}
+        >
           {/* ===== Left ===== */}
-          <div className="w-full lg:max-w-[460px] text-left md:text-center lg:text-left lg:mt-[100px]">
+          <div
+            className={`w-full lg:max-w-[460px] text-left md:text-center lg:text-left ${
+              submitted ? '' : 'lg:mt-[100px]'
+            }`}
+          >
             {/* Mobile eyebrow */}
             <p className="md:hidden font-['Poppins',sans-serif] font-bold text-[#FFDE14] text-[11px] tracking-[0.06em] uppercase mb-1">
               Enquire
@@ -401,24 +406,24 @@ export function SambaApplication() {
                   <div>
                     <label className={labelCls}>Do you have a venue?</label>
                     <div className="flex flex-col md:flex-row md:flex-wrap gap-2.5">
-                     {VENUE_OPTIONS.map((opt) => {
-  const active = formData.venue === opt.value;
-  return (
-    <button
-      key={opt.label}
-      type="button"
-      onClick={() => handleChange('venue', opt.value)}
-      className={`w-full md:w-auto inline-flex items-center gap-2.5 rounded-full border px-4 py-3 md:py-2 font-['Poppins',sans-serif] font-semibold text-[13px] md:text-[12px] lg:text-[12.5px] cursor-pointer transition-all ${
-        active ? 'bg-[#E6F4FB] border-[#00A6E3] text-[#042C89]' : 'bg-white border-[#E8ECF5] text-[#042C89]'
-      }`}
-    >
-      <span className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center shrink-0 ${active ? 'border-[#00A6E3]' : 'border-[#C9D3F0]'}`}>
-        {active && <span className="w-1.5 h-1.5 rounded-full bg-[#00A6E3]" />}
-      </span>
-      {opt.label}
-    </button>
-  );
-})}
+                      {VENUE_OPTIONS.map((opt) => {
+                        const active = formData.venue === opt.value;
+                        return (
+                          <button
+                            key={opt.label}
+                            type="button"
+                            onClick={() => handleChange('venue', opt.value)}
+                            className={`w-full md:w-auto inline-flex items-center gap-2.5 rounded-full border px-4 py-3 md:py-2 font-['Poppins',sans-serif] font-semibold text-[13px] md:text-[12px] lg:text-[12.5px] cursor-pointer transition-all ${
+                              active ? 'bg-[#E6F4FB] border-[#00A6E3] text-[#042C89]' : 'bg-white border-[#E8ECF5] text-[#042C89]'
+                            }`}
+                          >
+                            <span className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center shrink-0 ${active ? 'border-[#00A6E3]' : 'border-[#C9D3F0]'}`}>
+                              {active && <span className="w-1.5 h-1.5 rounded-full bg-[#00A6E3]" />}
+                            </span>
+                            {opt.label}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
 

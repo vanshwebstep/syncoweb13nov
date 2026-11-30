@@ -165,9 +165,9 @@ export function Section6() {
             </div>
 
             <img
-              src={`${BASE}/holiday-camps/journey_4.png`}
+              src={`${BASE}/holiday-camps/trophy.svg`}
               alt="Copa de Samba trophy"
-              className="absolute right-6 top-1/2 -translate-y-1/2 w-[90px] sm:w-[120px] lg:w-[140px] h-auto object-contain pointer-events-none select-none"
+              className="absolute right-6 top-1/2 -translate-y-1/2 w-[90px] sm:w-[120px] lg:w-[181px] h-auto object-contain pointer-events-none select-none"
             />
           </div>
         </div>

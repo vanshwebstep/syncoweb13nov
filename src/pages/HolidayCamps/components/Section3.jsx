@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MapPin, Calendar, Clock, ChevronRight } from 'lucide-react';
 import { Container } from '../../../components/common/Container';
-import { useModal } from '../../../context/ModalContext';
 import blueBgTexture from 'https://webstepdev.com/demo/syncoWebsiteImages/bluetexturedbg.png';
 
 const WHITELINE = 'https://webstepdev.com/demo/syncoWebsiteImages/roadtorio/whiteline.png';
@@ -46,19 +45,17 @@ const STATUS_STYLES = {
 
 export function Section3() {
   const [query, setQuery] = useState('');
-  const { openModal } = useModal();
   const navigate = useNavigate();
+
+  const goFindCamp = () => {
+    const trimmed = query.trim();
+    navigate(trimmed ? `/find-a-camp?postcode=${encodeURIComponent(trimmed)}` : '/find-a-camp');
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (query.trim()) {
-      navigate(`/venues?postcode=${encodeURIComponent(query.trim())}`);
-    } else {
-      openModal('venue');
-    }
+    goFindCamp();
   };
-
-  const goVenues = () => navigate(query.trim() ? `/venues?postcode=${encodeURIComponent(query.trim())}` : '/venues');
 
   return (
     <section className="relative w-full overflow-hidden bg-[#042C89] pt-10 pb-12 sm:py-16 lg:py-20">
@@ -173,7 +170,7 @@ export function Section3() {
                   {c.status === 'full' ? (
                     <button
                       type="button"
-                      onClick={() => openModal('venue')}
+                      onClick={() => navigate('/find-a-camp/add-to-waiting-list')}
                       className="w-full md:w-auto bg-[#E6F4FB] hover:bg-[#d3ebf7] text-[#042C89] font-['Poppins',sans-serif] font-bold text-[11.5px] lg:text-[13px] px-4 lg:px-5 py-3 md:py-2.5 rounded-full transition-colors cursor-pointer whitespace-nowrap"
                     >
                       Join waiting list
@@ -181,7 +178,7 @@ export function Section3() {
                   ) : (
                     <button
                       type="button"
-                      onClick={goVenues}
+                      onClick={goFindCamp}
                       className="w-full md:w-auto bg-[#042C89] hover:bg-[#021840] text-white font-['Poppins',sans-serif] font-bold text-[11.5px] lg:text-[13px] px-4 lg:px-5 py-3 md:py-2.5 rounded-full transition-colors cursor-pointer whitespace-nowrap"
                     >
                       Book this camp
@@ -197,7 +194,7 @@ export function Section3() {
         <div className="mt-8 text-center">
           <button
             type="button"
-            onClick={goVenues}
+            onClick={goFindCamp}
             className="inline-flex items-center gap-1.5 text-[#FFDE14] hover:underline font-['Poppins',sans-serif] font-bold text-[12px] lg:text-[14px] cursor-pointer"
           >
             See all camps near you <ChevronRight className="w-4 h-4" />

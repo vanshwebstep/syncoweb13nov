@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MapPin, Star, Calendar, Clock, Users } from 'lucide-react';
 import { Container } from '../../../components/common/Container';
-import { useModal } from '../../../context/ModalContext';
 
 const BASE = 'https://webstepdev.com/demo/syncoWebsiteImages/holiday-camps';
 const img = (name, ext = 'png') => `${BASE}/${encodeURIComponent(name)}.${ext}`;
@@ -19,16 +18,12 @@ const PILLS = [
 
 export function HeroBanner() {
   const [postcode, setPostcode] = useState('');
-  const { openModal } = useModal();
   const navigate = useNavigate();
 
   const handleSearch = (e) => {
     e.preventDefault();
-    if (postcode.trim()) {
-      navigate(`/venues?postcode=${encodeURIComponent(postcode.trim())}`);
-    } else {
-      openModal('venue');
-    }
+    const trimmed = postcode.trim();
+    navigate(trimmed ? `/find-a-camp?postcode=${encodeURIComponent(trimmed)}` : '/find-a-camp');
   };
 
   return (
@@ -41,7 +36,7 @@ export function HeroBanner() {
         className="absolute inset-0 w-full h-full object-cover object-bottom pointer-events-none select-none z-0"
       />
 
-      <Container className="relative z-10 px-5 lg:px-8 pt-8 pb-16 lg:pt-[100px] lg:pb-[100px]">
+      <Container className="relative z-10 px-5 lg:px-0 pt-8 pb-16 lg:pt-[100px] lg:pb-[100px]">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
           {/* ===== Left ===== */}
           <div className="lg:col-span-6">
