@@ -2,7 +2,7 @@ import React from 'react';
 import { ArrowRight, Clock } from 'lucide-react';
 import { Container } from '../../../components/common/Container';
 
-import bgPattern from 'https://webstepdev.com/demo/syncoWebsiteImages/one-to-one/building.jpg';
+import bgPattern from 'https://webstepdev.com/demo/syncoWebsiteImages/one-to-one/skybluetexture.svg';
 import bgPatternMobile from 'https://webstepdev.com/demo/syncoWebsiteImages/one-to-one/building_mobile.png';
 import blueBall from 'https://webstepdev.com/demo/syncoWebsiteImages/one-to-one/blue_ball.png';
 import greenBall from 'https://webstepdev.com/demo/syncoWebsiteImages/gold.png';
@@ -58,8 +58,13 @@ export function Building() {
 
   return (
     <section id="prices" className="relative w-full overflow-hidden bg-[#00a5e3] py-12 sm:py-16 lg:py-20">
-      {/* <img src={bgPattern} alt="" aria-hidden="true" className="hidden md:block absolute inset-0 w-full h-full object-cover object-top pointer-events-none select-none z-0" />
-      <img src={bgPatternMobile} alt="" aria-hidden="true" className="md:hidden block absolute inset-0 w-full h-full object-cover object-top pointer-events-none select-none z-0" /> */}
+      <img
+        src={bgPattern}
+        alt=""
+        aria-hidden="true"
+        className="hidden md:block absolute -top-[2px] left-0 w-full h-[calc(100%+4px)] object-cover object-top pointer-events-none select-none z-0"
+      />
+      {/* <img src={bgPatternMobile} alt="" aria-hidden="true" className="md:hidden block absolute inset-0 w-full h-full object-cover object-top pointer-events-none select-none z-0" /> */}
 
       <Container className="relative z-10">
         {/* ===== Heading ===== */}

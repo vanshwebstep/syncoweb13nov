@@ -1,15 +1,13 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Container } from '../../../components/common/Container';
-import { useModal } from '../../../context/ModalContext';
 
 const BASE = 'https://webstepdev.com/demo/syncoWebsiteImages';
 const studentImg = `${BASE}/holiday-camps/readytoaccelerate.png`;
 const swoosh = `${BASE}/roadtorio/whiteline.png`;
 
 export function Section13() {
-  const { openModal } = useModal();
-
   return (
     <section className="relative w-full overflow-hidden bg-white py-10 sm:py-14">
       <Container className="relative z-10 w-full">
@@ -57,14 +55,13 @@ export function Section13() {
                 football along the way. Their place on the map is waiting.
               </p>
 
-              <button
-                type="button"
-                onClick={() => openModal('venue')}
+              <Link
+                to="/find-a-camp"
                 className="mt-6 inline-flex items-center justify-center gap-3 bg-[#042C89] hover:bg-[#0A2E8A] text-white poppins font-semibold text-[15px] px-9 py-4 rounded-full hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
               >
                 Find a holiday camp
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-              </button>
+              </Link>
             </div>
           </div>
         </div>

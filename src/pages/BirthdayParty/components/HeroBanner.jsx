@@ -73,7 +73,7 @@ export function HeroBanner() {
                     </h1>
 
                     {/* Paragraph */}
-                    <p className="font-['Poppins',sans-serif] text-[#042C89] font-medium text-[14px] sm:text-[16px] md:text-[13.5px] lg:text-[18.57px] leading-[1.5] mt-5 mb-6 max-w-[620px]">
+                    <p className="font-['Poppins',sans-serif] text-[#042C89] font-semibold text-[14px] sm:text-[16px] md:text-[13.5px] lg:text-[18.57px] leading-[1.5] mt-10 mb-10 max-w-[620px]">
                         A Brazilian-style football party with music, challenges and a tournament. We run every minute. You enjoy the party.
                     </p>
 

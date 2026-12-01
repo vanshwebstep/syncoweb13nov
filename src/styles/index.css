@@ -607,3 +607,49 @@ html, body {
   }
 }
 
+/* Keep decorative heading underline swooshes sleek and proportional on mobile across all pages */
+@media (max-width: 767px) {
+  img[src*="roadtorio/Swoosh.png"],
+  img[src*="roadtorio/whiteline.png"],
+  img[src*="find-a-class/Swoosh.png"],
+  img[src*="Samba-connect-images/Swoosh.png"],
+  img[src*="programs/yellowvector.png"],
+  img[src*="yellowlayer.png"],
+  img[src*="yellowline.png"],
+  img[src*="ownbusinessyellow.png"],
+  img[src*="franchise/Vector.png"],
+  img[src*="Vector-3.png"],
+  img[src*="whiteunderline.png"],
+  img[src*="yellowunderline.png"],
+  img[src*="find-a-class/yellow.png"],
+  img[src$="/yellow.png"] {
+    height: 6px !important;
+    max-height: 6px !important;
+    max-width: min(100%, 210px) !important;
+    object-fit: fill !important;
+  }
+
+  .text-center img[src*="roadtorio/Swoosh.png"],
+  .text-center img[src*="roadtorio/whiteline.png"],
+  .text-center img[src*="find-a-class/Swoosh.png"],
+  .text-center img[src*="Samba-connect-images/Swoosh.png"],
+  .text-center img[src*="programs/yellowvector.png"],
+  .text-center img[src*="yellowlayer.png"],
+  .text-center img[src*="yellowline.png"],
+  .text-center img[src*="ownbusinessyellow.png"],
+  .text-center img[src*="franchise/Vector.png"],
+  .text-center img[src*="Vector-3.png"],
+  .text-center img[src*="whiteunderline.png"],
+  .text-center img[src*="yellowunderline.png"],
+  .text-center img[src*="find-a-class/yellow.png"],
+  .text-center img[src$="/yellow.png"] {
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+  }
+
+  .yellowvector::before {
+    height: 8px;
+    bottom: -10px;
+  }
+}
+

@@ -57,7 +57,7 @@ export function Section4() {
           </span>
         </h2>
 
-        <p className="mt-7 sm:mt-8 max-w-[760px] mx-auto font-['Poppins',sans-serif] font-medium text-[#042C89] text-[15px] sm:text-[16px] lg:text-[18px] leading-[1.55] sm:leading-relaxed">
+        <p className="mt-7 sm:mt-8 max-w-[760px] mx-auto font-['Poppins',sans-serif] font-semibold text-[#042C89] text-[15px] sm:text-[16px] lg:text-[18px] leading-[1.55] sm:leading-relaxed">
           <span className="sm:hidden">
             Across the first three days they meet six Brazilian legends and learn two skills inspired by each. Day Four is the Copa de Samba.
           </span>

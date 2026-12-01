@@ -131,7 +131,7 @@ export function FindAClassHero({
                       value={postcode}
                       onChange={(e) => setPostcode(e.target.value.toUpperCase())}
                       placeholder="Enter postcode"
-                      className="text-[16px] font-regular text-[#282829] placeholder:text-slate-300 outline-none w-full uppercase bg-transparent"
+                      className="text-[16px] font-regular text-[#282829] placeholder:text-slate-300 outline-none w-full  bg-transparent"
                     />
                     <button
                       type="button"
@@ -253,7 +253,7 @@ export function FindAClassHero({
                   value={postcode}
                   onChange={(e) => setPostcode(e.target.value.toUpperCase())}
                   placeholder="Enter postcode"
-                  className="text-[15px] font-normal text-[#282829] placeholder:text-slate-400 outline-none w-full uppercase bg-transparent"
+                  className="text-[15px] font-normal text-[#282829] placeholder:text-slate-400 outline-none w-full  bg-transparent"
                 />
                 <button
                   type="button"

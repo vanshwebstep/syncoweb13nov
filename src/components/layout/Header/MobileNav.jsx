@@ -62,7 +62,7 @@ const programmeItems = [
   { label: 'Weekly Classes', to: '/road-to-rio', Icon: CalendarDays },
   { label: 'Holiday Camps', to: '/holiday-camps', Icon: Sun },
   { label: 'Birthday Parties', to: '/birthday-parties', Icon: Gift },
-  { label: 'One-to-One Coaching', to: '/one-to-one-coaching', Icon: User },
+  { label: 'One-to-One Coaching', to: '/one-to-one', Icon: User },
 ];
 
 const contactItems = [
@@ -77,7 +77,7 @@ export function MobileNav({ isOpen, onClose }) {
   const [isLangOpen, setIsLangOpen] = useState(false);
   const path = location.pathname;
 
-  const isProgrammeRoute = ['/road-to-rio', '/programs', '/holiday-camps', '/birthday-parties', '/one-to-one-coaching'].includes(path);
+  const isProgrammeRoute = ['/road-to-rio', '/programs', '/holiday-camps', '/birthday-parties', '/one-to-one'].includes(path);
   const [isProgOpen, setIsProgOpen] = useState(isProgrammeRoute);
 
   const isContactRoute = ['/contact', '/coaches', '/venue-managers'].includes(path);

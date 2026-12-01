@@ -4,14 +4,14 @@ import { Container } from "../../../components/common/Container";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 /* ====== REPLACE THESE PATHS LATER ====== */
-const BG_DESKTOP = "https://webstepdev.com/demo/syncoWebsiteImages/coaches/why-coach-image.png"; // green wave + blue corners
+const BG_DESKTOP = "https://webstepdev.com/demo/syncoWebsiteImages/coaches/why-coach-image.svg"; // green wave + blue corners
 const BG_MOBILE = "https://webstepdev.com/demo/syncoWebsiteImages/coaches/why-coach-mobile.png";
 const LEAD_VECTOR = "https://webstepdev.com/demo/syncoWebsiteImages/venueManager/whiteLayer.png";
 
-const CARD_IMG_1 = "https://webstepdev.com/demo/syncoWebsiteImages/coaches/img-competitive-rates.png"; // Competitive Rates
-const CARD_IMG_2 = "https://webstepdev.com/demo/syncoWebsiteImages/coaches/img-training-and-support.png"; // Training & Support
-const CARD_IMG_3 = "https://webstepdev.com/demo/syncoWebsiteImages/coaches/img-premade-session-plans.png"; // Pre-made Session Plans
-const CARD_IMG_4 = "https://webstepdev.com/demo/syncoWebsiteImages/coaches/img-fun-benefits.png"; // Fun
+const CARD_IMG_1 = "https://webstepdev.com/demo/syncoWebsiteImages/coaches/img-competitive-rates.svg"; // Competitive Rates
+const CARD_IMG_2 = "https://webstepdev.com/demo/syncoWebsiteImages/coaches/img-training-and-support.svg"; // Training & Support
+const CARD_IMG_3 = "https://webstepdev.com/demo/syncoWebsiteImages/coaches/img-premade-session-plans.svg"; // Pre-made Session Plans
+const CARD_IMG_4 = "https://webstepdev.com/demo/syncoWebsiteImages/coaches/img-fun-benefits.svg"; // Fun
 /* ======================================= */
 
 const CARDS = [

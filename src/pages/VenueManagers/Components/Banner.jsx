@@ -9,7 +9,9 @@ const COACH_IMG = "https://webstepdev.com/demo/syncoWebsiteImages/venueManager/I
 const WAVE_IMG = "https://webstepdev.com/demo/syncoWebsiteImages/venueManager/hero_layer.png"; // bottom white wave (optional)
 const WAVE_IMG_MOBILE = "https://webstepdev.com/demo/syncoWebsiteImages/venueManager/hero-layer-mobile.png"; // bottom white wave (optional)
 /* ======================================= */
-
+import { 
+  ArrowRight, 
+} from 'lucide-react';
 const Banner = () => {
     return (
         <section
@@ -40,8 +42,8 @@ const Banner = () => {
                         <span className="block text-white">LEADER.</span>
                     </h1>
 
-                    <p className="recline text-[#FFDE14] font-bold text-[20px] sm:text-[24px] md:text-[24px] min-[900px]:text-[26px] lg:text-[30px] xl:text-[35px] py-3.5 sm:py-4 md:py-4 lg:py-5 leading-tight">
-                        Could that be you?
+                    <p className=" recline text-[#042C89] font-bold text-[20px] sm:text-[24px] md:text-[24px] min-[900px]:text-[26px] lg:text-[30px] xl:text-[35px] py-3.5 sm:py-4 md:py-4 lg:py-5 leading-tight">
+                        Could that be you? 
                     </p>
 
                     <p
@@ -56,14 +58,14 @@ const Banner = () => {
                     <a
                         href="#apply"
                         className="
-                          mt-5 sm:mt-6 inline-flex items-center justify-center
+                          mt-5 sm:mt-6 inline-flex items-center gap-2   justify-center
                           rounded-full bg-[#042C89] px-6 py-2.5 sm:px-8 sm:py-3.5
                           text-[13.5px] sm:text-[15px] lg:text-[16px] xl:text-[18px] font-semibold text-white
                           transition hover:bg-[#08216f] poppins shadow-md
                           focus:outline-none focus-visible:ring-2 focus-visible:ring-white
                         "
                     >
-                        Apply Now
+                        Apply Now <ArrowRight className="w-4 h-4" />
                     </a>
                 </div>
             </Container>

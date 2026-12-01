@@ -381,8 +381,15 @@ export function VenueCardList({
                     <img src={calc_2} className="w-4" alt="" />
                     <h4 className="font-bold text-[13px] sm:text-[16px] text-[#042C89]">{day}</h4>
                   </div>
-                  {termText && (
+                  {/* {termText && (
                     <span className="text-[12px] text-[#797A88] font-regular">{termText}</span>
+                  )} */}
+                    {dayClasses.some((c) => isFullClass(c)) && (
+                    <div className="flex justify-end pt-1">
+                      <p className="text-[#797A88] text-[12px] font-regular">
+                        We'll text you when a place opens up.
+                      </p>
+                    </div>
                   )}
                 </div>
 
@@ -398,13 +405,7 @@ export function VenueCardList({
                     />
                   ))}
 
-                  {dayClasses.some((c) => isFullClass(c)) && (
-                    <div className="flex justify-end pt-1">
-                      <p className="text-[#797A88] text-[12px] font-regular">
-                        We'll text you when a place opens up.
-                      </p>
-                    </div>
-                  )}
+                
                 </div>
               </div>
             );
@@ -529,23 +530,21 @@ export function VenueCardList({
                             <ChevronRight className="w-4 h-4 text-[#042C89] stroke-[2.5] shrink-0" />
                           </button>
                         ) : (
-                          <div className="grid grid-cols-2 gap-2 pt-0.5">
+                          <div className="flex flex-col gap-2 pt-0.5">
                             {c.allowFreeTrial && (
                               <button
                                 type="button"
                                 onClick={() => onBookTrial(venue, c)}
-                                className="bg-[#0B2A8A] hover:bg-[#09226E] text-white font-bold text-[12px] h-[38px] px-2 rounded-full flex items-center justify-center gap-1.5 active:scale-95 transition-all shadow-2xs"
+                                className="w-full bg-[#0B2A8A] hover:bg-[#09226E] text-white font-bold text-[13.5px] h-[44px] px-4 rounded-full flex items-center justify-center gap-1.5 active:scale-95 transition-all shadow-2xs"
                               >
                                 <span>Book a FREE trial</span>
-                                <ArrowRight className="w-3.5 h-3.5" />
+                                <ArrowRight className="w-4 h-4" />
                               </button>
                             )}
                             <button
                               type="button"
                               onClick={() => onBookMembership(venue, c)}
-                              className={`bg-white hover:bg-slate-50 text-[#0B2A8A] border border-[#0B2A8A] font-bold text-[12px] h-[38px] px-2 rounded-full flex items-center justify-center active:scale-95 transition-all ${
-                                !c.allowFreeTrial ? 'col-span-2' : ''
-                              }`}
+                              className="w-full bg-white hover:bg-slate-50 text-[#0B2A8A] border-[1.5px] border-[#0B2A8A] font-bold text-[13.5px] h-[44px] px-4 rounded-full flex items-center justify-center active:scale-95 transition-all"
                             >
                               Book a membership
                             </button>
@@ -560,7 +559,7 @@ export function VenueCardList({
           })}
 
           {/* 4 Action Buttons */}
-          <div className="grid grid-cols-4 gap-2 my-3.5">
+          <div className="grid grid-cols-4 gap-2 mt-3.5">
             <button
               type="button"
               onClick={() => onOpenPrices(venue)}
@@ -599,40 +598,6 @@ export function VenueCardList({
               <span className="text-[10px] font-bold text-[#042C89] whitespace-nowrap">Parking</span>
             </button>
           </div>
-
-          {/* CTA Section */}
-          {noMatch ? null : bookableClasses.length === 0 ? (
-            <button
-              type="button"
-              onClick={() => onJoinWaitingList(venue, classes[0])}
-              className="w-full h-[50px] bg-[#E6F4FB] hover:bg-[#D4E8F8] text-[#042C89] font-bold text-[15px] rounded-full flex items-center justify-center cursor-pointer active:scale-98 transition-all"
-            >
-              Join the waiting list
-            </button>
-          ) : (
-            <div className="space-y-2">
-              {bookableClasses.some((c) => c.allowFreeTrial === true) && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onBookTrial(venue, bookableClasses.find((c) => c.allowFreeTrial === true))
-                  }
-                  className="w-full h-[50px] bg-[#042C89] hover:bg-[#03236E] text-white font-bold text-[15px] rounded-full flex items-center justify-center gap-2 cursor-pointer shadow-sm active:scale-98 transition-all"
-                >
-                  <span>Book a FREE trial</span>
-                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => onBookMembership(venue, bookableClasses[0])}
-                className="w-full h-[50px] bg-white hover:bg-slate-50 text-[#042C89] border-2 border-[#042C89] font-bold text-[15px] rounded-full flex items-center justify-center cursor-pointer active:scale-98 transition-all"
-              >
-                Book a membership
-              </button>
-            </div>
-          )}
         </div>
       </div>
     </>

@@ -3,7 +3,7 @@ import { Container } from "../../../components/common/Container";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 
 /* ====== REPLACE THESE PATHS LATER ====== */
-const BG_DESKTOP = "https://webstepdev.com/demo/syncoWebsiteImages/coaches/star-coach-main.png"; // dark blue pattern + light blue wave
+const BG_DESKTOP = "https://webstepdev.com/demo/syncoWebsiteImages/coaches/star-coach-main.svg"; // dark blue pattern + light blue wave
 const BG_MOBILE = "https://webstepdev.com/demo/syncoWebsiteImages/coaches/start-coach-mobile-image.png";
 /* ======================================= */
 

@@ -363,7 +363,7 @@ function StepWhoJoining({ venue, count, setCount, onNext, onBack, onOpenLogin })
       </div>
 
       <div className="flex items-center gap-3 bg-[#EEF1F8] rounded-[12px] px-4 py-3.5 mb-6 sm:mb-8">
-        <div className="shrink-0 w-[26px]  h-[26px] flex justify-center items-center p-1.5 rounded-full bg-[#34353B]">
+        <div className="shrink-0 w-[26px]  h-[26px] flex justify-center items-center p-1.5 rounded-full">
           <InfoIcon />
         </div>
         <span className="poppins text-[#34353B]  text-[12px] sm:text-[13px] font-semibold">
@@ -428,7 +428,7 @@ function StepChild({ venue, child, update, index, total, onNext, onBack, onTrial
 
         {dobComplete && age != null && (
           <div className="flex items-center gap-3 bg-[#FFF4E0] rounded-[14px] px-4 py-2.5">
-            <div className="shrink-0 w-[26px]  h-[26px] flex justify-center items-center p-1.5 rounded-full bg-[#34353B]">
+            <div className="shrink-0 w-[26px]  h-[26px] flex justify-center items-center p-1.5 rounded-full ">
               <InfoIcon color="#9A5B00" size={20} />
             </div>
             <span className="poppins text-[#9A5B00] text-[11px] sm:text-[12px] font-bold leading-snug">

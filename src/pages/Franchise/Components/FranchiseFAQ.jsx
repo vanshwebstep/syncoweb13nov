@@ -1,42 +1,39 @@
 import React, { useState } from "react";
+import { Loader2 } from "lucide-react";
 import { Container } from "../../../components/common/Container";
 import { useModal } from "../../../context/ModalContext";
+import { useServiceFaqs } from "../../../hooks/useServiceFaqs";
 
-const faqs = [
+const FALLBACK_FAQS = [
   {
-    question: "Do I need coaching experience?",
-    answer:
-      "Coaching experience is valuable, especially working with children aged 4–12, but your passion for player development and leadership ability are what matter most. We provide complete training in the Samba Method and football operations.",
+    q: "Do I need coaching experience?",
+    a: "Coaching experience is valuable, especially working with children aged 4–12, but your passion for player development and leadership ability are what matter most. We provide complete training in the Samba Method and football operations.",
   },
   {
-    question: "How much of my time will it take?",
-    answer:
-      "In the initial phase, launching your first venues will take around 15–20 hours a week. As your memberships and coaching team grow, you can scale into a full-time business or lead as a managing director.",
+    q: "How much of my time will it take?",
+    a: "In the initial phase, launching your first venues will take around 15–20 hours a week. As your memberships and coaching team grow, you can scale into a full-time business or lead as a managing director.",
   },
   {
-    question: "How big is a territory?",
-    answer:
-      "Every Samba franchise territory is completely exclusive and mapped around viable school catchments, venue density, and child demographics, typically encompassing a population of 100,000 to 150,000 residents.",
+    q: "How big is a territory?",
+    a: "Every Samba franchise territory is completely exclusive and mapped around viable school catchments, venue density, and child demographics, typically encompassing a population of 100,000 to 150,000 residents.",
   },
   {
-    question: "Can I get funding?",
-    answer:
-      "Yes. Samba Soccer Schools is eligible for government-backed Start Up Loans of up to £25,000 per partner at favorable fixed interest rates, alongside various asset finance options.",
+    q: "Can I get funding?",
+    a: "Yes. Samba Soccer Schools is eligible for government-backed Start Up Loans of up to £25,000 per partner at favorable fixed interest rates, alongside various asset finance options.",
   },
   {
-    question: "How long until I launch?",
-    answer:
-      "From signing your franchise agreement and completing initial training, most partners launch their first venues and welcome their first cohort of children within 6 to 8 weeks.",
+    q: "How long until I launch?",
+    a: "From signing your franchise agreement and completing initial training, most partners launch their first venues and welcome their first cohort of children within 6 to 8 weeks.",
   },
   {
-    question: "What ongoing fees are there?",
-    answer:
-      "We operate on a transparent model: a low management services fee (10% to 15% depending on territory tier) which covers continuous technology, marketing assets, venue support, and curriculum updates.",
+    q: "What ongoing fees are there?",
+    a: "We operate on a transparent model: a low management services fee (10% to 15% depending on territory tier) which covers continuous technology, marketing assets, venue support, and curriculum updates.",
   },
 ];
 
 export function FranchiseFAQ() {
   const { openModal } = useModal();
+  const { faqs, loading } = useServiceFaqs("franchise", FALLBACK_FAQS);
   const [openIndex, setOpenIndex] = useState(0);
 
   const toggle = (idx) => setOpenIndex(openIndex === idx ? -1 : idx);
@@ -86,43 +83,52 @@ export function FranchiseFAQ() {
 
           {/* Right: Accordion */}
           <div className="w-full lg:w-[720px] lg:max-w-[720px] lg:shrink-0 space-y-3.5">
-            {faqs.map((faq, idx) => {
-              const isOpen = openIndex === idx;
-              return (
-                <div
-                  key={faq.question}
-                  className={`rounded-[20px] bg-white overflow-hidden transition-all duration-200 ${
-                    isOpen ? "border-2 border-[#0DD180]" : "border border-[#E5EAF3]"
-                  }`}
-                >
-                  <button
-                    onClick={() => toggle(idx)}
-                    className="w-full px-6 py-5 flex items-center justify-between gap-4 text-left cursor-pointer"
+            {loading ? (
+              <div className="flex justify-center items-center py-10">
+                <Loader2 className="w-7 h-7 animate-spin text-[#0DD180]" />
+              </div>
+            ) : (
+              faqs.map((faq, idx) => {
+                const isOpen = openIndex === idx;
+                return (
+                  <div
+                    key={faq.id ?? `${idx}-${faq.q}`}
+                    className={`rounded-[20px] bg-white overflow-hidden transition-all duration-200 ${
+                      isOpen ? "border-2 border-[#0DD180]" : "border border-[#E5EAF3]"
+                    }`}
                   >
-                    <span className="recline text-[#042C89] font-bold text-[19px] leading-snug">
-                      {faq.question}
-                    </span>
-                    <span
-                      className={`w-[32px] h-[32px] rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                        isOpen ? "bg-[#0DD180] text-white" : "bg-[#F6F8FC] text-[#042C89]"
-                      }`}
+                    <button
+                      type="button"
+                      onClick={() => toggle(idx)}
+                      aria-expanded={isOpen}
+                      className="w-full px-6 py-5 flex items-center justify-between gap-4 text-left cursor-pointer"
                     >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
-                        {isOpen ? <path d="M5 12h14" /> : <path d="M12 5v14M5 12h14" />}
-                      </svg>
-                    </span>
-                  </button>
+                      <span className="recline text-[#042C89] font-bold text-[19px] leading-snug">
+                        {faq.q}
+                      </span>
+                      <span
+                        className={`w-[32px] h-[32px] rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                          isOpen ? "bg-[#0DD180] text-white" : "bg-[#F6F8FC] text-[#042C89]"
+                        }`}
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
+                          {isOpen ? <path d="M5 12h14" /> : <path d="M12 5v14M5 12h14" />}
+                        </svg>
+                      </span>
+                    </button>
 
-                  {isOpen && (
-                    <div className="px-6 pb-6 -mt-1">
-                      <p className="poppins text-[#475569] text-[16px] leading-[1.5] pr-10">
-                        {faq.answer}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                    {isOpen && faq.a && (
+                      <div className="px-6 pb-6 -mt-1">
+                        <div
+                          className="poppins text-[#475569] text-[16px] leading-[1.5] pr-10 [&>p]:mb-1 [&>p:last-child]:mb-0"
+                          dangerouslySetInnerHTML={{ __html: faq.a }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
           </div>
 
            <button

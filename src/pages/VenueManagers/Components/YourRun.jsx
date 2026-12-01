@@ -2,7 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { Container } from '../../../components/common/Container';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-import texture1 from 'https://webstepdev.com/demo/syncoWebsiteImages/coaches/star-coach-main.png';
+import texture1 from 'https://webstepdev.com/demo/syncoWebsiteImages/coaches/star-coach-main.svg';
 import texture1Mobile from 'https://webstepdev.com/demo/syncoWebsiteImages/coaches/start-coach-mobile-image.png';
 import vectorBall from 'https://webstepdev.com/demo/syncoWebsiteImages/home/ball.png';
 import vectorBallMobile from 'https://webstepdev.com/demo/syncoWebsiteImages/home/ball-mobile.png';

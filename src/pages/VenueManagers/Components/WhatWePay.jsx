@@ -6,16 +6,20 @@ const BG_TEXTURE = "https://webstepdev.com/demo/syncoWebsiteImages/bluetexturedb
 
 const WhatWePay = () => {
   return (
-    <section
+   <section
       className="
         relative isolate w-full overflow-hidden
-        bg-cover bg-center bg-no-repeat
-        py-12 sm:py-14 md:py-16 lg:py-16 xl:py-16
+        py-12 sm:py-14 md:py-16 lg:py-16 xl:py-16 bg-[#042C89]
       "
-      style={{
-        backgroundImage: `url(${BG_TEXTURE})`,
-      }}
     >
+      {/* Texture background layer (opacity yahan se control hoti hai) */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-cover bg-center bg-no-repeat opacity-[0.5] pointer-events-none"
+        style={{
+          backgroundImage: `url(${BG_TEXTURE})`,
+        }}
+      />
       <Container className="relative z-10 text-center flex flex-col items-center">
         {/* Pill Badge */}
         <div className="inline-block bg-[#fff]/15 border border-white/10 px-4 sm:px-5 py-1 sm:py-1.5 rounded-full mb-4 sm:mb-5 shadow-sm">

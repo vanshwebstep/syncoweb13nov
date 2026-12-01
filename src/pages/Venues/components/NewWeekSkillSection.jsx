@@ -9,34 +9,52 @@ import imgApply from 'https://webstepdev.com/demo/syncoWebsiteImages/tech4.png';
 import Rocket from 'https://webstepdev.com/demo/syncoWebsiteImages/programs/Rocketicon.png';
 import Cross from 'https://webstepdev.com/demo/syncoWebsiteImages/programs/Cancel.png';
 
+const BASE = 'https://webstepdev.com/demo/syncoWebsiteImages';
+
+// Corner swoosh SVGs
+const BLUE_TOP = `${BASE}/blueskilltop.svg`;
+const YELLOW_TOP = `${BASE}/yellowskilltop.svg`;
+const GREEN_TOP = `${BASE}/greenskilltop.svg`;
+const YELLOW_BOTTOM = `${BASE}/yellowskillbottom.svg`;
+const GREEN_BOTTOM = `${BASE}/greenskillbottom.svg`;
+
+// topW / bottomW = swoosh width in % of card (height auto from SVG ratio)
 const CARDS = [
   {
     title: 'LEARN',
     desc: <>A new skill every class, broken down step by step by their coach.</>,
     img: imgLearn,
-    topSwooshColor: '#00A6E3',
-    bottomSwooshColor: '#FFDE14',
+    topSwoosh: BLUE_TOP,
+    bottomSwoosh: YELLOW_BOTTOM,
+    topW: 33,
+    bottomW: 50,
   },
   {
     title: 'PRACTICE',
     desc: <>Repeat it. Refine it. Keep going until it starts to click.</>,
     img: imgPractice,
-    topSwooshColor: '#FFDE14',
-    bottomSwooshColor: '#0DD180',
+    topSwoosh: YELLOW_TOP,
+    bottomSwoosh: GREEN_BOTTOM,
+    topW: 43,
+    bottomW: 50,
   },
   {
     title: 'MASTER',
     desc: <>Add pressure. Make decisions. Try it against another player.</>,
     img: imgMaster,
-    topSwooshColor: '#FFDE14',
-    bottomSwooshColor: '#0DD180',
+    topSwoosh: YELLOW_TOP,
+    bottomSwoosh: GREEN_BOTTOM,
+    topW: 30,
+    bottomW: 50,
   },
   {
     title: 'APPLY',
     desc: <>Now it’s game time. The coach steps back and lets them get creative.</>,
     img: imgApply,
-    topSwooshColor: '#0DD180',
-    bottomSwooshColor: '#FFDE14',
+    topSwoosh: GREEN_TOP,
+    bottomSwoosh: YELLOW_BOTTOM,
+    topW: 31,
+    bottomW: 50,
   },
 ];
 
@@ -126,15 +144,16 @@ export function NewWeekSkillSection() {
                       alt={card.title}
                       className="w-full aspect-[2.1] sm:aspect-[1.7] object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    {/* Top-right corner swoosh */}
-                    <svg
-                      className="absolute top-0 right-0 w-[7rem] h-[7rem] lg:w-[8rem] lg:h-[8rem] pointer-events-none z-10"
-                      viewBox="0 0 120 120"
-                      fill="none"
-                    >
-                      <path d="M 35 0 C 65 15, 95 45, 120 75 L 120 0 Z" fill={card.topSwooshColor} />
-                    </svg>
                   </div>
+
+                  {/* Top-right corner swoosh (SVG image) */}
+                  <img
+                    src={card.topSwoosh}
+                    alt=""
+                    aria-hidden="true"
+                    className="absolute -top-px -right-px h-auto pointer-events-none select-none z-10 block"
+                    style={{ width: `${card.topW}%` }}
+                  />
 
                   {/* Text */}
                   <div className="px-5 lg:px-6 pt-4 sm:pt-5 pb-7 lg:pb-8 relative z-10 flex-1">
@@ -144,15 +163,14 @@ export function NewWeekSkillSection() {
                     </p>
                   </div>
 
-                  {/* Bottom-right swoosh */}
-                  <svg
-                    className="absolute bottom-0 -right-[1px] w-full h-[110px] lg:h-[130px] pointer-events-none z-0"
-                    viewBox="0 0 340 140"
-                    fill="none"
-                    preserveAspectRatio="none"
-                  >
-                    <path d="M 140 140 C 220 95, 275 46, 340 46 L 340 140 Z" fill={card.bottomSwooshColor} />
-                  </svg>
+                  {/* Bottom-right corner swoosh (SVG image) */}
+                  <img
+                    src={card.bottomSwoosh}
+                    alt=""
+                    aria-hidden="true"
+                    className="absolute -bottom-px -right-px h-auto pointer-events-none select-none z-0 block"
+                    style={{ width: `${card.bottomW}%` }}
+                  />
                 </div>
               ))}
             </div>

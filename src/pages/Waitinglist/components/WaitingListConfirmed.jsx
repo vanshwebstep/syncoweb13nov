@@ -335,33 +335,35 @@ const WaitingListConfirmed = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {nearbyList.map((v) => (
                     <div
-                      key={v.name}
-                      className="bg-white rounded-[18px] border border-[#E6EAF3] p-4 shadow-[0_6px_18px_rgba(4,44,137,0.05)]"
+                      key={v.id || v.name}
+                      className="bg-white rounded-[18px] border border-[#E6EAF3] p-4 shadow-[0_6px_18px_rgba(4,44,137,0.05)] flex flex-col justify-between"
                     >
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <h4 className="poppins text-[#042C89] font-bold text-[16px] sm:text-[17px] leading-tight">{v.name}</h4>
-                        {v.distance && (
-                          <span className="poppins bg-[#E6F4FB] text-[#042C89] text-[12px] font-semibold px-2.5 py-1 rounded-full shrink-0">
-                            {v.distance}
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                          <h4 className="poppins text-[#042C89] font-bold text-[16px] sm:text-[17px] leading-tight">{v.name}</h4>
+                          {v.distance && (
+                            <span className="poppins bg-[#E6F4FB] text-[#042C89] text-[12px] font-semibold px-2.5 py-1 rounded-full shrink-0">
+                              {v.distance}
+                            </span>
+                          )}
+                        </div>
+                        <p className="poppins inline-flex items-center gap-1.5 text-[#042C89] text-[12px] sm:text-[13px] font-semibold mb-2">
+                          <img src={IMG.skyClock} alt="" className="w-[13px] h-[13px] object-contain" />
+                          <span>{[v.slot, v.ageGroup || firstAgeGroup].filter(Boolean).join(" · ")}</span>
+                        </p>
+                        <div className="mb-3">
+                          <span className="poppins inline-flex items-center gap-1.5 bg-[#E7FAF2] text-[#067A4B] text-[12px] font-semibold px-2.5 py-1 rounded-full">
+                            <span className="w-[6px] h-[6px] rounded-full bg-[#0DD180]" />
+                            Spaces available
                           </span>
-                        )}
-                      </div>
-                      <p className="poppins inline-flex items-center gap-1.5 text-[#042C89] text-[12px] sm:text-[13px] font-semibold mb-2">
-                        <img src={IMG.skyClock} alt="" className="w-[13px] h-[13px] object-contain" />
-                        {[v.slot, v.ageGroup || firstAgeGroup].filter(Boolean).join(" · ")}
-                      </p>
-                      <div className="mb-3">
-                        <span className="poppins inline-flex items-center gap-1.5 bg-[#E7FAF2] text-[#067A4B] text-[12px] font-semibold px-2.5 py-1 rounded-full">
-                          <span className="w-[6px] h-[6px] rounded-full bg-[#0DD180]" />
-                          Spaces available
-                        </span>
+                        </div>
                       </div>
                       <button
                         type="button"
                         onClick={() => onTrial?.(v)}
                         className="poppins w-full h-[42px] bg-[#042C89] hover:bg-[#071d63] text-white font-bold text-[14px] rounded-full inline-flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer"
                       >
-                        Book a FREE trial here
+                        {v.hasFreeTrial === false ? "Book a membership here" : "Book a FREE trial here"}
                         <img src={IMG.nextArrow} alt="" className="w-[14px] h-[14px] object-contain" />
                       </button>
                     </div>

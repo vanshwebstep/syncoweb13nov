@@ -170,7 +170,7 @@ export function StepParentDetails({
     <form onSubmit={handleSubmit} noValidate className="space-y-6 sm:space-y-7 animate-badge-fade-in">
       {/* Heading */}
       <div>
-        <h1 className="text-[28px] sm:text-[32px] lg:text-[38px] font-bold recline text-[#282829] leading-[1]">
+        <h1 className="text-[28px] sm:text-[32px] lg:text-[38px] font-bold recline text-[#042C89] leading-[1]">
           Now a little <br />
           <span className="relative text-[42px] sm:text-[46px] gasoek font-normal inline-block text-[#0DD180] mt-1">
             about you

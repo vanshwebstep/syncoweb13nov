@@ -55,7 +55,7 @@ export function Section12() {
         src={blueBgTexture}
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+        className="absolute inset-0 w-full h-full object-cover opacity-[0.5] pointer-events-none select-none"
       />
 
       <Container className="relative z-10 px-5 md:px-6">
@@ -141,7 +141,7 @@ export function Section12() {
         {/* ===== Button ===== */}
         <div className="mt-6 md:mt-10 text-center">
           <a
-            href="https://maps.google.com/?q=Samba+Soccer+Schools+London"
+            href="https://www.google.com/maps/place/?q=place_id:ChIJafINar4PdkgRiqEM52XuP-I"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center bg-white text-[#042C89] hover:bg-[#FFDE14] font-['Poppins',sans-serif] font-bold text-[13px] lg:text-[14px] px-8 py-3.5 rounded-full transition-all duration-200 cursor-pointer"

@@ -148,7 +148,7 @@ export function PartiesSection() {
         {/* ===== Button ===== */}
         <div className="mt-6 md:mt-10 text-center">
           <a
-            href="https://maps.google.com/?q=Samba+Soccer+Schools+London"
+            href="https://www.google.com/maps/place/?q=place_id:ChIJafINar4PdkgRiqEM52XuP-I"
             target="_blank"
             rel="noopener noreferrer"
             className="flex md:inline-flex w-full md:w-auto items-center justify-center bg-white border-[1.5px] border-[#042C89] text-[#042C89] hover:bg-[#042C89] hover:text-white font-['Poppins',sans-serif] font-bold text-[13px] lg:text-[14px] px-8 py-3.5 rounded-full transition-all duration-200 cursor-pointer"

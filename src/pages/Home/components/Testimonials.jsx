@@ -239,7 +239,7 @@ export function Testimonials() {
         </div>
         <div className="max-w-[95%] md:max-w-auto m-auto text-center mt-8 sm:mt-12">
           <a
-            href="https://maps.google.com/?q=Samba+Soccer+Schools+London"
+            href="https://www.google.com/maps/place/?q=place_id:ChIJafINar4PdkgRiqEM52XuP-I"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-3 tracking-[0.5px] border-2 border-[#042C89] text-[#042C89]   font-bold text-[12px] sm:text-[14px] uppercase px-7 py-3.5 sm:px-8 sm:py-3.5 rounded-full transition-all duration-200 poppins cursor-pointer w-full sm:w-auto"

@@ -1,5 +1,6 @@
-import React, { useMemo, useEffect } from 'react';
+import React, { useMemo, useEffect, useState } from 'react';
 import { Check, ArrowRight, ArrowLeft } from 'lucide-react';
+import { fetchMembershipPaymentPreview } from '../../../../services/venueService';
 
 const YELLOW_SPLASH = 'https://webstepdev.com/demo/syncoWebsiteImages/find-a-class/yellow.png';
 
@@ -13,9 +14,11 @@ const FULL_MONTHS = [
 ];
 
 export function Step3StartDate({
+  venueId = null,
   selectedClass,
   terms = [],
   selectedPlan,
+  childrenCount = 1,
   selectedDate,
   setSelectedDate,
   onContinue,
@@ -111,9 +114,45 @@ export function Step3StartDate({
     }
   }, [selectedDate, availableDates, setSelectedDate]);
 
-  // Calculate payment breakdown based on selected plan and start date
+  const [apiPreview, setApiPreview] = useState(null);
+
+  const activeDate = selectedDate || availableDates[0];
+  const resolvedVenueId = Number(venueId || selectedClass?.venueId || selectedClass?.venue?.id) || null;
+  const resolvedClassId = Number(selectedClass?.classId || selectedClass?.id || selectedClass?.classScheduleId) || null;
+  const resolvedPlanId = Number(selectedPlan?.id || selectedPlan?.paymentPlanId) || null;
+
+  // Fetch accurate pro-rata and Direct Debit preview from backend API
+  useEffect(() => {
+    const startIso = activeDate?.isoDate;
+    if (!resolvedVenueId || !resolvedClassId || !resolvedPlanId || !startIso) {
+      setApiPreview(null);
+      return;
+    }
+
+    let cancelled = false;
+    fetchMembershipPaymentPreview({
+      venueId: resolvedVenueId,
+      classId: resolvedClassId,
+      paymentPlanId: resolvedPlanId,
+      startDate: startIso,
+      students: Number(childrenCount) || 1
+    })
+      .then((data) => {
+        if (!cancelled && data) {
+          setApiPreview(data);
+        }
+      })
+      .catch((err) => {
+        console.warn('Could not load payment-preview from API, using local fallback:', err);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [resolvedVenueId, resolvedClassId, resolvedPlanId, activeDate?.isoDate, childrenCount]);
+
+  // Calculate payment breakdown using API preview first, with local fallback
   const paymentBreakdown = useMemo(() => {
-    const activeDate = selectedDate || availableDates[0];
     if (!activeDate || !activeDate.dateObj) return null;
 
     const monthlyPrice = Number(selectedPlan?.monthlyPrice || 51.99);
@@ -138,24 +177,41 @@ export function Step3StartDate({
 
     // Session lesson price
     const perSession = Number(
-      selectedPlan?.priceLesson || (monthlyPrice / 4)
+      apiPreview?.plan?.priceLesson ?? selectedPlan?.priceLesson ?? (monthlyPrice / 4)
     );
-    const proratedAmount = (sessionsThisMonth * perSession).toFixed(2);
+    const fallbackProrated = (sessionsThisMonth * perSession).toFixed(2);
 
     // Next month for 1st direct debit
     const nextMonthIdx = (startMonth + 1) % 12;
     const nextMonthAbbr = MONTH_NAMES[nextMonthIdx];
 
+    const apiProRataAmt = apiPreview?.proRata?.amount;
+    const proratedNum = apiProRataAmt != null ? Number(apiProRataAmt) : Number(fallbackProrated);
+    const firstPayNum =
+      apiPreview?.firstPayment?.amount != null
+        ? Number(apiPreview.firstPayment.amount)
+        : monthlyPrice;
+    const recurringNum =
+      apiPreview?.recurring?.amount != null
+        ? Number(apiPreview.recurring.amount)
+        : firstPayNum;
+
     return {
-      sessionsLeft: sessionsThisMonth,
-      monthName: activeDate.monthFull,
+      sessionsLeft: apiPreview?.proRata?.remainingSessions ?? sessionsThisMonth,
+      monthName: apiPreview?.proRata?.month || activeDate.monthFull,
+      proRataLabel: apiPreview?.proRata?.label || null,
       perSession: perSession.toFixed(2),
-      proratedAmount,
-      nextMonthDirectDebit: `1 ${nextMonthAbbr}`,
-      monthlyPrice: monthlyPrice.toFixed(2),
-      duration
+      proratedAmount: proratedNum.toFixed(2),
+      proRataAmount: proratedNum,
+      nextMonthDirectDebit: apiPreview?.firstPayment?.formattedDate || `1 ${nextMonthAbbr}`,
+      firstPaymentLabel: apiPreview?.firstPayment?.label || 'First monthly Direct Debit',
+      firstPaymentAmount: firstPayNum.toFixed(2),
+      monthlyPrice: recurringNum.toFixed(2),
+      recurringBillingDay: apiPreview?.recurring?.billingDay || '1st of each month',
+      recurringLabel: apiPreview?.recurring?.label || null,
+      duration: apiPreview?.recurring?.totalDurationMonths ?? apiPreview?.plan?.duration ?? duration
     };
-  }, [selectedDate, availableDates, selectedPlan]);
+  }, [activeDate, selectedPlan, apiPreview]);
 
   // Sync breakdown with parent
   useEffect(() => {
@@ -255,7 +311,7 @@ export function Step3StartDate({
                   Today
                 </p>
                 <p className="text-[#797A88] text-[9px] sm:text-[10px] mt-0.5 leading-tight">
-                  {paymentBreakdown.sessionsLeft} sessions left in {paymentBreakdown.monthName} (pro-rata)
+                  {paymentBreakdown.proRataLabel || `${paymentBreakdown.sessionsLeft} sessions left in ${paymentBreakdown.monthName} (pro-rata)`}
                 </p>
               </div>
               <span className="font-bold text-[11px] sm:text-[12px] text-[#042C89] shrink-0">
@@ -271,11 +327,11 @@ export function Step3StartDate({
                   {paymentBreakdown.nextMonthDirectDebit}
                 </p>
                 <p className="text-[#797A88] text-[9px] sm:text-[10px] mt-0.5 leading-tight">
-                  First monthly Direct Debit
+                  {paymentBreakdown.firstPaymentLabel || 'First monthly Direct Debit'}
                 </p>
               </div>
               <span className="font-bold text-[11px] sm:text-[12px] text-[#042C89] shrink-0">
-                £{paymentBreakdown.monthlyPrice}
+                £{paymentBreakdown.firstPaymentAmount || paymentBreakdown.monthlyPrice}
               </span>
             </div>
 
@@ -284,10 +340,10 @@ export function Step3StartDate({
               <div className="absolute left-0 top-[2px] w-[15px] h-[15px] rounded-full border-2 border-[#0DD180] bg-white" />
               <div className="min-w-0">
                 <p className="font-bold text-[11px] sm:text-[12px] text-[#042C89] leading-tight">
-                  1st of each month
+                  {paymentBreakdown.recurringBillingDay || '1st of each month'}
                 </p>
                 <p className="text-[#797A88] text-[9px] sm:text-[10px] mt-0.5 leading-tight">
-                  Then every month, {paymentBreakdown.duration} months
+                  {paymentBreakdown.recurringLabel || `Then every month, ${paymentBreakdown.duration} months`}
                 </p>
               </div>
               <span className="font-bold text-[11px] sm:text-[12px] text-[#042C89] shrink-0">

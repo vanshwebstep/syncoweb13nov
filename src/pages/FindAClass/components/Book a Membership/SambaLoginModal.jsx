@@ -60,6 +60,16 @@ export function SambaLoginModal({ isOpen, onClose, onLoginSuccess }) {
     return () => clearInterval(timer);
   }, [activeTab, resendCountdown]);
 
+  // Lock background page scroll while modal is open
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const resetForm = () => {
@@ -337,12 +347,12 @@ export function SambaLoginModal({ isOpen, onClose, onLoginSuccess }) {
   const isOtpComplete = otpCode.join('').length === 6;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px] animate-fadeIn">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[#042C89]/35 backdrop-blur-[2px] overflow-y-auto animate-fadeIn">
       {/* Backdrop */}
-      <div className="absolute inset-0" onClick={onClose} />
+      <div className="fixed inset-0" onClick={onClose} />
 
       {/* Modal Dialog Card */}
-      <div className="relative bg-white rounded-[28px] sm:rounded-[32px] max-w-[460px] w-full p-6 sm:p-7 shadow-2xl z-10 animate-scaleUp">
+      <div className="relative bg-white rounded-[28px] sm:rounded-[30px] max-w-[430px] w-full max-h-[92vh] overflow-y-auto p-6 sm:p-7 shadow-2xl z-10 animate-scaleUp">
         {/* Top Header */}
         <div className="flex items-center justify-between mb-4 sm:mb-5">
           <img
@@ -370,16 +380,16 @@ export function SambaLoginModal({ isOpen, onClose, onLoginSuccess }) {
                 setActiveTab('sms');
                 setStatusMessage({ type: '', text: '' });
               }}
-              className="inline-flex items-center gap-1.5 text-[13px] sm:text-[14px] font-bold text-[#0B2A8A] hover:underline cursor-pointer mb-2.5"
+              className="inline-flex items-center gap-1.5 text-[13px] sm:text-[14px] font-bold text-[#042C89] hover:underline cursor-pointer mb-2.5"
             >
               <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
               <span>Change number</span>
             </button>
 
-            <h2 className="text-[26px] sm:text-[28px] font-extrabold text-[#0B2A8A] font-serif leading-tight tracking-tight">
+            <h2 className="text-[26px] sm:text-[28px] font-extrabold text-[#042C89] font-serif leading-tight tracking-tight">
               Enter your code
             </h2>
-            <p className="text-slate-500 text-[13px] sm:text-[13.5px] mt-1 font-normal leading-snug">
+            <p className="text-[#797A88] text-[13px] mt-1 font-normal leading-snug">
               We sent a 6-digit code to {getMaskedPhone()}.
             </p>
 
@@ -405,7 +415,7 @@ export function SambaLoginModal({ isOpen, onClose, onLoginSuccess }) {
 
             <form onSubmit={handleVerifyOtp}>
               {/* 6 Digit OTP Inputs */}
-              <div className="flex justify-between gap-1.5 sm:gap-2 my-5">
+              <div className="grid grid-cols-6 gap-2 my-5">
                 {otpCode.map((digit, idx) => (
                   <input
                     key={idx}
@@ -417,23 +427,25 @@ export function SambaLoginModal({ isOpen, onClose, onLoginSuccess }) {
                     onChange={(e) => handleOtpChange(idx, e.target.value)}
                     onKeyDown={(e) => handleOtpKeyDown(idx, e)}
                     onPaste={handleOtpPaste}
-                    className="w-11 sm:w-12 h-13 sm:h-15 text-center text-[22px] sm:text-[24px] font-bold text-[#0B2A8A] rounded-[18px] border-2 border-slate-300 focus:border-[#0B2A8A] outline-none transition-all bg-white shadow-2xs"
+                    className={`w-full h-12 sm:h-14 text-center text-[20px] sm:text-[22px] font-bold text-[#042C89] rounded-2xl border-[1.5px] ${
+                      digit ? 'border-[#042C89]' : 'border-[#D5DBF0]'
+                    } focus:border-[#042C89] outline-none transition-all bg-white`}
                   />
                 ))}
               </div>
 
               {/* Resend Countdown */}
-              <div className="text-center text-[13px] text-slate-500 mb-5">
+              <div className="text-left text-[12.5px] text-[#797A88] mb-5">
                 <span>Didn't get it? </span>
                 {resendCountdown > 0 ? (
-                  <span className="font-bold text-[#0B2A8A]">
+                  <span className="font-bold text-[#042C89]">
                     Resend in 0:{resendCountdown < 10 ? `0${resendCountdown}` : resendCountdown}
                   </span>
                 ) : (
                   <button
                     type="button"
                     onClick={handleResendCode}
-                    className="font-bold text-[#0B2A8A] hover:underline cursor-pointer"
+                    className="font-bold text-[#042C89] hover:underline cursor-pointer"
                   >
                     Resend code
                   </button>
@@ -446,7 +458,7 @@ export function SambaLoginModal({ isOpen, onClose, onLoginSuccess }) {
                 disabled={isLoading || !isOtpComplete}
                 className={`w-full h-[48px] font-bold text-[15px] rounded-full flex items-center justify-center transition-all shadow-sm ${
                   isOtpComplete && !isLoading
-                    ? 'bg-[#0B2A8A] hover:bg-[#081e66] text-white cursor-pointer active:scale-[0.99]'
+                    ? 'bg-[#042C89] hover:bg-[#032066] text-white cursor-pointer active:scale-[0.99]'
                     : 'bg-[#B9C6E8] text-white cursor-not-allowed'
                 }`}
               >
@@ -467,13 +479,13 @@ export function SambaLoginModal({ isOpen, onClose, onLoginSuccess }) {
                   setActiveTab('password');
                   setStatusMessage({ type: '', text: '' });
                 }}
-                className="text-[13px] sm:text-[14px] font-bold text-[#0B2A8A] text-center hover:underline cursor-pointer block mx-auto mt-4"
+                className="text-[13px] font-bold text-[#042C89] text-center hover:underline cursor-pointer block mx-auto mt-4"
               >
                 Use my password instead
               </button>
 
               {/* Expiry note */}
-              <p className="text-[12px] text-slate-400 text-center mt-3">
+              <p className="text-[12px] text-[#797A88] text-center mt-3">
                 The code expires in 10 minutes.
               </p>
             </form>
@@ -646,10 +658,10 @@ export function SambaLoginModal({ isOpen, onClose, onLoginSuccess }) {
         ) : (
           /* View 3: Main Modal (Password & SMS code tabs) */
           <div>
-            <h2 className="text-[28px] sm:text-[30px] font-extrabold text-[#0B2A8A] font-serif leading-tight tracking-tight">
+            <h2 className="text-[26px] sm:text-[28px] font-extrabold text-[#042C89] recline leading-tight tracking-tight">
               Welcome back
             </h2>
-            <p className="text-slate-500 text-[13px] sm:text-[13.5px] mt-1 font-normal leading-snug">
+            <p className="text-[#797A88] text-[13px] mt-1 font-normal leading-snug">
               Log in and we'll fill in your details and children for you.
             </p>
 
@@ -660,8 +672,8 @@ export function SambaLoginModal({ isOpen, onClose, onLoginSuccess }) {
                 onClick={() => handleTabChange('password')}
                 className={`flex-1 py-2 rounded-full text-[13px] sm:text-[14px] transition-all cursor-pointer text-center ${
                   activeTab === 'password'
-                    ? 'bg-white text-[#0B2A8A] font-bold shadow-xs'
-                    : 'text-[#64748B] font-medium hover:text-[#0B2A8A]'
+                    ? 'bg-white text-[#042C89] font-bold shadow-xs'
+                    : 'text-[#797A88] font-semibold hover:text-[#042C89]'
                 }`}
               >
                 Password
@@ -671,8 +683,8 @@ export function SambaLoginModal({ isOpen, onClose, onLoginSuccess }) {
                 onClick={() => handleTabChange('sms')}
                 className={`flex-1 py-2 rounded-full text-[13px] sm:text-[14px] transition-all cursor-pointer text-center ${
                   activeTab === 'sms'
-                    ? 'bg-white text-[#0B2A8A] font-bold shadow-xs'
-                    : 'text-[#64748B] font-medium hover:text-[#0B2A8A]'
+                    ? 'bg-white text-[#042C89] font-bold shadow-xs'
+                    : 'text-[#797A88] font-semibold hover:text-[#042C89]'
                 }`}
               >
                 SMS code
@@ -705,7 +717,7 @@ export function SambaLoginModal({ isOpen, onClose, onLoginSuccess }) {
             {activeTab === 'password' && (
               <form onSubmit={handlePasswordLogin}>
                 <div className="mb-3.5">
-                  <label className="block text-[12px] sm:text-[12.5px] font-medium text-slate-600 mb-1">
+                  <label className="block text-[12px] font-medium text-[#797A88] mb-1">
                     Email
                   </label>
                   <input
@@ -716,12 +728,12 @@ export function SambaLoginModal({ isOpen, onClose, onLoginSuccess }) {
                       if (statusMessage.type) setStatusMessage({ type: '', text: '' });
                     }}
                     placeholder="nadiahusain2978@gmail.com"
-                    className="w-full h-11 sm:h-12 px-4 rounded-2xl border border-slate-300 text-slate-800 text-[14px] sm:text-[15px] font-medium outline-none focus:border-[#0B2A8A] focus:ring-1 focus:ring-[#0B2A8A] transition-all bg-white"
+                    className="w-full h-11 sm:h-12 px-4 rounded-2xl border-[1.5px] border-[#D5DBF0] text-[#282829] text-[14px] font-medium outline-none focus:border-[#042C89] transition-all bg-white"
                   />
                 </div>
 
-                <div className="mb-1">
-                  <label className="block text-[12px] sm:text-[12.5px] font-medium text-slate-600 mb-1">
+                <div className="mb-1.5">
+                  <label className="block text-[12px] font-medium text-[#797A88] mb-1">
                     Password
                   </label>
                   <div className="relative">
@@ -733,16 +745,16 @@ export function SambaLoginModal({ isOpen, onClose, onLoginSuccess }) {
                         if (statusMessage.type) setStatusMessage({ type: '', text: '' });
                       }}
                       placeholder="••••••••"
-                      className={`w-full h-11 sm:h-12 pl-4 pr-11 rounded-2xl border ${
+                      className={`w-full h-11 sm:h-12 pl-4 pr-11 rounded-2xl border-[1.5px] ${
                         statusMessage.type === 'error'
-                          ? 'border-[#E53E3E] ring-1 ring-[#E53E3E]'
-                          : 'border-slate-300'
-                      } text-slate-800 text-[14px] sm:text-[15px] font-medium outline-none focus:border-[#0B2A8A] focus:ring-1 focus:ring-[#0B2A8A] transition-all bg-white`}
+                          ? 'border-[#E53E3E]'
+                          : 'border-[#D5DBF0]'
+                      } text-[#282829] text-[14px] font-medium outline-none focus:border-[#042C89] transition-all bg-white`}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#797A88] hover:text-[#042C89] cursor-pointer"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -754,7 +766,7 @@ export function SambaLoginModal({ isOpen, onClose, onLoginSuccess }) {
                   <button
                     type="button"
                     onClick={() => handleTabChange('forgot')}
-                    className="text-[12px] sm:text-[13px] font-bold text-[#0B2A8A] hover:underline cursor-pointer"
+                    className="text-[12px] font-bold text-[#042C89] hover:underline cursor-pointer"
                   >
                     Forgot password?
                   </button>
@@ -763,7 +775,7 @@ export function SambaLoginModal({ isOpen, onClose, onLoginSuccess }) {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full h-[48px] bg-[#0B2A8A] hover:bg-[#081e66] text-white font-bold text-[15px] rounded-full flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-[0.99] disabled:opacity-60"
+                  className="w-full h-[48px] bg-[#042C89] hover:bg-[#032066] text-white font-bold text-[15px] rounded-full flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-[0.99] disabled:opacity-60"
                 >
                   {isLoading ? (
                     <>
@@ -775,15 +787,7 @@ export function SambaLoginModal({ isOpen, onClose, onLoginSuccess }) {
                   )}
                 </button>
 
-                {/* <button
-                  type="button"
-                  onClick={() => handleTabChange('sms')}
-                  className="text-[13px] sm:text-[14px] font-bold text-[#0B2A8A] hover:underline cursor-pointer block mx-auto mt-4"
-                >
-                  Or get a code by SMS instead
-                </button> */}
-
-                <div className="text-center text-[13px] text-slate-400 leading-snug mt-6">
+                <div className="text-center text-[12px] text-[#797A88] leading-snug mt-5">
                   <p>New to Samba? Close this and carry on.</p>
                   <p>We'll create your account as you book.</p>
                 </div>
@@ -797,12 +801,17 @@ export function SambaLoginModal({ isOpen, onClose, onLoginSuccess }) {
                   <label className="block text-[12px] sm:text-[13px] font-medium text-slate-600 mb-1">
                     Mobile number
                   </label>
-                  <div className="flex items-center h-11 sm:h-12 rounded-2xl border border-slate-300 px-3 focus-within:border-[#0B2A8A] focus-within:ring-1 focus-within:ring-[#0B2A8A] transition-all bg-white">
-                    <div className="relative flex items-center shrink-0 w-fit">
+                  <div className="flex items-center h-11 sm:h-12 rounded-2xl border-[1.5px] border-[#D5DBF0] px-3.5 focus-within:border-[#042C89] transition-all bg-white">
+                    <div className="relative flex items-center shrink-0 pr-5">
+                      <span className="text-[13px] sm:text-[14px] font-bold text-[#042C89] whitespace-nowrap">
+                        +{dialCode}
+                      </span>
+                      <ChevronDown className="w-3.5 h-3.5 text-[#042C89] absolute right-0 pointer-events-none" />
                       <select
                         value={dialCode}
                         onChange={(e) => setDialCode(e.target.value)}
-                        className="appearance-none bg-transparent pr-4 text-[13px] sm:text-[14px] font-bold text-[#677489] outline-none cursor-pointer"
+                        aria-label="Country dial code"
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                       >
                         {COUNTRY_CODES.map((c) => (
                           <option key={c.code} value={c.code}>
@@ -810,9 +819,8 @@ export function SambaLoginModal({ isOpen, onClose, onLoginSuccess }) {
                           </option>
                         ))}
                       </select>
-                      <ChevronDown className="w-3.5 h-3.5 text-[#0B2A8A] absolute right-0 pointer-events-none" />
                     </div>
-                    <div className="w-[1px] h-5 bg-slate-200 mx-2.5 shrink-0" />
+                    <div className="w-[1px] h-5 bg-[#E2E8F0] mx-2.5 shrink-0" />
                     <input
                       type="tel"
                       value={phone}
@@ -821,19 +829,19 @@ export function SambaLoginModal({ isOpen, onClose, onLoginSuccess }) {
                         if (statusMessage.type) setStatusMessage({ type: '', text: '' });
                       }}
                       placeholder="7700 900482"
-                      className="flex-1 text-[14px] sm:text-[15px] text-slate-800 font-medium outline-none bg-transparent placeholder:text-slate-400"
+                      className="flex-1 min-w-0 text-[14px] sm:text-[15px] text-[#282829] font-medium outline-none bg-transparent placeholder:text-[#94A3B8]"
                     />
                   </div>
                 </div>
 
-                <p className="text-[12px] sm:text-[13px] text-slate-500 mt-2 mb-6 leading-snug">
+                <p className="text-[12px] text-[#797A88] mt-2.5 mb-5 leading-snug">
                   We'll text a 6-digit code to the mobile on your account.
                 </p>
 
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full h-[48px] bg-[#0B2A8A] hover:bg-[#081e66] text-white font-bold text-[15px] rounded-full flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-[0.99] disabled:opacity-60"
+                  className="w-full h-[48px] bg-[#042C89] hover:bg-[#032066] text-white font-bold text-[15px] rounded-full flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-[0.99] disabled:opacity-60"
                 >
                   {isLoading ? (
                     <>
@@ -845,7 +853,7 @@ export function SambaLoginModal({ isOpen, onClose, onLoginSuccess }) {
                   )}
                 </button>
 
-                <div className="text-center text-[12px] text-slate-400 leading-snug mt-6">
+                <div className="text-center text-[12px] text-[#797A88] leading-snug mt-5">
                   <p>New to Samba? Close this and carry on.</p>
                   <p>We'll create your account as you book.</p>
                 </div>

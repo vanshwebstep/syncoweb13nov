@@ -69,11 +69,11 @@ export function PlentyOfSamba() {
         </div>
 
         {/* ===== Cards ===== */}
-        <div className="mt-10 lg:mt-14 grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5 justify-items-center max-w-[1196px] mx-auto">
+        <div className="mt-14 lg:mt-20 grid grid-cols-1 md:grid-cols-2 gap-x-4 lg:gap-x-8 gap-y-14 lg:gap-y-8 justify-items-center max-w-[1196px] mx-auto">
           {CARDS.map((c) => (
             <div
               key={c.n}
-              className="relative w-full lg:w-[588px] h-[210px] sm:h-[230px] lg:h-[260px] rounded-[24px] overflow-hidden"
+              className="relative w-full lg:w-[588px] h-[210px] sm:h-[230px] lg:h-[260px] rounded-[24px]"
               style={{ backgroundColor: c.bg }}
             >
               {/* Text */}
@@ -81,19 +81,19 @@ export function PlentyOfSamba() {
                 <span className="w-8 h-8 rounded-full bg-white text-[#042C89] font-['Poppins',sans-serif] font-bold text-[12px] flex items-center justify-center shadow-sm mb-5 absolute top-5 left-6 sm:left-8 lg:top-6 lg:left-9">
                   {c.n}
                 </span>
-                <h3 className="mt-8 font-['Recline',sans-serif] font-bold text-[#042C89] text-[20px] sm:text-[23px] lg:text-[26px] leading-tight">
+                <h3 className="mt-8 font-['Poppins',sans-serif] font-bold text-[#042C89] text-[20px] sm:text-[23px] lg:text-[26px] leading-tight">
                   {c.title}
                 </h3>
-                <p className="mt-3 font-['Poppins',sans-serif] text-[#34353B] text-[12.5px] sm:text-[14px] lg:text-[15.5px] leading-relaxed">
+                <p className="mt-2 font-['Poppins',sans-serif] text-[#34353B] font-medium text-[12.5px] sm:text-[14px] lg:text-[15.5px] leading-relaxed">
                   {c.desc}
                 </p>
               </div>
 
-              {/* Players image */}
+              {/* Players image — card se bahar nikalta hai (upar + neeche) */}
               <img
                 src={c.img}
                 alt={c.title}
-                className="absolute right-0 bottom-0 h-[88%] w-auto max-w-[50%] object-contain object-bottom pointer-events-none select-none"
+                className="absolute right-3 sm:right-5 lg:right-8 -bottom-[14%] h-[118%] w-auto max-w-[52%] object-contain object-bottom pointer-events-none select-none z-20"
               />
             </div>
           ))}

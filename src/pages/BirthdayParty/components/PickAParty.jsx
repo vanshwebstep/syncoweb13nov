@@ -9,7 +9,7 @@ import greenCheck from 'https://webstepdev.com/demo/syncoWebsiteImages/birthday-
 import whiteCheck from 'https://webstepdev.com/demo/syncoWebsiteImages/birthday-party/whitecheck.png';
 import clockIcon from 'https://webstepdev.com/demo/syncoWebsiteImages/birthday-party/clock.png';
 import userIcon from 'https://webstepdev.com/demo/syncoWebsiteImages/birthday-party/user.png';
-import bgImage from 'https://webstepdev.com/demo/syncoWebsiteImages/birthday-party/bgaakadnj.png';
+import bgImage from 'https://webstepdev.com/demo/syncoWebsiteImages/birthday-party/bgbluetexturee.png';
 import underline from 'https://webstepdev.com/demo/syncoWebsiteImages/roadtorio/whiteline.png';
 
 const PACKAGES = [

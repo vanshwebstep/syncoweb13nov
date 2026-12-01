@@ -24,6 +24,9 @@ import  PrivacyPolicy from '../pages/PrivacyPolicy';
 import SafeguardingPolicy from '../pages/Safeguarding';
 import AccessibilityStatement from '../pages/Accessibility';
 import ResetPasswordPage from '../pages/ResetPassword';
+import FindACampListing from '../pages/find-a-camp/FindACamp/FindACampListing';
+import BookCamp from '../pages/find-a-camp/booking/book-camp/BookCamp';
+import AddToWaitingList from '../pages/find-a-camp/booking/add-to-waiting-list/AddToWaitingList';
 export function AppRoutes() {
   return (
     <Routes>
@@ -49,6 +52,17 @@ export function AppRoutes() {
       <Route path="/birthday-party" element={<BirthdayPartyPage />} />
       <Route path="/birthday-parties" element={<Navigate to="/birthday-party" replace />} />
       <Route path="/holiday-camps" element={<HolidayCampsPage />} />
+      <Route path="/find-a-camp" element={<FindACampListing />} />
+      <Route path="/find-a-camp/book-camp" element={<BookCamp />} />
+      <Route path="/find-a-camp/booking" element={<BookCamp />} />
+      <Route path="/find-a-camp/booked" element={<BookCamp />} />
+      <Route path="/book-camp" element={<BookCamp />} />
+      <Route path="/holiday-camps/booking" element={<BookCamp />} />
+      <Route path="/holiday-camps/booked" element={<BookCamp />} />
+      <Route path="/find-a-camp/waiting-list" element={<AddToWaitingList />} />
+      <Route path="/find-a-camp/add-to-waiting-list" element={<AddToWaitingList />} />
+      <Route path="/holiday-waiting-list" element={<AddToWaitingList />} />
+      <Route path="/add-to-waiting-list" element={<AddToWaitingList />} />
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/contact-us" element={<Navigate to="/contact" replace />} />
       <Route path="/one-to-one" element={<OnetoOne />} />

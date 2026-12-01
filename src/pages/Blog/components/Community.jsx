@@ -164,7 +164,7 @@ function InstagramSection() {
 
 export function Community() {
   return (
-    <section className="w-full pb-10 pt-8 md:pb-16 md:pt-12">
+    <section className="w-full pb-10 pt-8 md:pb-16 md:pt-8">
       <Container>
         <NewsletterBanner />
         <InstagramSection />

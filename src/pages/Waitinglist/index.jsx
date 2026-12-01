@@ -3,8 +3,34 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import WhoJoining from "./components/WhoJoining";
 import WaitingListConfirmed from "./components/WaitingListConfirmed";
 import { VENUES_DATA } from "../../data/findAClassData";
-import { fetchDynamicVenues, fetchClassById } from "../../services/venueService";
+import {
+  fetchDynamicVenues,
+  fetchClassById,
+  getDistanceMiles,
+  getAgeId,
+  getParentPortalLoginUrl,
+} from "../../services/venueService";
 import "./waitinglist-translated.css";
+
+function getChildAgeId(kid) {
+  if (!kid) return null;
+  if (kid.group) {
+    return getAgeId(kid.group);
+  }
+  const d = Number(kid.dd);
+  const m = Number(kid.mm);
+  const y = Number(kid.yyyy);
+  if (!d || !m || !y || String(kid.yyyy).length !== 4) return null;
+  const dt = new Date(y, m - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d || dt > new Date()) {
+    return null;
+  }
+  const now = new Date();
+  let age = now.getFullYear() - dt.getFullYear();
+  const md = now.getMonth() - dt.getMonth();
+  if (md < 0 || (md === 0 && now.getDate() < dt.getDate())) age--;
+  return getAgeId(String(age));
+}
 
 function normalizeVenue(apiVenue, selectedClass) {
   if (!apiVenue) return null;
@@ -97,6 +123,7 @@ const Waitinglist = () => {
   }, [venueParam]);
 
   const [venue, setVenue] = useState(initialVenue);
+  const [allVenues, setAllVenues] = useState(VENUES_DATA);
   const [selectedClass, setSelectedClass] = useState(null);
   const [confirmed, setConfirmed] = useState(null);
 
@@ -114,6 +141,7 @@ const Waitinglist = () => {
       fetchDynamicVenues()
         .then((dynamicVenues) => {
           if (Array.isArray(dynamicVenues) && dynamicVenues.length > 0) {
+            setAllVenues(dynamicVenues);
             const match = dynamicVenues.find(
               (v) =>
                 String(v.id) === String(venueParam) ||
@@ -143,11 +171,81 @@ const Waitinglist = () => {
     }
   }, [venueParam, classIdParam]);
 
+  const nearbyVenues = useMemo(() => {
+    if (!Array.isArray(allVenues) || allVenues.length === 0) return [];
+    const currentId = String(venue?.venueId || venue?.id || '');
+    const curLat = venue?.lat != null ? Number(venue.lat) : (venue?.latitude != null ? Number(venue.latitude) : null);
+    const curLng = venue?.lng != null ? Number(venue.lng) : (venue?.longitude != null ? Number(venue.longitude) : null);
+    const targetAgeId = getChildAgeId(confirmed?.kids?.[0]);
+
+    return allVenues
+      .filter((v) => String(v.venueId || v.id) !== currentId)
+      .map((v) => {
+        const classes = v.schedule?.classes || [];
+        const openClasses = classes.filter(
+          (c) =>
+            c.statusType !== 'full' &&
+            !String(c.status || '').toLowerCase().includes('full') &&
+            (c.spacesLeft == null || Number(c.spacesLeft) > 0)
+        );
+        if (openClasses.length === 0) return null;
+
+        const bestClass =
+          (targetAgeId && openClasses.find((c) => c.allowFreeTrial && c.ageId === targetAgeId)) ||
+          (targetAgeId && openClasses.find((c) => c.ageId === targetAgeId)) ||
+          openClasses.find((c) => c.allowFreeTrial) ||
+          openClasses[0];
+
+        const vLat = v.lat != null ? Number(v.lat) : (v.latitude != null ? Number(v.latitude) : null);
+        const vLng = v.lng != null ? Number(v.longitude) : (v.longitude != null ? Number(v.longitude) : null);
+        const dist =
+          curLat && curLng && vLat && vLng
+            ? getDistanceMiles(curLat, curLng, vLat, vLng)
+            : v.distanceMiles != null && Number.isFinite(Number(v.distanceMiles))
+            ? Number(v.distanceMiles)
+            : null;
+
+        const shortDay = (bestClass?.day || v.primaryDay || '').slice(0, 3);
+        const slot = bestClass ? `${shortDay} ${bestClass.time || ''}`.trim() : '';
+
+        return {
+          id: v.venueId || v.id,
+          venueId: v.venueId || v.id,
+          classId: bestClass?.classId || bestClass?.id || '',
+          name: v.venueName || v.name || (v.area && v.area !== '-' ? v.area : 'Samba Venue'),
+          distance:
+            dist != null
+              ? `${dist.toFixed(1)} mi`
+              : v.distanceDisplay && v.distanceDisplay !== '-'
+              ? v.distanceDisplay
+              : null,
+          slot,
+          ageGroup: bestClass?.ageSimple || bestClass?.className || '',
+          hasFreeTrial: Boolean(bestClass?.allowFreeTrial),
+          _dist: dist,
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => (a._dist ?? Infinity) - (b._dist ?? Infinity))
+      .slice(0, 2);
+  }, [allVenues, venue, confirmed]);
+
   return (
     <div className="waitinglist-page-container">
       <main className="w-full overflow-x-hidden">
         {confirmed ? (
-          <WaitingListConfirmed {...confirmed} />
+          <WaitingListConfirmed
+            {...confirmed}
+            nearby={nearbyVenues}
+            onTrial={(v) => {
+              const targetVenue = v?.venueId || v?.id || '';
+              const cId = v?.classId ? `&classId=${encodeURIComponent(v.classId)}` : '';
+              const path = v?.hasFreeTrial !== false ? '/book-trial' : '/book-membership';
+              navigate(`${path}?venue=${encodeURIComponent(targetVenue)}${cId}`);
+            }}
+            onAccount={() => window.open(getParentPortalLoginUrl(), '_blank', 'noopener,noreferrer')}
+            onManage={() => window.open(getParentPortalLoginUrl(), '_blank', 'noopener,noreferrer')}
+          />
         ) : (
           <WhoJoining
             venue={venue}

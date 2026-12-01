@@ -179,12 +179,12 @@ export function VenueSubscriptionPlans() {
           <h2 className="gasoek text-[32px] sm:text-[40px] leading-tight text-[#042C89] mt-2">
             Simple prices.
           </h2>
-          <div className="relative inline-block mt-1">
+          <div className="relative inline-block mt-1 pb-1.5 sm:pb-2">
             <span
-              className="absolute left-0 right-0 bottom-1 h-[6px] bg-[#FFE600] rounded-full"
+              className="absolute left-1/2 -translate-x-1/2 w-[150px] sm:w-auto sm:left-0 sm:right-0 sm:translate-x-0 bottom-0.5 sm:bottom-1 h-[4px] sm:h-[6px] bg-[#FFE600] rounded-full"
               aria-hidden="true"
             />
-            <span className="gasoek relative text-[38px] sm:text-[50px] leading-tight text-[#0DD180]">
+            <span className="gasoek relative text-[28px] sm:text-[50px] leading-tight text-[#0DD180]">
               {noJoiningFee
                 ? 'No joining fee.'
                 : `Joining fee from ${fmt(Math.min(...matchedPlans.map((p) => p.joiningFee)))}`}

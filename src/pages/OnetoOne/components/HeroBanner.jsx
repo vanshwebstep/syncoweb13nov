@@ -2,7 +2,7 @@ import React from "react";
 import { ArrowRight, Star } from "lucide-react";
 import { Container } from "../../../components/common/Container";
 import { useModal } from "../../../context/ModalContext";
-import heroBg from "https://webstepdev.com/demo/syncoWebsiteImages/one-to-one/onetoonehero.png";
+import heroBg from "https://webstepdev.com/demo/syncoWebsiteImages/one-to-one/OnetoOneHero.svg?v=087";
 import bannerDesktop from "https://webstepdev.com/demo/syncoWebsiteImages/one-to-one/banner_image.png";
 import mobileHero from "https://webstepdev.com/demo/syncoWebsiteImages/one-to-one/mobile_hero.png";
 import swoosh from "https://webstepdev.com/demo/syncoWebsiteImages/roadtorio/whiteline.png";
@@ -39,7 +39,7 @@ export function HeroBanner() {
                 className="md:hidden block absolute inset-0 w-full h-full object-cover object-bottom pointer-events-none select-none z-0"
             />
 
-            <Container className="relative z-10 w-full pt-[80px] pb-[320px] xs:pb-[360px] min-h-[900px] md:min-h-[600px] lg:min-h-0 md:py-16 lg:pt-[90px] lg:pb-[170px]">
+            <Container className="relative z-10 w-full pt-[80px] pb-[320px] xs:pb-[360px] min-h-[900px] md:min-h-[600px] lg:min-h-0 md:py-16 lg:pt-[110px] lg:pb-[200px]">
                 <div className="max-w-[680px] md:max-w-[420px] lg:max-w-[620px] text-left">
                     {/* Google badge */}
                     <span className="inline-flex items-center gap-1.5 bg-[#042C89] text-white font-['Poppins',sans-serif] text-[11px] lg:text-[13px] font-semibold px-3.5 py-1.5 rounded-full">
@@ -66,7 +66,7 @@ export function HeroBanner() {
                     </h1>
 
                     {/* Paragraph */}
-                    <p className="mt-6 font-['Poppins',sans-serif] font-medium text-white text-[14px] sm:text-[16px] md:text-[14px] lg:text-[17px] leading-[1.5]">
+                    <p className="mt-6 font-['Poppins',sans-serif] font-semibold text-white text-[14px] sm:text-[16px] md:text-[14px] lg:text-[17px] leading-[1.5]">
                         One child. One Samba coach. One hour focused entirely on their game.
                     </p>
 
@@ -100,7 +100,7 @@ export function HeroBanner() {
                 <img
                     src={bannerDesktop}
                     alt="Samba coach working one-to-one with a child"
-                    className="w-full object-contain md:max-h-[85%] lg:max-h-none"
+                    className="w-full md:hidden object-contain md:max-h-[85%] lg:max-h-none"
                 />
             </div>
         </section>

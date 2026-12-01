@@ -6,10 +6,12 @@ import { VenueProvider } from '../Venues/VenueContext';
 import { Category } from './components/Category';
 import { Community } from './components/Community';
 import { Faq } from './components/Faq';
+import { MoreForParents } from './components/MoreForParents'
 import { MorePosts } from './components/Morepost';
 import textureBg from 'https://webstepdev.com/demo/syncoWebsiteImages/texture.png';
 import { FooterBottom } from '../Contact/components';
 import { PageMeta } from '../../components/common/PageMeta';
+import { BASE_URL } from '../../services/venueService';
 import './single-blog-translated.css';
 
 export function SingleBlog() {
@@ -33,7 +35,8 @@ export function SingleBlog() {
     const fetchBlogDetails = async () => {
       setLoading(true);
       try {
-        const url = `https://api.grabbite.com/api/open/blogs/${encodeURIComponent(slug)}`;
+        const cleanBase = BASE_URL.replace(/\/+$/, '');
+        const url = `${cleanBase}/api/open/blogs/${encodeURIComponent(slug)}`;
         const res = await fetch(url, {
           method: 'GET',
           redirect: 'follow',
@@ -86,7 +89,7 @@ export function SingleBlog() {
     <VenueProvider>
       <PageMeta 
         title={blog?.title ? `${blog.title} | Samba Soccer Schools` : "Blog Article | Samba Soccer Schools"}
-        description={blog?.excerpt || blog?.summary || blog?.description || (blog?.title ? `Read ${blog.title} on Samba Soccer Schools blog.` : undefined)}
+        description={blog?.shortDescription || blog?.introText || blog?.excerpt || blog?.summary || blog?.description || (blog?.title ? `Read ${blog.title} on Samba Soccer Schools blog.` : undefined)}
         keywords={blog?.tags?.join(', ') || "samba soccer blog, kids football coaching"}
         ogType="article"
       />
@@ -96,22 +99,21 @@ export function SingleBlog() {
         backgroundPosition: 'center',
       }}>
         {/* 1st Section - Hero Banner */}
-       {/* 1st Section - Hero Banner */}
-<HowToPlanBanner blog={blog} loading={loading} />
+        <HowToPlanBanner blog={blog} loading={loading} />
 
-{/* 2nd Section - Blog Content */}
-<Category blog={blog} loading={loading} />
+        {/* 2nd Section - Blog Content */}
+        <Category blog={blog} loading={loading} />
 
-{/* 3rd Section - FAQs */}
-<Faq faqs={blog?.faqs} blogTitle={blog?.title} highlight="planning sessions." />
-
-{/* 4th Section - More posts */}
-<MorePosts currentSlug={slug} category={blog?.tags?.[0] || blog?.category} />
+        {/* 3rd Section - FAQs */}
+        <Faq faqs={blog?.faqs} blogTitle={blog?.title} faqTitle={blog?.faqTitle} />
+{/* <MoreForParents category="Parents" currentId={blog?.id} /> */}
+        {/* 4th Section - More posts */}
+        <MorePosts currentSlug={slug} category={blog?.category || blog?.tags?.[0]} />
 
 {/* 5th Section - Newsletter + social bar */}
 <Community />
 
-<FooterBottom />
+
 
       </div>
     </VenueProvider>

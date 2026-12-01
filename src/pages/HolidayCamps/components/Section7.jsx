@@ -10,35 +10,51 @@ const BASE = 'https://webstepdev.com/demo/syncoWebsiteImages';
 
 const SWOOSH = `${BASE}/roadtorio/Swoosh.png`;
 
+// Corner swoosh SVGs
+const BLUE_TOP = `${BASE}/blueskilltop.svg`;
+const YELLOW_TOP = `${BASE}/yellowskilltop.svg`;
+const GREEN_TOP = `${BASE}/greenskilltop.svg`;
+const YELLOW_BOTTOM = `${BASE}/yellowskillbottom.svg`;
+const GREEN_BOTTOM = `${BASE}/greenskillbottom.svg`;
+
 export function Section7() {
+  // topW / bottomW = swoosh width in % of card (height auto from SVG ratio)
   const cards = [
     {
       title: "LEARN",
       desc: <>Two new skills each <br /> day, broken down step <br /> by step by their coach.</>,
       img: imgLearn,
-      topSwooshColor: "#00A6E3",
-      bottomSwooshColor: "#FFDE14"
+      topSwoosh: BLUE_TOP,
+      bottomSwoosh: YELLOW_BOTTOM,
+      topW: 33,
+      bottomW: 50
     },
     {
       title: "MASTER",
       desc: <>Time to repeat it, adjust it <br /> and keep going until <br /> something starts to click.</>,
       img: imgMaster,
-      topSwooshColor: "#FFDE14",
-      bottomSwooshColor: "#0DD180"
+      topSwoosh: YELLOW_TOP,
+      bottomSwoosh: GREEN_BOTTOM,
+      topW: 43,
+      bottomW: 50
     },
     {
       title: "TEST",
       desc: <>Now add pressure. Make <br /> decisions. Try the skill <br /> against another player.</>,
       img: imgTest,
-      topSwooshColor: "#FFDE14",
-      bottomSwooshColor: "#0DD180"
+      topSwoosh: YELLOW_TOP,
+      bottomSwoosh: GREEN_BOTTOM,
+      topW: 30,
+      bottomW: 50
     },
     {
       title: "PLAY",
       desc: <>It’s game time. The coach<br /> steps back. Time to see <br />what they do with it.</>,
       img: imgPlay,
-      topSwooshColor: "#0DD180",
-      bottomSwooshColor: "#FFDE14"
+      topSwoosh: GREEN_TOP,
+      bottomSwoosh: YELLOW_BOTTOM,
+      topW: 31,
+      bottomW: 50
     }
   ];
 
@@ -86,7 +102,7 @@ export function Section7() {
                   key={idx}
                   className="bg-[#042C89] rounded-[20px] pb-6  overflow-hidden  text-white relative flex flex-col justify-between hover:-translate-y-1.5 transition-all duration-300 group"
                 >
-                  {/* Top Photo Frame Container with Corner Swoosh and Wave Bottom */}
+                  {/* Top Photo Frame Container with Corner Swoosh */}
                   <div className="relative w-full overflow-hidden shrink-0">
                     <img
                       src={card.img}
@@ -94,19 +110,14 @@ export function Section7() {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
 
-                    {/* Top Right Curved Corner Accent */}
-                    <svg
-                      className="absolute top-0 right-0 w-[10rem] h-[10rem] pointer-events-none z-10"
-                      viewBox="0 0 120 120"
-                      fill="none"
-                    >
-                      <path
-                        d="M 35 0 C 65 15, 95 45, 120 75 L 120 0 Z"
-                        fill={card.topSwooshColor}
-                      />
-                    </svg>
-
-
+                    {/* Top Right Corner Swoosh (SVG image) */}
+                    <img
+                      src={card.topSwoosh}
+                      alt=""
+                      aria-hidden="true"
+                      className="absolute -top-px -right-px h-auto pointer-events-none select-none z-10 block"
+                      style={{ width: `${card.topW}%` }}
+                    />
                   </div>
 
                   {/* Card Content Area */}
@@ -119,18 +130,14 @@ export function Section7() {
                     </p>
                   </div>
 
-                  {/* Bottom Right Curved Accent Swoosh */}
-                  <svg
-                    className="absolute bottom-0 -right-[1px] w-full h-[130px] sm:h-[140px] pointer-events-none z-0"
-                    viewBox="0 0 340 140"
-                    fill="none"
-                    preserveAspectRatio="none"
-                  >
-                    <path
-                      d="M 140 140 C 220 95, 275 46, 340 46 L 340 140 Z"
-                      fill={card.bottomSwooshColor}
-                    />
-                  </svg>
+                  {/* Bottom Right Corner Swoosh (SVG image) */}
+                  <img
+                    src={card.bottomSwoosh}
+                    alt=""
+                    aria-hidden="true"
+                    className="absolute -bottom-px -right-px h-auto pointer-events-none select-none z-0 block"
+                    style={{ width: `${card.bottomW}%` }}
+                  />
                 </div>
               ))}
             </div>

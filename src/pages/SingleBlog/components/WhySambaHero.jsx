@@ -1,7 +1,22 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Home, ChevronRight, Calendar, Clock, Facebook, MessageCircle, Link2 } from 'lucide-react';
 import { Container } from '../../../components/common/Container';
 import hero from 'https://webstepdev.com/demo/syncoWebsiteImages/blog/hero.png';
+
+function estimateReadTime(blog) {
+  if (blog?.readTime || blog?.readingTime) return blog.readTime || blog.readingTime;
+  const parts = [
+    blog?.introText || blog?.intro || blog?.shortDescription || '',
+    ...(Array.isArray(blog?.sections)
+      ? blog.sections.map((s) => `${s.heading || ''} ${s.description || ''} ${s.subDescription || ''}`)
+      : []),
+    typeof blog?.content === 'string' ? blog.content.replace(/<[^>]+>/g, ' ') : '',
+  ];
+  const words = parts.join(' ').trim().split(/\s+/).filter(Boolean).length;
+  const mins = Math.max(1, Math.round(words / 200));
+  return `${mins} min read`;
+}
 
 export function HowToPlanBanner({ blog }) {
   const [copied, setCopied] = useState(false);
@@ -12,11 +27,11 @@ export function HowToPlanBanner({ blog }) {
   const line1 = words.slice(0, cut).join(' ');
   const line2 = words.slice(cut).join(' ');
 
-  const category = Array.isArray(blog?.tags) && blog.tags.length ? blog.tags[0] : blog?.category || 'Blog';
-  const author = blog?.authorName || blog?.author || 'Ethan';
-  const authorRole = blog?.authorRole || 'Head coach, Samba Soccer Schools';
+  const category = blog?.category || (Array.isArray(blog?.tags) && blog.tags.length ? blog.tags[0] : 'Blog');
+  const author = blog?.authorName || blog?.author || 'Samba Soccer Schools';
+  const authorRole = blog?.authorRole || 'Coaching Team';
   const authorImg = blog?.authorImage || blog?.authorAvatar;
-  const readTime = blog?.readTime || blog?.readingTime || '6 min read';
+  const readTime = estimateReadTime(blog);
   const date = blog?.publishDate
     ? new Date(blog.publishDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
     : '';
@@ -38,29 +53,29 @@ export function HowToPlanBanner({ blog }) {
   return (
     <div className="relative">
       <section
-        className="w-full bg-[#042C89] bg-cover bg-bottom bg-no-repeat pt-6 pb-[150px] md:pb-[220px]"
+        className="w-full bg-[#042C89] bg-cover bg-bottom bg-no-repeat pt-6 pb-[130px] md:pb-[190px]"
         style={{ backgroundImage: `url(${hero})` }}
       >
         <Container>
           {/* Breadcrumb */}
-          <div className="poppins flex items-center gap-2 text-[11px] font-semibold text-white">
+          <div className="poppins flex items-center gap-2 text-[13px] font-semibold text-white">
             <Home className="h-3 w-3" />
-            <span>Home</span>
+            <Link to="/" className="hover:underline">Home</Link>
             <ChevronRight className="h-3 w-3" />
-            <span>Blog</span>
+            <Link to="/blog" className="hover:underline">Blog</Link>
             <ChevronRight className="h-3 w-3" />
             <span>{category}</span>
           </div>
 
-          <span className="poppins mt-6 inline-block rounded-full bg-[#E3F1FC] px-3 py-1 text-[10px] font-bold text-[#042C89]">
+          <span className="poppins mt-6 mb-4 inline-block rounded-full bg-[#E3F1FC] px-3 py-1 text-[12px] font-bold text-[#042C89]">
             {category}
           </span>
 
           {title && (
             <h1 className="mt-3 max-w-[900px]">
-              <span className="recline block text-[28px] leading-[1.2] text-white md:text-[34px]">{line1}</span>
+              <span className="recline block text-[28px] leading-[1.2] text-white md:text-[48px]">{line1}</span>
               {line2 && (
-                <span className="gasoek block text-[28px] leading-[1.2] text-[#FFDE14] md:text-[36px]">{line2}</span>
+                <span className="gasoek block text-[28px] leading-[1.2] text-[#FFDE14] md:text-[58px]">{line2}</span>
               )}
             </h1>
           )}
@@ -69,31 +84,31 @@ export function HowToPlanBanner({ blog }) {
           <div className="poppins mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
             <div className="flex items-center gap-3">
               {authorImg ? (
-                <img src={authorImg} alt={author} className="h-[26px] w-[26px] rounded-full object-cover md:h-[26px] md:w-[26px]" />
+                <img src={authorImg} alt={author} className="h-[44px] w-[44px] rounded-full object-cover md:h-[44px] md:w-[44px]" />
               ) : (
-                <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[#FFDE14] text-[11px] font-bold text-[#042C89]">
+                <span className="flex h-[44px] w-[44px] items-center justify-center rounded-full bg-[#FFDE14] text-[11px] font-bold text-[#042C89]">
                   {author[0]}
                 </span>
               )}
               <div>
-                <p className="text-[11px] font-bold leading-tight text-white">{author}</p>
-                <p className="text-[10px] font-normal text-white/80">{authorRole}</p>
+                <p className="text-[15px] font-bold leading-tight text-white">{author}</p>
+                <p className="text-[13px] font-normal text-white/80">{authorRole}</p>
               </div>
             </div>
 
             <span className="hidden h-8 w-px bg-white/20 md:block" />
 
             {date && (
-              <div className="flex items-center gap-2 text-[11px] font-bold text-white">
+              <div className="flex items-center gap-2 text-[14px] font-bold text-white">
                 <Calendar className="h-3 w-3 text-[#FFDE14]" /> {date}
               </div>
             )}
-            <div className="flex items-center gap-2 text-[11px] font-bold text-white">
+            <div className="flex items-center gap-2 text-[14px] font-bold text-white">
               <Clock className="h-3 w-3 text-[#FFDE14]" /> {readTime}
             </div>
 
             <div className="flex items-center gap-2 md:ml-auto">
-              <span className="mr-1 text-[10px] font-semibold text-white">Share</span>
+              <span className="mr-1 text-[13px] font-semibold text-white">Share</span>
               {share.map(({ Icon, href, label }) => (
                 <a
                   key={label}
@@ -121,11 +136,11 @@ export function HowToPlanBanner({ blog }) {
       {/* Cover image: hero wave pe overlap */}
       {cover && (
         <Container>
-          <div className="relative z-10 -mt-[110px] md:-mt-[170px]">
+          <div className="relative z-10 mx-auto max-w-[1260px] -mt-[95px] md:-mt-[150px]">
             <img
               src={cover}
               alt={title}
-              className="aspect-[16/8] w-full rounded-tl-[20px] rounded-tr-[48px] rounded-b-[24px] object-cover md:aspect-[16/7.5]"
+              className="block w-full h-auto rounded-[24px] md:rounded-[32px] "
             />
           </div>
         </Container>

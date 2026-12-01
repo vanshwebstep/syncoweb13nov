@@ -290,13 +290,47 @@ export function Step6Success({
             >
               <X className="w-5 h-5" />
             </button>
-            <iframe
-              className="w-full h-full"
-              src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1"
-              title="Samba Soccer Schools - How It Works"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
+            {(() => {
+              const rawVideoUrl =
+                bookingResult?.videoUrl ||
+                bookingResult?.data?.videoUrl ||
+                venue?.videoUrl ||
+                import.meta.env?.VITE_ROAD_TO_RIO_VIDEO_URL ||
+                '';
+              const ytMatch = String(rawVideoUrl).match(
+                /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/
+              );
+              const embedUrl = ytMatch
+                ? `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?autoplay=1&rel=0`
+                : '';
+              return embedUrl ? (
+                <iframe
+                  className="w-full h-full"
+                  src={embedUrl}
+                  title="Samba Soccer Schools - How It Works"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-[#042C89] to-[#0A1E5C] text-white flex flex-col items-center justify-center p-6 text-center space-y-4">
+                  <h4 className="text-xl sm:text-2xl font-bold">
+                    What to expect at your child&apos;s first Samba session
+                  </h4>
+                  <p className="text-xs sm:text-sm text-white/80 max-w-md">
+                    Explore session highlights and coaching stories on our official Samba Soccer Schools YouTube channel.
+                  </p>
+                  <a
+                    href="https://youtube.com/@sambasoccerschools"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 bg-[#00D084] hover:bg-[#00b875] text-[#042C89] font-bold text-sm px-6 py-3 rounded-full transition-colors"
+                  >
+                    <Play className="w-4 h-4 fill-current" />
+                    <span>Open Samba Soccer Schools on YouTube</span>
+                  </a>
+                </div>
+              );
+            })()}
           </div>
         </div>
       )}

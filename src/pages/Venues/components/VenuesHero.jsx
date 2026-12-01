@@ -6,7 +6,7 @@ import { useModal } from '../../../context/ModalContext';
 import { useVenue } from '../VenueContext';
 
 const BASE = 'https://webstepdev.com/demo/syncoWebsiteImages';
-const VENUE_BG = `${BASE}/venues/venuemainbg.png`;
+const VENUE_BG = `${BASE}/venues/venuemainbg.svg`;
 const VENUE_BG_MOBILE = `${BASE}/venues/venuemainbgmobile.png`;
 const DEFAULT_VENUE_IMG = `${BASE}/venues/venuemainimg.png`;
 const WHITELINE = `${BASE}/roadtorio/whiteline.png`;
@@ -101,7 +101,7 @@ export function VenuesHero({ venue: propVenue, onBookTrial, onSeeTimes }) {
         </button>
       </div>
 
-      <p className="poppins mt-4 lg:mt-6 flex items-center justify-center lg:justify-start gap-2 text-white/90 text-[12.5px] lg:text-[14px]">
+      <p className="poppins font-semibold mt-4 lg:mt-6 flex items-center justify-center lg:justify-start gap-2 text-white/90 text-[12.5px] lg:text-[14px]">
         <Check className="w-4 h-4 text-[#0DD180] stroke-[3]" /> Takes 2 minutes to book
       </p>
     </>
@@ -125,7 +125,7 @@ export function VenuesHero({ venue: propVenue, onBookTrial, onSeeTimes }) {
           className="block lg:hidden absolute inset-0 w-full h-full object-cover object-bottom pointer-events-none select-none z-0"
         />
 
-        <Container className="relative z-10 pt-10 pb-20 lg:pt-[60px] lg:pb-[210px]">
+        <Container className="relative z-10 pt-10 pb-20 lg:pt-[60px] lg:pb-[110px]">
           {/* Venue Switcher dropdown */}
           {allVenues && allVenues.length > 1 && (
             <div className="mb-6 flex items-center gap-2 flex-wrap">
@@ -166,7 +166,12 @@ export function VenuesHero({ venue: propVenue, onBookTrial, onSeeTimes }) {
                 </span>
                 <span className="gasoek relative inline-block text-[#FFDE14] text-[42px] sm:text-[54px] lg:text-[78px] mt-1">
                   in {areaName}.
-                  <img src={WHITELINE} alt="" aria-hidden="true" className="absolute left-0 -bottom-2 w-full h-auto pointer-events-none select-none" />
+                  <img
+                    src={WHITELINE}
+                    alt=""
+                    aria-hidden="true"
+                    className="absolute left-0 -bottom-1.5 lg:-bottom-2 w-full max-w-[190px] sm:max-w-[250px] lg:max-w-none h-[6px] sm:h-[8px] lg:h-auto object-fill pointer-events-none select-none"
+                  />
                 </span>
               </h1>
 
@@ -208,7 +213,7 @@ export function VenuesHero({ venue: propVenue, onBookTrial, onSeeTimes }) {
                 />
 
                 {/* Rating card */}
-                <div className="absolute -top-4 right-5 lg:-top-5 lg:-right-8 bg-white rounded-[16px] shadow-xl px-4 py-3 flex items-center gap-3 z-10">
+                <a href="https://www.google.com/maps/place/?q=place_id:ChIJafINar4PdkgRiqEM52XuP-I" target="_blank"  className="absolute -top-4 right-5 lg:-top-5 lg:-right-8 bg-white rounded-[16px] shadow-xl px-4 py-3 flex items-center gap-3 z-10">
                   <span className="poppins font-bold text-[#042C89] text-[24px] lg:text-[30px] leading-none">{rating}</span>
                   <div>
                     <div className="flex gap-0.5">
@@ -218,7 +223,7 @@ export function VenuesHero({ venue: propVenue, onBookTrial, onSeeTimes }) {
                     </div>
                     <p className="poppins font-semibold text-[#797A88] text-[11px] lg:text-[12px] mt-1">Google rating</p>
                   </div>
-                </div>
+                </a>
 
                 {/* Next free trial card */}
                 {trialDate && (

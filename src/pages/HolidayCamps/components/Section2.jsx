@@ -65,7 +65,7 @@ export function Section2() {
 
             {/* Button (desktop) */}
             <Link
-              to="/venues"
+              to="/find-a-camp"
               className="hidden md:inline-flex mt-8 items-center justify-center gap-2 bg-[#042C89] hover:bg-[#021840] text-white font-['Poppins',sans-serif] font-bold text-[13px] lg:text-[15px] px-7 lg:px-8 py-3.5 rounded-full shadow-md transition-all duration-300 hover:scale-[1.03] active:scale-95 whitespace-nowrap"
             >
               Find a holiday camp <ArrowRight className="w-4 h-4" />
@@ -83,7 +83,7 @@ export function Section2() {
 
           {/* Button (mobile, image ke neeche, full width) */}
           <Link
-            to="/venues"
+            to="/find-a-camp"
             className="md:hidden flex w-full items-center justify-center gap-2 bg-[#042C89] hover:bg-[#021840] text-white font-['Poppins',sans-serif] font-bold text-[14px] py-4 rounded-full shadow-md transition-all duration-300 active:scale-95 whitespace-nowrap"
           >
             Find a holiday camp <ArrowRight className="w-4 h-4" />

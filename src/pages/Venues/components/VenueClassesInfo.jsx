@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowRight, Info } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ArrowRight, Info, X, Copy, Check, Navigation, ParkingSquare, Train, Bus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Container } from '../../../components/common/Container';
 import { useModal } from '../../../context/ModalContext';
@@ -69,6 +70,205 @@ const normalizeClass = (c) => {
   };
 };
 
+/* ====== "Getting there" data (venue se, warna default) ====== */
+const toText = (v) => {
+  if (!v) return '';
+  if (typeof v === 'string') return v.trim();
+  return String(v.text || v.description || v.info || v.details || '').trim();
+};
+
+const getGettingThere = (venue) => {
+  const g = venue?.gettingThere || venue?.getting_there || {};
+  const parking = toText(g.parking) || toText(venue?.parkingInfo) || toText(venue?.parking) || 'Free on-street on Saturdays';
+  const train = toText(g.train) || toText(venue?.trainInfo) || toText(venue?.train) || 'Imperial Wharf, 6 min walk';
+  const bus = toText(g.bus) || toText(venue?.busInfo) || toText(venue?.bus) || 'Routes 11 and 22 stop on Lots Road';
+  return [
+    { key: 'parking', label: 'Parking', text: parking, Icon: ParkingSquare },
+    { key: 'train', label: 'Train', text: train, Icon: Train },
+    { key: 'bus', label: 'Bus', text: bus, Icon: Bus },
+  ].filter((r) => r.text);
+};
+
+/* =====================================================================
+   DIRECTIONS POPUP
+   ===================================================================== */
+function DirectionsModal({ open, onClose, name, address, lat, lng, gettingThere, onBookTrial, canBook }) {
+  const [copied, setCopied] = useState(false);
+
+  // Esc se close + body scroll lock
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [open, onClose]);
+
+  useEffect(() => {
+    if (!open) setCopied(false);
+  }, [open]);
+
+  if (!open || typeof document === 'undefined') return null;
+
+  const hasCoords = lat != null && lng != null && lat !== '' && lng !== '';
+  const query = hasCoords ? `${lat},${lng}` : `${name} ${address}`;
+  const encoded = encodeURIComponent(query);
+
+  const mapEmbed = `https://maps.google.com/maps?q=${encoded}&z=14&output=embed`;
+  const googleLink = `https://www.google.com/maps/search/?api=1&query=${encoded}`;
+  const appleLink = `https://maps.apple.com/?q=${encodeURIComponent(name)}${hasCoords ? `&ll=${lat},${lng}` : `&address=${encodeURIComponent(address)}`}`;
+  const wazeLink = hasCoords
+    ? `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`
+    : `https://waze.com/ul?q=${encodeURIComponent(address || name)}&navigate=yes`;
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(address);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = address;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const outlineBtn =
+    'poppins flex w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-[#042C89] bg-white py-3.5 text-[15px] font-bold text-[#042C89] transition-colors hover:bg-[#042C89] hover:text-white';
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-[#042C89]/50 p-3 sm:p-6"
+      onClick={onClose}
+      role="presentation"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Directions to ${name}`}
+        onClick={(e) => e.stopPropagation()}
+        className="relative my-auto w-full max-w-[1000px] rounded-[28px] bg-white p-5 shadow-2xl sm:rounded-[36px] sm:p-8 lg:p-11"
+      >
+        {/* ===== Header ===== */}
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h3 className="poppins text-[20px] font-bold leading-tight text-[#042C89] sm:text-[24px]">
+              Directions to {name}
+            </h3>
+            {address && <p className="poppins mt-2 text-[15px] text-[#797A88]">{address}</p>}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F4F6FB] text-[#042C89] transition-colors hover:bg-[#E6ECF8]"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="mt-6 grid grid-cols-1 gap-8 lg:mt-7 lg:grid-cols-2 lg:gap-10">
+          {/* ===== Left: map + note + CTA ===== */}
+          <div className="flex flex-col">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[24px] bg-[#E8ECF5] lg:aspect-auto lg:h-[355px]">
+              <iframe
+                title={`Map of ${name}`}
+                src={mapEmbed}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="absolute inset-0 h-full w-full border-0"
+              />
+              {/* Custom pin + label (map ke center me) */}
+              <div className="pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#042C89] shadow-lg">
+                  <span className="h-5 w-5 rounded-full bg-[#FFDE14]" />
+                </span>
+                <span className="poppins mt-3 max-w-[220px] truncate rounded-full bg-white px-6 py-3 text-[13.5px] font-bold text-[#042C89] shadow-md">
+                  {name}
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-6 border-t mb-6 border-[#EEF1F7] pt-5">
+              <p className="poppins flex items-center gap-2.5 text-[14px] font-bold text-[#34353B]">
+                <img src={icon('clocksky')} alt="" aria-hidden="true" className="h-[16px] w-[16px] shrink-0 object-contain" />
+                Arrive 10 minutes early for a FREE trial.
+              </p>
+            </div>
+
+            {canBook && (
+              <button
+                type="button"
+                onClick={onBookTrial}
+                className="poppins mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0DD180] py-4 text-[16px] font-bold text-[#042C89] transition-all hover:scale-[1.02] hover:bg-[#0bc276] active:scale-95 lg:mt-auto"
+              >
+                Book a FREE trial <ArrowRight className="h-5 w-5" />
+              </button>
+            )}
+          </div>
+
+          {/* ===== Right: open in + getting there ===== */}
+          <div>
+            <p className="poppins text-[14px] font-semibold text-[#797A88]">Open in</p>
+
+            <div className="mt-3 flex flex-col gap-3">
+              <a
+                href={googleLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="poppins flex w-full items-center justify-center gap-2 rounded-full bg-[#042C89] py-3.5 text-[15px] font-bold text-white transition-colors hover:bg-[#021840]"
+              >
+                <Navigation className="h-4 w-4" /> Google Maps
+              </a>
+              <a href={appleLink} target="_blank" rel="noopener noreferrer" className={outlineBtn}>
+                Apple Maps
+              </a>
+              <a href={wazeLink} target="_blank" rel="noopener noreferrer" className={outlineBtn}>
+                Waze
+              </a>
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="poppins flex w-full items-center justify-center gap-2 rounded-full bg-[#E6F4FB] py-3.5 text-[15px] font-bold text-[#042C89] transition-colors hover:bg-[#d3ebf7]"
+              >
+                {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                {copied ? 'Copied!' : 'Copy address'}
+              </button>
+            </div>
+
+            {gettingThere.length > 0 && (
+              <>
+                <p className="poppins mt-7 text-[14px] font-semibold text-[#797A88]">Getting there</p>
+                <ul className="mt-4 space-y-4">
+                  {gettingThere.map(({ key, label, text, Icon }) => (
+                    <li key={key} className="flex items-start gap-3.5">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F4F6FB] text-[#042C89]">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="poppins text-[13.5px] font-bold leading-tight text-[#042C89]">{label}</p>
+                        <p className="poppins mt-0.5 text-[12.5px] leading-snug text-[#34353B]">{text}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
 /* =====================================================================
    1. CLASSES AT {VENUE}
    ===================================================================== */
@@ -130,13 +330,16 @@ export function VenueClassesInfo({ onBookMembership, onBookTrial, onJoinWaitingL
   }, [venue]);
 
   const [activeDate, setActiveDate] = useState(0);
+  const [showDirections, setShowDirections] = useState(false);
   const selected = dates[activeDate] || dates[0];
   const selectedLabel = selected ? `${WEEKDAYS[selected.getDay()]} ${selected.getDate()} ${MONTHS[selected.getMonth()]}` : '';
 
-  const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${address}`)}`;
   const scrollTo = (id) => () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
   const venueIdVal = venue?.venueId || venue?.id || '5';
+  const lat = venue?.latitude ?? venue?.lat ?? null;
+  const lng = venue?.longitude ?? venue?.lng ?? venue?.lon ?? null;
+  const gettingThere = useMemo(() => getGettingThere(venue), [venue]);
 
   const handleMembership = (c) => {
     if (onBookMembership) return onBookMembership(c.raw, selected);
@@ -156,6 +359,13 @@ export function VenueClassesInfo({ onBookMembership, onBookTrial, onJoinWaitingL
     navigate(`/waiting-list?venue=${venueIdVal}${cId ? `&classId=${cId}` : ''}`);
   };
 
+  // Popup ka "Book a FREE trial" -> pehli bookable class
+  const trialClass = classes.find((c) => c.status !== 'full' && c.allowFreeTrial !== false) || null;
+  const handleModalBook = () => {
+    setShowDirections(false);
+    if (trialClass) handleTrial(trialClass);
+  };
+
   const chipCls =
     'poppins inline-flex items-center gap-1.5 lg:gap-2 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-[11.5px] lg:text-[13px] px-3.5 lg:px-4 py-2 transition-colors cursor-pointer whitespace-nowrap';
 
@@ -170,12 +380,17 @@ export function VenueClassesInfo({ onBookMembership, onBookTrial, onJoinWaitingL
                 Weekly football classes for kids
               </p>
               <h2 className="mt-3 leading-[1.1]">
-                <span className="recline block font-bold text-[#042C89] text-[30px] sm:text-[36px] lg:text-[40px]">Classes at</span>
-                <span className="gasoek relative inline-block text-[#0DD180] text-[30px] sm:text-[52px] lg:text-[72px] mt-1">
-                  {name}.
-                  <img src={SWOOSH} alt="" aria-hidden="true" className="absolute left-0 -bottom-2 w-full h-auto pointer-events-none select-none" />
-                </span>
-              </h2>
+  <span className="recline block font-bold text-[#042C89] text-[30px] sm:text-[36px] lg:text-[40px]">Classes at</span>
+  <span className="gasoek relative mt-1 inline-block pb-2.5 text-[30px] text-[#0DD180] sm:text-[52px] lg:pb-4 lg:text-[72px]">
+    {name}.
+    <img
+      src={SWOOSH}
+      alt=""
+      aria-hidden="true"
+      className="pointer-events-none absolute bottom-0 left-0 h-[5px] w-full max-w-[195px] select-none object-fill sm:h-[9px] sm:max-w-[280px] lg:h-[14px] lg:max-w-none"
+    />
+  </span>
+</h2>
               <p className="poppins mt-6 text-[#042C89] text-[15px] lg:text-[17px] leading-relaxed max-w-[420px] lg:max-w-none">
                 Pick your child’s class and book their first session FREE.
               </p>
@@ -224,9 +439,9 @@ export function VenueClassesInfo({ onBookMembership, onBookTrial, onJoinWaitingL
                 <button type="button" onClick={scrollTo('prices')} className={chipCls}>
                   <img src={icon('poundwhite')} alt="" className="w-[13px] h-[13px] object-contain" /> Prices
                 </button>
-                <a href={mapsLink} target="_blank" rel="noopener noreferrer" className={chipCls}>
+                <button type="button" onClick={() => setShowDirections(true)} className={chipCls}>
                   <img src={icon('dirwhite')} alt="" className="w-[13px] h-[13px] object-contain" /> Directions
-                </a>
+                </button>
                 <button type="button" onClick={scrollTo('parking')} className={chipCls}>
                   <img src={icon('parkwhite')} alt="" className="w-[13px] h-[13px] object-contain" /> Parking
                 </button>
@@ -308,12 +523,25 @@ export function VenueClassesInfo({ onBookMembership, onBookTrial, onJoinWaitingL
           </div>
 
           {/* Note */}
-          <p className="poppins mt-6 flex items-start sm:items-center gap-2.5 font-semibold text-[#042C89] text-[12px] lg:text-[14px]">
-            <Info className="w-4 h-4 text-[#34353B] shrink-0 mt-0.5 sm:mt-0" />
+          <p className="poppins mt-6 flex items-start sm:items-center gap-2.5 font-semibold text-[#34353B] text-[12px] lg:text-[14px]">
+            <Info className="w-4 h-4 text-[#00A6E3] shrink-0 mt-0.5 sm:mt-0" />
             Not sure which class? We place children by age, and the coach confirms their level at the trial.
           </p>
         </div>
       </Container>
+
+      {/* ===== Directions popup ===== */}
+      <DirectionsModal
+        open={showDirections}
+        onClose={() => setShowDirections(false)}
+        name={name}
+        address={address}
+        lat={lat}
+        lng={lng}
+        gettingThere={gettingThere}
+        canBook={Boolean(trialClass)}
+        onBookTrial={handleModalBook}
+      />
     </section>
   );
 }
@@ -356,7 +584,7 @@ export function VenueFirstSession({ onBookTrial }) {
               <span className="recline block font-bold text-[#042C89] text-[30px] sm:text-[36px] lg:text-[40px]">Your first</span>
               <span className="gasoek relative inline-block text-[#0DD180] text-[36px] sm:text-[44px] lg:text-[50px] mt-1">
                 session.
-                <img src={SWOOSH} alt="" aria-hidden="true" className="absolute left-0 -bottom-2 w-full h-auto pointer-events-none select-none" />
+                <img src={SWOOSH} alt="" aria-hidden="true" className="absolute left-0 -bottom-1.5 lg:-bottom-2 w-full h-[5px] sm:h-[7px] lg:h-auto object-fill pointer-events-none select-none" />
               </span>
             </h2>
             <p className="poppins mt-8 font-medium text-[#042C89] text-[14px] lg:text-[17px]">

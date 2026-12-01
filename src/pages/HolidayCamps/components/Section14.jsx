@@ -1,6 +1,6 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Container } from '../../../components/common/Container';
-import { useModal } from '../../../context/ModalContext';
 import fourDayBanner from 'https://webstepdev.com/demo/syncoWebsiteImages/texture.png';
 import ageIcon from 'https://webstepdev.com/demo/syncoWebsiteImages/holiday-camps/age.png';
 import durationIcon from 'https://webstepdev.com/demo/syncoWebsiteImages/holiday-camps/duration.png';
@@ -9,8 +9,6 @@ import layer from 'https://webstepdev.com/demo/syncoWebsiteImages/holiday-camps/
 import whatToBringIcon from 'https://webstepdev.com/demo/syncoWebsiteImages/holiday-camps/what_to_bring.png';
 
 export function Section14() {
-  const { openModal } = useModal();
-
   const infoCards = [
     {
       label: 'AGES',
@@ -93,12 +91,12 @@ export function Section14() {
 
         {/* Bottom CTA Button */}
         <div>
-          <button
-            onClick={() => openModal('venue')}
-            className="bg-[#042C89] hover:bg-[#031538] active:scale-95 text-white font-semibold text-[14px] sm:text-[16px] px-7 py-3 rounded-full transition-all duration-200 cursor-pointer poppins"
+          <Link
+            to="/find-a-camp"
+            className="inline-block bg-[#042C89] hover:bg-[#031538] active:scale-95 text-white font-semibold text-[14px] sm:text-[16px] px-7 py-3 rounded-full transition-all duration-200 cursor-pointer poppins"
           >
             Find your nearest camp
-          </button>
+          </Link>
         </div>
       </Container>
     </section>

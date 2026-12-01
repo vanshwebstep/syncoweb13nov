@@ -143,7 +143,7 @@ export function Step7SuccessScreen({
   };
 
   const bringItems = [
-    { icon: shoe, text: 'Trainers or astro boots' },
+    { icon: shoe, text: 'Football trainers or astro boots (no studs)' },
     { icon: bottle, text: 'Water bottle' },
     { icon: shirt, text: 'Comfy sports clothes' },
     { icon: clock_main, text: 'Arrive 10 mins early' }

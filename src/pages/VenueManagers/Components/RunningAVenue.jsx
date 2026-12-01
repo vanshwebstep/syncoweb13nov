@@ -2,8 +2,8 @@ import React from 'react';
 import { Container } from '../../../components/common/Container';
 import textureBg from 'https://webstepdev.com/demo/syncoWebsiteImages/skill-tracker.png';
 
-import handsLeft from 'https://webstepdev.com/demo/syncoWebsiteImages/venueManager/img_1.png';
-import handsRight from 'https://webstepdev.com/demo/syncoWebsiteImages/venueManager/img_2.png';
+import handsLeft from 'https://webstepdev.com/demo/syncoWebsiteImages/venueManager/img_1.svg';
+import handsRight from 'https://webstepdev.com/demo/syncoWebsiteImages/venueManager/img_2.svg';
 import layer from 'https://webstepdev.com/demo/syncoWebsiteImages/venueManager/layer.png';
 import handsLeftmb from 'https://webstepdev.com/demo/syncoWebsiteImages/programs/hands_1_mobile.png';
 import handsRightmb from 'https://webstepdev.com/demo/syncoWebsiteImages/programs/hands_2_mobile.png';
@@ -21,12 +21,12 @@ export function RunningAVenue() {
             <Container className="relative z-10">
                 <div className="flex flex-col md:flex-row gap-6 md:gap-3 lg:gap-4 xl:gap-6 items-center justify-between mx-auto">
 
-                    {/* Left Column: Curved Blob Photos */}
-                    <div className="w-full max-w-[240px] sm:max-w-[260px] md:max-w-[160px] min-[900px]:max-w-[190px] lg:max-w-[220px] xl:max-w-[260px] 2xl:max-w-[300px] flex justify-center shrink-0">
+                    {/* Left Column: Curved Blob Photos (bigger image grows outward to the left) */}
+                    <div className="w-full max-w-[240px] sm:max-w-[260px] md:max-w-[160px] min-[900px]:max-w-[190px] lg:max-w-[220px] xl:max-w-[260px] 2xl:max-w-[300px] flex justify-center md:justify-end shrink-0">
                         <img
                             src={handsLeft}
                             alt="Kids celebrating with trophy"
-                            className="w-full hidden md:block h-auto object-contain drop-shadow-xl"
+                            className="hidden md:block h-auto object-contain drop-shadow-xl md:w-[135%] md:max-w-none xl:w-[140%] 2xl:w-[145%]"
                         />
                         <img
                             src={handsLeftmb}
@@ -35,7 +35,7 @@ export function RunningAVenue() {
                         />
                     </div>
 
-                    {/* Center Column: Header Title & Copy */}
+                    {/* Center Column: Header Title & Copy (original) */}
                     <div className="w-full flex-1 max-w-[560px] md:max-w-[380px] min-[900px]:max-w-[440px] lg:max-w-[480px] xl:max-w-[580px] 2xl:max-w-[660px] text-center space-y-4 sm:space-y-5 px-1 sm:px-2">
 
                         {/* Header Title */}
@@ -78,12 +78,12 @@ export function RunningAVenue() {
 
                     </div>
 
-                    {/* Right Column: Curved Blob Photos */}
-                    <div className="w-full max-w-[240px] sm:max-w-[260px] md:max-w-[160px] min-[900px]:max-w-[190px] lg:max-w-[220px] xl:max-w-[260px] 2xl:max-w-[310px] flex justify-center mt-4 sm:mt-6 md:mt-0 shrink-0">
+                    {/* Right Column: Curved Blob Photos (bigger image grows outward to the right) */}
+                    <div className="w-full max-w-[240px] sm:max-w-[260px] md:max-w-[160px] min-[900px]:max-w-[190px] lg:max-w-[220px] xl:max-w-[260px] 2xl:max-w-[310px] flex justify-center md:justify-start mt-4 sm:mt-6 md:mt-0 shrink-0">
                         <img
                             src={handsRight}
                             alt="Student tracking progress"
-                            className="w-full hidden md:block h-auto object-contain drop-shadow-xl"
+                            className="hidden md:block h-auto object-contain drop-shadow-xl md:w-[135%] md:max-w-none xl:w-[140%] 2xl:w-[145%]"
                         />
                         <img
                             src={handsRightmb}
