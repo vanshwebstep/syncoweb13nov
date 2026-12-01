@@ -135,6 +135,13 @@ const isLimitedClass = (c) =>
     (c.spacesLeft != null && Number(c.spacesLeft) <= 5 && Number(c.spacesLeft) > 0) ||
     (c.spotsLeft != null && Number(c.spotsLeft) <= 5 && Number(c.spotsLeft) > 0));
 
+/* Mobile status styles */
+const MOBILE_STATUS = {
+  few: { pill: 'bg-[#FFF1D6] text-[#8A5300]', dot: 'bg-[#F5A623]' },
+  available: { pill: 'bg-[#E3F8EE] text-[#067A4B]', dot: 'bg-[#0DD180]' },
+  full: { pill: 'bg-[#FDE8E8] text-[#C2383D]', dot: 'bg-[#E5484D]' }
+};
+
 /* ------------------------------------------------------------------ */
 /* Small components                                                    */
 /* ------------------------------------------------------------------ */
@@ -414,11 +421,11 @@ export function VenueCardList({
       </div>
 
       {/* ============================================================== */}
-      {/* MOBILE VIEW (only on < md)                                     */}
+      {/* MOBILE VIEW (only on < md) - new look, old content             */}
       {/* ============================================================== */}
-      <div className="block md:hidden bg-white rounded-[22px] border border-[#E2E8F0] shadow-xs overflow-hidden mb-4 transition-all">
+      <div className="block md:hidden rounded-[28px] border border-[#E8ECF5] overflow-hidden shadow-[0_6px_24px_rgba(4,44,137,0.05)] bg-white mb-4">
         {/* Header */}
-        <div className="bg-[#042C89] p-4 py-5 text-white flex items-center justify-between gap-3">
+        <div className="bg-[#042C89] px-5 py-5 text-white flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h3
               onClick={() => navigate(`/venues?id=${vId}`)}
@@ -441,9 +448,9 @@ export function VenueCardList({
         </div>
 
         {/* Body */}
-        <div className="p-4 pt-3.5 bg-white">
+        <div className="p-3 space-y-3 bg-white">
           {noMatch && (
-            <p className="text-[#797A88] text-[13px] py-3">
+            <p className="poppins text-[#797A88] text-[13px] py-3 px-1">
               No classes at this venue match the selected age groups.
             </p>
           )}
@@ -452,90 +459,88 @@ export function VenueCardList({
             const termText = getTermText(terms, day);
 
             return (
-              <div key={day} className="mb-3 last:mb-0">
+              <div key={day} className="space-y-3">
                 {/* Day */}
-                <div className="flex items-center justify-between gap-2 mb-2.5 text-[#042C89]">
+                <div className="flex items-center justify-between gap-2 px-1 pt-1 text-[#042C89]">
                   <div className="flex items-center gap-2">
                     <img src={calc_2} className="w-3" alt="" />
-                    <h4 className="font-bold text-[14px] text-[#042C89]">{day}</h4>
+                    <h4 className="poppins font-bold text-[14px] text-[#042C89]">{day}</h4>
                   </div>
                   {termText && (
-                    <span className="text-[11px] text-[#797A88] text-right">{termText}</span>
+                    <span className="poppins text-[11px] text-[#797A88] text-right">{termText}</span>
                   )}
                 </div>
 
-                <div className="space-y-2.5">
-                  {dayClasses.map((c) => {
-                    const isFull = isFullClass(c);
-                    const isLimited = !isFull && isLimitedClass(c);
-                    const statusText = isFull
-                      ? (c.statusText || 'Fully booked')
-                      : isLimited
-                        ? (c.spacesLeft != null ? `${c.spacesLeft} left` : c.status || 'limited')
-                        : c.spacesLeft != null
-                          ? `${c.spacesLeft} spaces`
-                          : 'spaces';
+                {dayClasses.map((c) => {
+                  const isFull = isFullClass(c);
+                  const isLimited = !isFull && isLimitedClass(c);
+                  const st = isFull
+                    ? MOBILE_STATUS.full
+                    : isLimited
+                      ? MOBILE_STATUS.few
+                      : MOBILE_STATUS.available;
+                  const statusText = isFull
+                    ? (c.statusText || 'Fully booked')
+                    : isLimited
+                      ? (c.spacesLeft != null ? `${c.spacesLeft} left` : c.status || 'limited')
+                      : c.spacesLeft != null
+                        ? `${c.spacesLeft} spaces`
+                        : 'spaces';
 
-                    return (
-                      <div key={c.id} className="space-y-1.5">
-                        <div className="bg-[#F8FAFC] border border-[#EDF2F7] rounded-[16px] p-3 flex items-center justify-between gap-3">
-                          <div className="space-y-1 min-w-0">
-                            <div className="flex items-center gap-2">
-                              <img src={clock} className="w-3" alt="" />
-                              <span className="font-bold text-[14px] md:text-[15px] text-[#042C89] leading-tight truncate">
-                                {formatTimeRange(c.time)}
-                              </span>
-                            </div>
+                  return (
+                    <div
+                      key={c.id}
+                      className="bg-[#F4F6FB] rounded-[18px] p-4 grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-3"
+                    >
+                      {/* Time */}
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <img src={clock} className="w-[16px] object-contain shrink-0" alt="" />
+                        <span className="poppins font-bold text-[#042C89] text-[15px] leading-tight truncate">
+                          {formatTimeRange(c.time)}
+                        </span>
+                      </div>
 
-                            <div className="flex items-center gap-2 text-[12px] md:text-[13px] text-[#64748B]">
-                              <img src={user} className="w-3" alt="" />
-                              <span className="truncate">
-                                {c.ageSimple || c.className || c.ageGroup || '-'} · {c.level || '-'}
-                              </span>
-                            </div>
-                          </div>
+                      {/* Status */}
+                      <div className="shrink-0">
+                        <span
+                          className={`${st.pill} poppins inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-bold text-[10.5px] whitespace-nowrap`}
+                        >
+                          <span className={`${st.dot} w-1.5 h-1.5 rounded-full`} />
+                          {statusText}
+                        </span>
+                      </div>
 
-                          <div className="shrink-0">
-                            {isFull ? (
-                              <span className="bg-[#FFE4E6] text-[#E11D48] text-[12px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5 whitespace-nowrap">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#E11D48]" />
-                                <span>{statusText}</span>
-                              </span>
-                            ) : isLimited ? (
-                              <span className="bg-[#FEF6EE] text-[#F79009] text-[12px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5 whitespace-nowrap">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#F79009]" />
-                                <span>{statusText}</span>
-                              </span>
-                            ) : (
-                              <span className="bg-[#DCFCE7] text-[#16A34A] text-[12px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5 whitespace-nowrap">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
-                                <span>{statusText}</span>
-                              </span>
-                            )}
-                          </div>
-                        </div>
+                      {/* Ages + level */}
+                      <div className="col-span-2 flex items-center gap-2 text-[13px] text-[#64748B] min-w-0">
+                        <img src={user} className="w-3" alt="" />
+                        <span className="poppins truncate">
+                          {c.ageSimple || c.className || c.ageGroup || '-'} · {c.level || '-'}
+                        </span>
+                      </div>
 
+                      {/* Actions */}
+                      <div className="col-span-2">
                         {isFull ? (
                           <button
                             type="button"
                             onClick={() => onJoinWaitingList(venue, c)}
-                            className="w-full bg-[#FFF9F3] border border-[#FFE8D6] rounded-[14px] p-3 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-[#FFF2E6] active:scale-[0.99] transition-all"
+                            className="w-full bg-[#FFF9F3] border border-[#FFE8D6] rounded-full px-4 py-3 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-[#FFF2E6] active:scale-[0.99] transition-all"
                           >
                             <div className="flex items-center gap-2 min-w-0">
                               <Clock className="w-4 h-4 text-[#B45309] shrink-0" />
-                              <span className="font-bold text-[13px] text-[#042C89] truncate">
+                              <span className="poppins font-bold text-[13px] text-[#042C89] truncate">
                                 Join the waiting list for this class
                               </span>
                             </div>
                             <ChevronRight className="w-4 h-4 text-[#042C89] stroke-[2.5] shrink-0" />
                           </button>
                         ) : (
-                          <div className="flex flex-col gap-2 pt-0.5">
+                          <div className="flex flex-col gap-3">
                             {c.allowFreeTrial && (
                               <button
                                 type="button"
                                 onClick={() => onBookTrial(venue, c)}
-                                className="w-full bg-[#0B2A8A] hover:bg-[#09226E] text-white font-bold text-[13.5px] h-[44px] px-4 rounded-full flex items-center justify-center gap-1.5 active:scale-95 transition-all shadow-2xs"
+                                className="poppins w-full inline-flex items-center justify-center gap-2 bg-[#042C89] hover:bg-[#021840] text-white font-bold text-[14px] px-5 py-3.5 rounded-full transition-all active:scale-95 cursor-pointer whitespace-nowrap"
                               >
                                 <span>Book a FREE trial</span>
                                 <ArrowRight className="w-4 h-4" />
@@ -544,22 +549,22 @@ export function VenueCardList({
                             <button
                               type="button"
                               onClick={() => onBookMembership(venue, c)}
-                              className="w-full bg-white hover:bg-slate-50 text-[#0B2A8A] border-[1.5px] border-[#0B2A8A] font-bold text-[13.5px] h-[44px] px-4 rounded-full flex items-center justify-center active:scale-95 transition-all"
+                              className="poppins w-full bg-white border-[1.5px] border-[#042C89] text-[#042C89] hover:bg-[#042C89] hover:text-white font-bold text-[14px] px-5 py-3.5 rounded-full transition-all active:scale-95 cursor-pointer whitespace-nowrap"
                             >
                               Book a membership
                             </button>
                           </div>
                         )}
                       </div>
-                    );
-                  })}
-                </div>
+                    </div>
+                  );
+                })}
               </div>
             );
           })}
 
           {/* 4 Action Buttons */}
-          <div className="grid grid-cols-4 gap-2 mt-3.5">
+          <div className="grid grid-cols-4 gap-2 pt-1">
             <button
               type="button"
               onClick={() => onOpenPrices(venue)}

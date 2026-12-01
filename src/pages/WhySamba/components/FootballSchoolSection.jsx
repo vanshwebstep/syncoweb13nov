@@ -1,7 +1,7 @@
 import React from 'react';
 import { Container } from '../../../components/common/Container';
 import bgTexture from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/founder-web.png';
-import Journey from 'https://webstepdev.com/demo/syncoWebsiteImages/Journey.png';
+import founderStoryMobileBg from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/the_founder_story.png';
 import bottomWave from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/scholllayer.png';
 import topLayer from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/football-top-layer.png';
 import topRightLayer from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/top-right.png';
@@ -11,8 +11,6 @@ import coachCollageImg from 'https://webstepdev.com/demo/syncoWebsiteImages/why-
 export function FootballSchoolSection() {
   return (
     <section
-
-
       style={{
         backgroundImage: `url(${bgTexture})`,
         backgroundSize: 'cover',
@@ -34,8 +32,9 @@ export function FootballSchoolSection() {
         className=" object-cover image2 hidden md:block absolute w-[42.6%] z-[9] right-0 top-[-4px]  "
       />
 
+      {/* Mobile Background */}
       <img
-        src={Journey}
+        src={founderStoryMobileBg}
         alt=""
         aria-hidden="true"
         className=" block md:hidden absolute inset-0 left-0 w-full h-full object-top object-cover pointer-events-none z-0"

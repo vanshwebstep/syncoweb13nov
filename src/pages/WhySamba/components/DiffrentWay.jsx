@@ -35,7 +35,7 @@ export function DiffrentWay() {
                     {/* Right column: Heading, Story Copy, Quote & Signature */}
                     <div className="diff-way-text md:col-span-7 lg:col-span-6 xl:col-span-6 max-w-[620px] space-y-3.5 sm:space-y-5">
                         {/* Heading */}
-                        <div className="flex flex-wrap text-center md:text-start md:justify-start justify-center items-baseline gap-3">
+                        <div className="flex flex-wrap  text-start justify-start  items-baseline gap-3">
                             <h2 className="font-['Recline',sans-serif] font-bold text-[38px] md:text-[38px] lg:text-[52px] xl:text-[74px] text-[#042C89] leading-tight md:leading-[1.1] ">
                                 A different
                             </h2>

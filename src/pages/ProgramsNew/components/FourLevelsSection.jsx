@@ -2,7 +2,7 @@ import React from 'react';
 import { Container } from '../../../components/common/Container';
 import { useModal } from '../../../context/ModalContext';
 import textureBg from 'https://webstepdev.com/demo/syncoWebsiteImages/programs/Four-Levels-2.svg';
-import textureBgMobile from 'https://webstepdev.com/demo/syncoWebsiteImages/bluetexturebg.png';
+import textureBgMobile from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/the_founder_story.png';
 import layer from 'https://webstepdev.com/demo/syncoWebsiteImages/programs/yellow-layer-mobile.png';
 
 import cardImg1 from 'https://webstepdev.com/demo/syncoWebsiteImages/pathway-samba-babies.png';

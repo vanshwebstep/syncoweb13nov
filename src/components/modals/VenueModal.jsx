@@ -212,7 +212,7 @@ export function VenueModal({ isOpen, onClose, postcode: initialPostcode, venue: 
                 placeholder="Enter your post code"
                 value={postcode}
                 onChange={(e) => setPostcode(e.target.value)}
-                className="bg-transparent text-[#111827] placeholder-[#6B7280] text-[14px] sm:text-[15px] font-medium outline-none w-full py-1.5 mr-2"
+                className="bg-transparent text-[#111827] placeholder-[#6B7280] text-[16px] lg:text-[15px] font-medium outline-none w-full py-1.5 mr-2"
               />
 
               <button

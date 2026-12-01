@@ -117,7 +117,7 @@ export function PlayCTA() {
               {/* CTA Button */}
               <div className="pt-2 sm:pt-1 w-full sm:w-auto">
                 <Link
-                  to="/book-trial"
+                  to="/find-a-class"
                   className="bg-[#0DD180] hover:bg-[#0bb86f] poppins text-white font-bold text-[16px] xl:text-[17px] w-full sm:w-auto px-10 py-4 rounded-full shadow-lg transition-all cursor-pointer inline-block text-center"
                 >
                   Book a FREE trial

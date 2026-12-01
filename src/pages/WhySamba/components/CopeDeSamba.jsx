@@ -57,7 +57,7 @@ export function CopeDeSamba() {
             />
 
             <h2 className="mt-6 leading-[1.15]">
-              <span className="gasoek block text-[40px] text-[#0B9AE0]">Experience it</span>
+              <span className="gasoek block text-[35px] text-[#0B9AE0]">Experience it</span>
               <span className="recline mt-1 block text-[34px] text-[#042C89]">
                 for yourself, and your child
               </span>

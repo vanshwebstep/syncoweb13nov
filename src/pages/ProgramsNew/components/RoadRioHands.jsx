@@ -263,11 +263,11 @@ export function RoadToRioHandsSection() {
             </div>
 
             {/* Steps with vertical connector */}
-            <ul className="relative mt-5 lg:mt-7 space-y-3.5 lg:space-y-6 before:content-[''] before:absolute before:left-[14px] lg:before:left-[24px] before:top-[14px] lg:before:top-[24px] before:bottom-[14px] lg:before:bottom-[24px] before:w-px before:bg-white/60">
+            <ul className="relative  md:top-[0px] top-[-50px] md:mt-5 lg:mt-7 space-y-3.5 lg:space-y-6 before:content-[''] before:absolute before:left-[22px] lg:before:left-[24px] before:top-[14px] lg:before:top-[24px] before:bottom-[14px] lg:before:bottom-[24px] before:w-px before:bg-white/60">
               {STEPS.map((s) => (
                 <li key={s.text} className="relative z-10 flex items-center gap-5 lg:gap-4">
-                  <img src={img(s.icon)} alt="" className="w-[28px] h-[28px] lg:w-[48px] lg:h-[48px] object-contain shrink-0" />
-                  <span className="font-['Poppins',sans-serif] font-bold text-white text-[12px] lg:text-[17px]">
+                  <img src={img(s.icon)} alt="" className="w-[44px] h-[44px] lg:w-[48px] lg:h-[48px] object-contain shrink-0" />
+                  <span className="font-['Poppins',sans-serif] font-bold text-white text-[16px] lg:text-[17px]">
                     {s.text}
                   </span>
                 </li>
@@ -275,13 +275,13 @@ export function RoadToRioHandsSection() {
             </ul>
 
             {/* QR card */}
-            <div className="mt-6 lg:mt-8 max-w-[500px] bg-[#042c8942] rounded-[12px] lg:rounded-[18px] px-4 lg:px-5 py-3.5 lg:py-4 flex items-center gap-3 lg:gap-4">
-              <img src={img('qrimg')} alt="" className="w-[30px] h-[30px] lg:w-[44px] lg:h-[44px] object-contain shrink-0" />
+            <div className="mt-[-16px] lg:mt-8 max-w-[500px] bg-[#042c8942] rounded-[12px] lg:rounded-[18px] px-4 lg:px-5 py-3.5 lg:py-4 flex items-center gap-3 lg:gap-4">
+              <img src={img('qrimg')} alt="" className="w-[40px] h-[40px] lg:w-[44px] lg:h-[44px] object-contain shrink-0" />
               <div>
-                <p className="font-['Poppins',sans-serif] font-bold text-white text-[11px] lg:text-[15px]">
+                <p className="font-['Poppins',sans-serif] font-bold text-white text-[14px] lg:text-[15px]">
                   Scan a QR tutorial. Practise at home.
                 </p>
-                <p className="font-['Poppins',sans-serif] text-white/90 text-[10px] lg:text-[13.5px] mt-0.5">
+                <p className="font-['Poppins',sans-serif] text-white/90 text-[14px] lg:text-[13.5px] mt-0.5">
                   Every skill has a video in the Tracker.
                 </p>
               </div>
@@ -292,7 +292,7 @@ export function RoadToRioHandsSection() {
               <button
                 type="button"
                 onClick={() => setShowTracker(true)}
-                className="flex lg:inline-flex w-full lg:w-auto items-center justify-center gap-2 bg-[#FFDE14] hover:bg-[#f2d100] text-[#042C89] font-['Poppins',sans-serif] font-bold text-[13px] lg:text-[15px] px-7 lg:px-8 py-3.5 rounded-full shadow-md transition-all duration-300 hover:scale-[1.03] active:scale-95 whitespace-nowrap"
+                className="flex lg:inline-flex w-full lg:w-auto items-center justify-center gap-2 bg-[#FFDE14] hover:bg-[#f2d100] text-[#042C89] font-['Poppins',sans-serif] font-bold text-[16px] lg:text-[15px] px-7 lg:px-8 py-3.5 rounded-full shadow-md transition-all duration-300 hover:scale-[1.03] active:scale-95 whitespace-nowrap"
               >
                 Open a sample Tracker <ArrowRight className="w-4 h-4 lg:w-[18px] lg:h-[18px]" />
               </button>

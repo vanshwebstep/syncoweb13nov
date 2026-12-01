@@ -71,10 +71,10 @@ export function RightKitSection() {
 
             {/* Header Titles */}
             <div>
-              <h2 className="recline font-extrabold text-[69px] sm:text-[40px] md:text-[34px] min-[900px]:text-[42px] lg:text-[48px] xl:text-[54px] 2xl:text-[61px] text-[#FFFFFF] md:leading-[1.05] leading-[1.1] tracking-[1.5px]">
+              <h2 className="recline font-extrabold text-[40px] sm:text-[40px] md:text-[34px] min-[900px]:text-[42px] lg:text-[48px] xl:text-[54px] 2xl:text-[61px] text-[#FFFFFF] md:leading-[1.05] leading-[1.1] tracking-[1.5px]">
                 Every adventure <br />
                 needs the right{' '}
-                <span className="relative gasoek text-[69px] sm:text-[40px] md:text-[34px] min-[900px]:text-[42px] lg:text-[48px] xl:text-[54px] 2xl:text-[61px] text-[#0DD180] font-normal leading-[1.2] tracking-[1.5px] mt-1">
+                <span className="relative gasoek text-[40px] sm:text-[40px] md:text-[34px] min-[900px]:text-[42px] lg:text-[48px] xl:text-[54px] 2xl:text-[61px] text-[#0DD180] font-normal leading-[1.2] tracking-[1.5px] mt-1">
                   Kit
                   <img
                     className="absolute -bottom-4 left-0 w-full md:h-5 h-4 object-contain"

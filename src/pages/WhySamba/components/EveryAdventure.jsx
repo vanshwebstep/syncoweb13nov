@@ -4,7 +4,7 @@ import bannerBg from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/b
 import cyanLayer from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/beautyLayer.png';
 import cyanLayerMobile from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/yellow-top-layer-mobile.png';
 import beautyHeroImg from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/putting_beauty.png';
-import beautyHeroImgMobile from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/putting_beauty_mobile.png';
+import beautyHeroImgMobile from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/putting_beauty_mobile.svg?v=223';
 import icongreen1 from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/Group 1000002718.png';
 import iconyellow from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/Group 1000002719.png';
 import iconblue from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/Group 1000002720.png';
@@ -14,7 +14,7 @@ import icongreen from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/
 export function EveryAdventure() {
     return (
         <section
-            className="pt-[140px] pb-[40px] sm:py-20 px-1 md:px-0  text-white relative overflow-hidden font-sans"
+            className="pt-[140px] pb-0 sm:py-20 px-1 md:px-0  text-white relative overflow-hidden font-sans"
             style={{
                 backgroundImage: `url(${bannerBg})`,
                 backgroundSize: 'cover',
@@ -23,7 +23,7 @@ export function EveryAdventure() {
             }}
         >
             {/* Cyan bottom-right wave accent from media_1789366116377.png */}
-            <div className="absolute -bottom-1 -right-1 w-48 sm:w-72 lg:w-96 pointer-events-none z-0">
+            <div className="absolute -bottom-0 -right-0 w-48 sm:w-72 lg:w-96 pointer-events-none z-0">
                 <img src={cyanLayer} alt="" className="w-full h-auto object-contain " />
             </div>
             <div className="absolute -top-1 block md:hidden -right-1 w-50 pointer-events-none z-0">
@@ -36,10 +36,9 @@ export function EveryAdventure() {
                     <div className="md:col-span-6 lg:col-span-6 space-y-4 lg:space-y-6">
                         {/* Heading */}
                         <div>
-                            <h2 className="font-['Recline',sans-serif] font-bold text-[61px] md:text-[30px] lg:text-[35px] xl:text-[40px] text-white leading-[1.08] ">
-                                Putting beauty
-                                back in  <br />
-                                <span className="relative inline-block font-['Gasoek_One',sans-serif] font-normal text-[61px] md:text-[30px] lg:text-[40px] xl:text-[48px] text-[#0DD180] leading-none block mt-1">
+                            <h2 className="font-['Recline',sans-serif] font-bold whitespace-nowrap md:whitespace-normal text-[40px] min-[480px]:text-[36px] sm:text-[48px] md:text-[30px] lg:text-[35px] xl:text-[40px] text-white leading-[1.1] ">
+                                Putting beauty <br className="md:hidden block" /> back in <br />
+                                <span className="relative inline-block font-['Gasoek_One',sans-serif] font-normal whitespace-nowrap text-[40px] min-[480px]:text-[36px] sm:text-[48px] md:text-[30px] lg:text-[40px] xl:text-[48px] text-[#0DD180] leading-none block mt-2">
                                     the beautiful game
                                     <img src={'https://webstepdev.com/demo/syncoWebsiteImages/roadtorio/whiteline.png'} alt="" className="absolute left-0 -bottom-2 md:-bottom-2 w-[100%] h-auto  object-contain pointer-events-none" />
                                 </span>
@@ -145,7 +144,7 @@ export function EveryAdventure() {
 
                     {/* Right Column: Organic Cutout Photo with Border & 3D Character */}
                     <div className="md:col-span-6 lg:col-span-6 flex justify-center items-center">
-                        <div className="w-full max-w-[360px] absolute right-0 lg:max-w-[700px]">
+                        <div className="w-full max-w-[360px] mx-auto mt-2 relative md:mx-0 md:mt-0 md:absolute md:right-0 lg:max-w-[700px]">
                             <img
                                 src={beautyHeroImg}
                                 alt="Putting beauty back in the beautiful game"
@@ -154,7 +153,7 @@ export function EveryAdventure() {
                             <img
                                 src={beautyHeroImgMobile}
                                 alt="Putting beauty back in the beautiful game"
-                                className="w-full block md:hidden h-auto object-contain transition-transform duration-500 hover:scale-[1.02]"
+                                className="w-full block md:hidden h-auto object-contain transition-transform py-3 duration-500 hover:scale-[1.02]"
                             />
                         </div>
                     </div>
