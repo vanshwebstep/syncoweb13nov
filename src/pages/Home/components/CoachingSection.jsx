@@ -53,12 +53,27 @@ export function CoachingSection() {
             {/* Header Title */}
             <div>
               <h2 className="recline font-extrabold text-[38px] md:text-[36px] lg:text-[46px] xl:text-[64px] 2xl:text-[74px] text-white leading-[1]">
-                Coaching done
-                  <span className="gasoek text-[38px] md:text-[36px] lg:text-[46px] xl:text-[64px] 2xl:text-[74px] text-[#0DD180] tracking-[1px] font-normal relative inline-block">
-                differently
-                <img className="absolute -bottom-7 left-0 w-[90%] h-5 text-[#FFDE14]" src={vector} alt="" />
-                </span>
-              </h2>
+  Coaching done
+  <span className="gasoek text-[38px] md:text-[36px] lg:text-[46px] xl:text-[64px] 2xl:text-[74px] text-[#0DD180] tracking-[1px] font-normal relative inline-block">
+    differently
+
+    <svg
+      viewBox="0 0 300 20"
+      preserveAspectRatio="none"
+      fill="none"
+      aria-hidden="true"
+      className="absolute left-0 -bottom-4 lg:-bottom-6 w-full h-4 lg:h-5 overflow-visible"
+    >
+      <path
+        d="M3 16 Q150 2 297 16"
+        stroke="#FFDE14"
+        strokeWidth="4"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  </span>
+</h2>
               
             </div>
 

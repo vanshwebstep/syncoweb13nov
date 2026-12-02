@@ -1,7 +1,8 @@
 import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Star } from 'lucide-react';
+import { ArrowRight, MapPin, Star } from 'lucide-react';
 import { Container } from '../../../components/common/Container';
+import { useModal } from '../../../context/ModalContext';
 
 const BASE = 'https://webstepdev.com/demo/syncoWebsiteImages/roadtorio';
 const img = (name, ext = 'png') => `${BASE}/${encodeURIComponent(name)}.${ext}`;
@@ -72,7 +73,7 @@ const PLAYERS = {
 };
 
 /* ================= SMALL PARTS ================= */
-function GreenBtn({ to = '/book-trial', children }) {
+function GreenBtn({ to = '/find-a-class', children }) {
   return (
     <Link
       to={to}
@@ -85,6 +86,8 @@ function GreenBtn({ to = '/book-trial', children }) {
 
 /* ================= 1. HERO ================= */
 export function RioHero() {
+  const { openModal } = useModal();
+
   return (
     <>
       <section className="relative bg-[#00A5E3] md:bg-[#0A9BE5] overflow-hidden">
@@ -160,19 +163,21 @@ export function RioHero() {
             {/* Buttons: mobile full width stacked */}
             <div className="order-5 md:order-4 mt-5 md:mt-6 flex flex-col md:flex-row md:flex-wrap gap-3">
               <Link
-                to="/book-trial"
+                to="/find-a-class"
                 className="inline-flex w-full md:w-auto items-center justify-center gap-2 bg-[#FFDE14] md:bg-[#0DD180] md:hover:bg-[#0bb86f] text-[#042C89] font-['Poppins',sans-serif] font-bold text-[15px] lg:text-[16px] px-6 lg:px-8 py-4 md:py-3 lg:py-3.5 rounded-full shadow-md transition-all duration-300 hover:scale-[1.03] active:scale-95 whitespace-nowrap"
               >
                 <span className="md:hidden">Book a free trial</span>
                 <span className="hidden md:inline">Book a FREE trial</span>
                 <ArrowRight className="w-4 h-4 lg:w-5 lg:h-5" />
               </Link>
-              <Link
-                to="/find-a-class"
-                className="inline-flex w-full md:w-auto items-center justify-center border-[1.5px] border-white text-[#042C89] md:text-white bg-white/10 md:bg-transparent hover:bg-white hover:text-[#042C89] font-['Poppins',sans-serif] font-bold text-[15px] lg:text-[16px] px-6 lg:px-8 py-4 md:py-3 lg:py-3.5 rounded-full transition-all duration-300 whitespace-nowrap"
+              <button
+                type="button"
+                onClick={() => openModal('venue')}
+                className="inline-flex w-full md:w-auto items-center justify-center gap-2 border-[1.5px] border-white text-[#042C89] md:text-white bg-white/10 md:bg-transparent hover:bg-white hover:text-[#042C89] font-['Poppins',sans-serif] font-bold text-[15px] lg:text-[16px] px-6 lg:px-8 py-4 md:py-3 lg:py-3.5 rounded-full transition-all duration-300 whitespace-nowrap cursor-pointer"
               >
-                Our Venues
-              </Link>
+                <MapPin className="w-4 h-4 lg:w-[18px] lg:h-[18px] shrink-0" />
+                <span>Our Venues</span>
+              </button>
             </div>
           </div>
         </Container>
@@ -217,16 +222,29 @@ export function RioWeekly() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-14 items-center">
           {/* Text */}
           <div>
-            <div className="text-center md:text-left">
-              <h2 className="font-['Recline',sans-serif] font-bold text-[#042C89] text-[30px] sm:text-[38px] lg:text-[46px] leading-[1.05]">
-                Weekly classes,
-              </h2>
-              <h3 className="relative inline-block font-['Gasoek_One',sans-serif] text-[#0DD180] text-[34px] sm:text-[44px] lg:text-[54px] leading-[1.1] mt-1">
-                done differently.
-                <img src={img('Swoosh')} alt="" className="absolute left-0 -bottom-2 w-full h-auto pointer-events-none" />
-              </h3>
-            </div>
-
+<div className="text-center md:text-left">
+  <h2 className="font-['Recline',sans-serif] font-bold text-[#042C89] text-[30px] sm:text-[38px] lg:text-[46px] leading-[1.05]">
+    Weekly classes,
+  </h2>
+  <h3 className="relative inline-block font-['Gasoek_One',sans-serif] text-[#0DD180] text-[34px] sm:text-[44px] lg:text-[54px] leading-[1.1] mt-1 pb-3">
+    done differently.
+    <svg
+      className="absolute left-0 bottom-0 w-full h-3 sm:h-4 pointer-events-none"
+      viewBox="0 0 300 16"
+      preserveAspectRatio="none"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M2 11 C 70 3, 190 2, 298 7"
+        stroke="#FFD60A"
+        strokeWidth="4"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  </h3>
+</div>
             <p className="mt-6 font-['Poppins',sans-serif] text-[#042C89] text-[14px] lg:text-[18px] leading-relaxed max-w-[560px] text-left">
               Across the year, Road to Rio takes your child on an imaginative journey through six Brazilian cities,
               with each new destination introducing another football legend and a new set of skills to master.
@@ -254,7 +272,7 @@ export function RioWeekly() {
           {/* Mobile button: map ke neeche, full width */}
           <div className="md:hidden">
             <Link
-              to="/book-trial"
+              to="/find-a-class"
               className="flex w-full items-center justify-center gap-2 rounded-full bg-[#042C89] px-6 py-4 font-['Poppins',sans-serif] text-[15px] font-bold text-white shadow-md transition-all active:scale-95"
             >
               Book a FREE Trial <ArrowRight className="h-4 w-4" />

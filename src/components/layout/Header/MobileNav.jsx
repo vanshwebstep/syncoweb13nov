@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { X, Phone, ChevronDown, ChevronRight, Check, MapPin, Star, User, CalendarDays, Sun, Gift, MessageSquare, Store } from 'lucide-react';
 import { TOPBAR_CONFIG } from '../../../config/navigation';
 import { useLanguage } from '../../../context/LanguageContext';
+import { useModal } from '../../../context/ModalContext';
 
 const menuMobileBg = 'https://webstepdev.com/demo/syncoWebsiteImages/mobilebgblue.png';
 const logo = 'https://webstepdev.com/demo/syncoWebsiteImages/logo.png'; // <- apna Samba white logo URL yaha daalo
@@ -74,6 +75,7 @@ const contactItems = [
 export function MobileNav({ isOpen, onClose }) {
   const location = useLocation();
   const { selectedLanguage, setSelectedLanguage, availableLanguages } = useLanguage();
+  const { openModal } = useModal();
   const [isLangOpen, setIsLangOpen] = useState(false);
   const path = location.pathname;
 
@@ -357,14 +359,17 @@ export function MobileNav({ isOpen, onClose }) {
 
         {/* ===== BOTTOM BUTTONS ===== */}
         <div className="shrink-0 flex items-center gap-3 px-5 py-4">
-          <Link
-            to="/venues"
-            onClick={onClose}
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              openModal('venue');
+            }}
             className="flex-1 flex items-center justify-center gap-2 border-[1.5px] border-white bg-transparent hover:bg-white/10 text-white font-bold poppins text-[13.5px] py-3 rounded-full transition-all cursor-pointer whitespace-nowrap"
           >
             <MapPin className="w-3.5 h-3.5 shrink-0" />
             Our Venues
-          </Link>
+          </button>
 
           <Link
             to="/book-trial"

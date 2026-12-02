@@ -50,18 +50,27 @@ export function GreatCoaches() {
                     {/* Text */}
                     <div className="md:col-span-7 lg:col-span-7 space-y-3.5 lg:space-y-5">
                         <h2 className="recline font-extrabold text-[#042C89] text-[35.18px] md:text-[34px] min-[900px]:text-[42px] lg:text-[48px] xl:text-[51.93px] leading-[1.1] md:leading-[1.05] xl:leading-[1.05]">
-                            <span>Great skills need</span>
-                            <br className="block" />
-                            <span className="font-normal relative inline-block gasoek text-[#0DD180] mt-1 md:mt-0 text-[34px] sm:text-[44px] md:text-[40px] min-[900px]:text-[50px] lg:text-[57px] xl:text-[61.38px] leading-[1.1]">
-                                great coaches.
-                                <img
-                                    className="absolute -bottom-1.5 md:-bottom-2 left-0 w-full max-w-[210px] md:max-w-none h-[6px] md:h-3.5 lg:h-4 xl:h-[18px] object-fill pointer-events-none"
-                                    src={yellowVector}
-                                    alt=""
-                                />
-                            </span>
-                        </h2>
-
+  <span>Great skills need</span>
+  <br className="block" />
+  <span className="font-normal relative inline-block gasoek text-[#0DD180] mt-1 md:mt-0 text-[34px] sm:text-[44px] md:text-[40px] min-[900px]:text-[50px] lg:text-[57px] xl:text-[61.38px] leading-[1.1] pb-2 md:pb-3">
+    great coaches.
+    <svg
+      className="absolute left-0 bottom-0 w-full h-[8px] md:h-3.5 lg:h-4 xl:h-[18px] pointer-events-none"
+      viewBox="0 0 300 16"
+      preserveAspectRatio="none"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M2 11 C 70 3, 190 2, 298 7"
+        stroke="#FFD60A"
+        strokeWidth="4"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  </span>
+</h2>
                         <p className="poppins font-medium text-[#34353B] text-[18px] md:text-[14px] min-[900px]:text-[16px] lg:text-[18px] xl:text-[20.6px] leading-[28px] md:leading-[24px] lg:leading-[28px] xl:leading-[32px] pt-1 sm:pt-4 max-w-[560px]">
                             Our Samba Star coaches break each move down, help children master the technique, then encourage them to try it for themselves.
                         </p>

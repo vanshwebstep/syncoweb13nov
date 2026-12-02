@@ -98,8 +98,8 @@ export function Philosophy() {
         <div className="mb-12 grid grid-cols-1 items-center gap-6 md:mb-12 md:grid-cols-12 lg:mb-14 lg:gap-8 xl:mb-16">
           {/* Left Column */}
           <div className="space-y-3 md:col-span-6 md:space-y-4 lg:col-span-5">
-            <h2 className="recline text-[40px] leading-[1.1] text-[#042C89] md:text-[38px] md:leading-[1.2] lg:text-[46px] xl:text-[64px] 2xl:text-[74px]">
-              <span className="gasoek relative mr-2 inline-block text-[#00A6E3] md:mr-3">
+            <h2 className="recline text-[40px] leading-[1.4] text-[#042C89] md:text-[38px] md:leading-[1.2] lg:text-[46px] xl:text-[64px] 2xl:text-[74px]">
+              <span className="gasoek font-medium relative mr-2 inline-block text-[#00A6E3] md:mr-3">
                 Joy
                 <img
                   className="absolute -bottom-5 left-0 h-5 w-full md:-bottom-4"

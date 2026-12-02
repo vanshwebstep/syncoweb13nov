@@ -195,6 +195,10 @@ export function QuickSearch() {
     });
   };
 
+  const isSearchReady = Boolean(
+    postcode.trim() || venueQuery.trim() || selectedVenue
+  );
+
   return (
     <section className="-mt-20 relative z-20 pb-12 md:px-0 px-3 touch-manipulation">
       <Container>
@@ -414,7 +418,11 @@ export function QuickSearch() {
                 {/* Mint Green Search Button */}
                 <button
                   type="submit"
-                  className="w-full bg-[#90f2cb] hover:bg-[#0dd17f] text-white font-bold text-[18px] md:text-[16px] lg:text-[18px] poppins py-2 md:py-2.5  rounded-full shadow-sm transition-all cursor-pointer text-center block"
+                  className={`w-full text-white font-bold text-[18px] md:text-[16px] lg:text-[18px] poppins py-2 md:py-2.5 rounded-full shadow-sm transition-all cursor-pointer text-center block ${
+                    isSearchReady
+                      ? 'bg-[#0dd17f] hover:bg-[#0bbb71]'
+                      : 'bg-[#90f2cb] hover:bg-[#0dd17f]'
+                  }`}
                 >
                   Search
                 </button>

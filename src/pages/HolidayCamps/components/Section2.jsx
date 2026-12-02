@@ -36,14 +36,53 @@ export function Section2() {
             </p>
 
             <h2 className="leading-[1.1]">
-              <span className="block font-['Recline',sans-serif] font-bold text-[#042C89] text-[30px] sm:text-[36px] md:text-[32px] lg:text-[44px]">
-                Four days they won’t
-              </span>
-              <span className="relative inline-block font-['Gasoek_One',sans-serif] text-[#0DD180] text-[36px] sm:text-[44px] md:text-[38px] lg:text-[54px] mt-1">
-                spend on the sofa.
-                <img src={SWOOSH} alt="" aria-hidden="true" className="absolute left-0 -bottom-1.5 md:-bottom-2 w-full h-auto pointer-events-none select-none" />
-              </span>
-            </h2>
+  <span className="block font-['Recline',sans-serif] font-bold text-[#042C89] text-[30px] sm:text-[36px] md:text-[32px] lg:text-[44px]">
+    Four days they won’t
+  </span>
+
+  {/* Mobile: sirf last line pe underline */}
+  <span className="block md:hidden font-['Gasoek_One',sans-serif] text-[#0DD180] text-[36px] sm:text-[44px] mt-1">
+    spend on the
+    <span className="relative block w-fit pb-2">
+      sofa.
+      <svg
+        className="absolute left-0 bottom-0 w-full h-[8px] pointer-events-none"
+        viewBox="0 0 300 16"
+        preserveAspectRatio="none"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M2 11 C 70 3, 190 2, 298 7"
+          stroke="#FFD60A"
+          strokeWidth="4"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+    </span>
+  </span>
+
+  {/* Desktop: poori line pe underline */}
+  <span className="relative hidden md:inline-block font-['Gasoek_One',sans-serif] text-[#0DD180] text-[38px] lg:text-[54px] mt-1 pb-3">
+    spend on the sofa.
+    <svg
+      className="absolute left-0 bottom-0 w-full h-3.5 lg:h-4 pointer-events-none"
+      viewBox="0 0 300 16"
+      preserveAspectRatio="none"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M2 11 C 70 3, 190 2, 298 7"
+        stroke="#FFD60A"
+        strokeWidth="4"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  </span>
+</h2>
 
             <p className="mt-6 md:mt-8 max-w-[500px] font-['Poppins',sans-serif] text-[#042C89] text-[14px] sm:text-[16px] md:text-[14px] lg:text-[18px] leading-relaxed">
               Four days to get moving, meet other football-mad kids and spend hours doing something they love. And while

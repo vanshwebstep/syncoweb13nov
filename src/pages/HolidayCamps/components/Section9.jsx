@@ -4,6 +4,7 @@ import { Container } from '../../../components/common/Container';
 const BASE = 'https://webstepdev.com/demo/syncoWebsiteImages';
 const swoosh = `${BASE}/roadtorio/Swoosh.png`;
 const greenBg = `${BASE}/holiday-camps/greenbg.png`;
+const mobilegreenBg = `${BASE}/holiday-camps/samba-holiday-camps-hero-with-review-mobile.svg`;
 
 const levels = [
   {
@@ -39,12 +40,10 @@ export function Section9() {
   return (
     <section
       style={{
-        backgroundImage: `url(${greenBg})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat',
+        '--bg-mobile': `url(${mobilegreenBg})`,
+        '--bg-desktop': `url(${greenBg})`,
       }}
-      className="relative w-full overflow-hidden bg-[#0DD180] pt-14 pb-10 sm:py-16 lg:py-[70px]"
+      className="relative w-full overflow-hidden bg-[#0DD180] bg-[image:var(--bg-mobile)] sm:bg-[image:var(--bg-desktop)] bg-cover bg-center bg-no-repeat pt-14 pb-10 sm:py-16 lg:py-[70px]"
     >
       <Container className="relative z-10 w-full text-center px-5 sm:px-6">
         {/* ===== Heading ===== */}
@@ -52,21 +51,29 @@ export function Section9() {
           Three levels
         </p>
 
-        <h2 className="mt-2 leading-[1.1]">
-          <span className="block recline font-bold text-[#042C89] text-[30px] sm:text-[36px] md:text-[44px]">
-            The right challenge
-          </span>
-          <span className="relative inline-block gasoek font-normal text-[#042C89] text-[38px] sm:text-[46px] md:text-[54px] mt-1">
-            for their game.
-            <img
-              src={swoosh}
-              alt=""
-              aria-hidden="true"
-              className="absolute left-0 -bottom-1.5 md:-bottom-2 w-full h-auto pointer-events-none select-none"
-            />
-          </span>
-        </h2>
-
+       <h2 className="mt-2 leading-[1.1]">
+  <span className="block recline font-bold text-[#042C89] text-[30px] sm:text-[36px] md:text-[44px]">
+    The right challenge
+  </span>
+  <span className="relative inline-block gasoek font-normal text-[#042C89] text-[38px] sm:text-[46px] md:text-[54px] mt-1 pb-2 md:pb-3">
+    for their game.
+    <svg
+      className="absolute left-0 bottom-0 w-full h-[8px] md:h-3.5 lg:h-4 pointer-events-none select-none"
+      viewBox="0 0 300 16"
+      preserveAspectRatio="none"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M2 11 C 70 3, 190 2, 298 7"
+        stroke="#FFD60A"
+        strokeWidth="4"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  </span>
+</h2>
         {/* Subtitle */}
         <p className="poppins font-bold md:font-medium text-[#042C89] text-[16px] md:text-[18px] leading-[1.5] mx-auto mt-6 md:mt-8 mb-7 md:mb-10 lg:mb-12 max-w-[340px] md:max-w-none">
           <span className="md:hidden">Same Road to Rio. The challenge changes with their ability.</span>
@@ -81,16 +88,16 @@ export function Section9() {
               className="w-full md:max-w-[386.7px] bg-white rounded-[22px] md:rounded-[26px] p-3 pb-6 md:pb-7 shadow-[0_6px_20px_rgba(4,44,137,0.12)] flex flex-col"
             >
               {/* Image with coloured bottom border */}
-              <div
-                className="w-full rounded-[16px] md:rounded-[18px] overflow-hidden bg-white"
-                style={{ borderBottom: `6px solid ${item.color}` }}
-              >
-                <img
-                  src={item.img}
-                  alt={item.title}
-                  className="w-full h-[170px] sm:h-[220px] md:h-[240px] object-cover block select-none"
-                />
-              </div>
+             <div
+  className="w-full rounded-[16px] md:rounded-[18px] overflow-hidden bg-white"
+  style={{ borderBottom: `6px solid ${item.color}` }}
+>
+  <img
+    src={item.img}
+    alt={item.title}
+    className="w-full h-[170px] sm:h-[220px] md:h-[240px] object-cover object-top block select-none"
+  />
+</div>
 
               {/* Level pill + dots */}
               <div className="flex items-center justify-between px-2 md:px-3 mt-4 md:mt-5">

@@ -76,12 +76,14 @@ export function RioRoadmapSection() {
             </div>
 
             {/* Button */}
-            <button
+            <a
+            href="/why-samba"
+            target="_blank"
               type="button"
               className="poppins inline-flex items-center justify-center bg-[#0DD180] hover:bg-[#0bb86f] transition-colors text-white font-bold text-[14px] lg:text-[15px] xl:text-[20px] rounded-full px-6 py-2.5"
             >
               Read More
-            </button>
+            </a>
           </div>
 
           {/* Right Column: Coach + kids circles image */}

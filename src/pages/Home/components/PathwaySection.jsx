@@ -79,16 +79,29 @@ export function PathwaySection() {
           
           {/* Left Text Column */}
           <div className="md:col-span-5 space-y-4 md:space-y-4 lg:space-y-6 md:mt-6 lg:mt-16 mt-10">
-            <h2 className="recline text-[55px] sm:text-[74px] md:text-[38px] min-[900px]:text-[44px] lg:text-[50px] xl:text-[66px] 2xl:text-[74px] text-white leading-[1.05]">
-              Every <br className='hidden md:block'/>
-              child starts <br />
-              <span className="gasoek text-[#0DD180] text-[45px] sm:text-[74px] md:text-[38px] min-[900px]:text-[44px] lg:text-[50px] xl:text-[66px] 2xl:text-[74px] relative inline-block">
-                somewhere
+<h2 className="recline text-[55px] sm:text-[74px] md:text-[38px] min-[900px]:text-[44px] lg:text-[50px] xl:text-[66px] 2xl:text-[74px] text-white leading-[1.05]">
+  Every <br className='hidden md:block'/>
+  child starts <br />
+  <span className="gasoek font-normal text-[#0DD180] text-[45px] sm:text-[74px] md:text-[38px] min-[900px]:text-[44px] lg:text-[50px] xl:text-[66px] 2xl:text-[74px] relative inline-block">
+    somewhere
 
-                <img src={vector} alt="" className="absolute -bottom-6 md:-bottom-5 lg:-bottom-7 md:-rotate-[2deg] right-0 md:left-4 lg:left-10 w-[70%] md:w-[75%] lg:w-[80%] h-4 md:h-4 lg:h-5 text-[#FFDE14]" />
-              </span>
-            </h2>
-
+    <svg
+      viewBox="0 0 300 20"
+      preserveAspectRatio="none"
+      fill="none"
+      aria-hidden="true"
+      className="absolute left-0 -bottom-5 lg:-bottom-3 w-full h-4 lg:h-5 overflow-visible"
+    >
+      <path
+        d="M3 16 Q150 2 297 16"
+        stroke="#FFDE14"
+        strokeWidth="4"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  </span>
+</h2>
             <div className="space-y-2 md:space-y-2 lg:space-y-3 md:pt-4 lg:pt-10 pt-5">
               <h3 className="text-white poppins font-bold text-[24px] md:text-[17px] min-[900px]:text-[19px] lg:text-[22px] xl:text-[26px] 2xl:text-[28px] leading-snug">
                 And the right place <br className='md:hidden block'/> to start isn't always obvious.
@@ -140,7 +153,7 @@ export function PathwaySection() {
               </div>
 
               <Link
-                to="/book-trial"
+                to="/find-a-class"
                 className="bg-[#FFDE14] w-max hover:bg-[#ebd000] text-[#06337a] font-bold text-[13px] md:text-[11px] min-[900px]:text-[12px] lg:text-[14px] xl:text-[15px] 2xl:text-[16px] px-4 md:px-3 lg:px-5 xl:px-5 2xl:px-6 py-2.5 md:py-2 lg:py-3 xl:py-3.5 2xl:py-4 poppins rounded-full shadow-md transition-all shrink-0 cursor-pointer block text-center"
               >
                 Book a FREE trial session

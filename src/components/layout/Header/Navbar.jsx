@@ -316,13 +316,18 @@ export function Navbar({ onMobileMenuToggle }) {
           {/* Right Action Buttons */}
           <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0 header-action-buttons">
             {/* Outline Pill Button: Our Venues */}
-            <Link
-              to="/venues"
+            <button
+              type="button"
+              onClick={() => {
+                setIsProgramsOpen(false);
+                setIsContactOpen(false);
+                openModal('venue');
+              }}
               className="hidden xl:inline-flex items-center justify-center gap-1.5 border-[1.5px] border-white bg-transparent hover:bg-white/10 text-white font-bold text-[12px] xl:text-[13px] 2xl:text-[14px] px-3.5 xl:px-4 py-1.5 xl:py-2 rounded-full poppins transition-all duration-200 cursor-pointer whitespace-nowrap text-center shadow-sm hover:scale-[1.02] nav-outline-btn"
             >
               <MapPin className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-white shrink-0" />
               <span>Our Venues</span>
-            </Link>
+            </button>
 
             {/* Solid Green Pill Button: Book A FREE Trial */}
             <Link
@@ -448,13 +453,16 @@ export function Navbar({ onMobileMenuToggle }) {
                 {/* Right Action Buttons */}
                 <div className="flex items-center gap-3 shrink-0">
                   {/* Our Venues Button */}
-                  <Link
-                    to="/venues"
-                    onClick={() => setIsProgramsOpen(false)}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsProgramsOpen(false);
+                      openModal('venue');
+                    }}
                     className="inline-flex items-center justify-center border-[1.5px] border-white bg-transparent hover:bg-white/10 text-white font-bold text-[12.5px] xl:text-[13.5px] px-5 py-2 rounded-full poppins transition-all duration-200 shadow-sm cursor-pointer whitespace-nowrap hover:scale-[1.02]"
                   >
                     Our Venues
-                  </Link>
+                  </button>
 
                   {/* Book A FREE Trial Button */}
                   <Link

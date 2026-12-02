@@ -8,8 +8,6 @@ import imgPlay from 'https://webstepdev.com/demo/syncoWebsiteImages/tech4.png';
 import texture from 'https://webstepdev.com/demo/syncoWebsiteImages/blog/hero.png';
 const BASE = 'https://webstepdev.com/demo/syncoWebsiteImages';
 
-const SWOOSH = `${BASE}/roadtorio/Swoosh.png`;
-
 // Corner swoosh SVGs
 const BLUE_TOP = `${BASE}/blueskilltop.svg`;
 const YELLOW_TOP = `${BASE}/yellowskilltop.svg`;
@@ -74,7 +72,7 @@ export function Section7() {
       <Container className="relative z-10 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left Column: Heading & Intro */}
-          <div className="lg:col-span-5 text-left">
+          <div className="lg:col-span-5 text-center lg:text-left">
             <p className="font-['Poppins',sans-serif] font-bold text-[#00A6E3] text-[10px] sm:text-[11px] lg:text-[13px] tracking-[0.04em] uppercase">
               HOW THEY LEARN
             </p>
@@ -82,9 +80,23 @@ export function Section7() {
               <span className="block font-['Recline',sans-serif] font-bold text-[#042C89] text-[30px] sm:text-[36px] lg:text-[44px]">
                 Learn it. Master it.
               </span>
-              <span className="relative inline-block font-['Gasoek_One',sans-serif] text-[#0DD180] text-[36px] sm:text-[44px] lg:text-[54px] mt-1">
+              <span className="relative inline-block font-['Gasoek_One',sans-serif] text-[#0DD180] text-[36px] sm:text-[44px] lg:text-[54px] mt-1 pb-2 md:pb-3">
                 Put it into play.
-                <img src={SWOOSH} alt="" aria-hidden="true" className="absolute left-0 -bottom-0 w-full h-auto pointer-events-none select-none" />
+                <svg
+                  className="absolute left-0 bottom-0 w-full h-[8px] md:h-3.5 lg:h-4 pointer-events-none select-none"
+                  viewBox="0 0 300 16"
+                  preserveAspectRatio="none"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M2 11 C 70 3, 190 2, 298 7"
+                    stroke="#FFD60A"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </svg>
               </span>
             </h2>
 
@@ -125,7 +137,7 @@ export function Section7() {
                     <h3 className="gasoek text-[24px] sm:text-[26px] text-white  mb-2 mt-3">
                       {card.title}
                     </h3>
-                    <p className="text-[13px] sm:text-[14px] poppins font-medium text-white leading-[1.4] max-w-[210px]">
+                    <p className="text-[14px] sm:text-[14px] poppins font-medium text-white leading-[1.4] max-w-[210px]">
                       {card.desc}
                     </p>
                   </div>

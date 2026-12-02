@@ -63,13 +63,28 @@ export function ProgramsGrid() {
 
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-8 md:mb-10 space-y-3">
-          <h2 className="recline font-extrabold text-[43px] sm:text-[74px] md:text-[44px] min-[900px]:text-[50px] lg:text-[52px] xl:text-[74px] text-[#042C89] md:leading-[46px] min-[900px]:leading-[52px] lg:leading-[52px] xl:leading-[65px] leading-[1.2]">
-            Every child comes to <br className="hidden sm:inline" />
-            football <span className="text-[#0DD180] font-normal tracking-[2%] gasoek relative inline-block">
-              differently.
-              <img src={yellow} alt="" className="absolute -bottom-6 md:-bottom-6 lg:-bottom-7 right-0 md:left-4 lg:left-6 w-[70%] md:w-[75%] lg:w-[80%] h-5 text-[#FFDE14]" />
-            </span>
-          </h2>
+         <h2 className="recline font-extrabold text-[43px] sm:text-[74px] md:text-[44px] min-[900px]:text-[50px] lg:text-[52px] xl:text-[74px] text-[#042C89] md:leading-[46px] min-[900px]:leading-[52px] lg:leading-[52px] xl:leading-[65px] leading-[1.2]">
+  Every child comes to <br className="hidden sm:inline" />
+  football <span className="text-[#0DD180] font-normal tracking-[2%] gasoek relative inline-block">
+    differently.
+
+    <svg
+      viewBox="0 0 300 20"
+      preserveAspectRatio="none"
+      fill="none"
+      aria-hidden="true"
+      className="absolute left-0 -bottom-4 lg:-bottom-6 w-full h-4 lg:h-5 overflow-visible"
+    >
+      <path
+        d="M3 16 Q150 2 297 16"
+        stroke="#FFDE14"
+        strokeWidth="4"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  </span>
+</h2>
           <p className="text-[#042C89] poppins font-medium text-[16px] sm:text-[24px] md:text-[18px] min-[900px]:text-[20px] lg:text-[20px] xl:text-[24px] pt-4 md:pt-4 lg:pt-6 xl:pt-10">
             Which one sounds like yours?
           </p>

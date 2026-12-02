@@ -1,5 +1,5 @@
-import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import HomePage from '../pages/Home';
 import VenuesPage from '../pages/Venues';
 import FindAClassPage from '../pages/FindAClass';
@@ -27,6 +27,34 @@ import ResetPasswordPage from '../pages/ResetPassword';
 import FindACampListing from '../pages/find-a-camp/FindACamp/FindACampListing';
 import BookCamp from '../pages/find-a-camp/booking/book-camp/BookCamp';
 import AddToWaitingList from '../pages/find-a-camp/booking/add-to-waiting-list/AddToWaitingList';
+
+const PARENT_PORTAL_URL = (
+  import.meta.env?.VITE_PARENT_PORTAL_URL ||
+  'https://parent-dash.netlify.app'
+).replace(/\/+$/, '');
+
+function WaitingListOfferRedirect() {
+  const location = useLocation();
+
+  useEffect(() => {
+    const target = `${PARENT_PORTAL_URL}/waiting-list-offer${location.search || ''}`;
+    window.location.replace(target);
+  }, [location.search]);
+
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center p-8 text-center">
+      <p className="text-[#042C89] font-semibold text-base">
+        Redirecting to Samba Connect...
+      </p>
+    </div>
+  );
+}
+
+function OfferRouteGate() {
+  const location = useLocation();
+  const hasToken = new URLSearchParams(location.search).has('token');
+  return hasToken ? <WaitingListOfferRedirect /> : <OfferPage />;
+}
 export function AppRoutes() {
   return (
     <Routes>
@@ -38,8 +66,9 @@ export function AppRoutes() {
       <Route path="/book-a-membership" element={<BookMembershipPage />} />
       <Route path="/waiting-list" element={<Waitinglist />} />
       <Route path="/waitinglist" element={<Waitinglist />} />
-      <Route path="/waiting-list/offer" element={<OfferPage />} />
-      <Route path="/waitinglist/offer" element={<OfferPage />} />
+      <Route path="/waiting-list-offer" element={<WaitingListOfferRedirect />} />
+      <Route path="/waiting-list/offer" element={<OfferRouteGate />} />
+      <Route path="/waitinglist/offer" element={<OfferRouteGate />} />
       <Route path="/waiting-list/offer-expired" element={<OfferExpired />} />
       <Route path="/waitinglist/offer-expired" element={<OfferExpired />} />
       <Route path="/venues" element={<VenuesPage />} />

@@ -4,6 +4,7 @@ import { useToast } from "../../../components/common/Toaster";
 import { Loader2, UserCheck } from "lucide-react";
 import { checkParentEmail, createWaitingListBooking } from "../../../services/venueService";
 import { SambaLoginModal } from "../../FindAClass/components/Book a Membership/SambaLoginModal";
+import { LegalDocumentModal } from "../../../components/legal/LegalDocumentModal";
 
 const WL = "https://webstepdev.com/demo/syncoWebsiteImages/waitinglist";
 const IMG = {
@@ -606,6 +607,7 @@ function StepJoin({
   const [showPw, setShowPw] = useState(false);
   const [agree, setAgree] = useState(account.agree || false);
   const [error, setError] = useState('');
+  const [legalModalSlug, setLegalModalSlug] = useState(null);
   const [existingParentInfo, setExistingParentInfo] = useState(accountStatus?.parentInfo || null);
 
   useEffect(() => {
@@ -868,6 +870,7 @@ function StepJoin({
 
   // mode === 'register'
   return (
+    <>
     <form onSubmit={handleRegisterSubmit} noValidate>
       <StepTop onBack={onBack} label="Last step" done />
       <Progress pct={90} />
@@ -956,13 +959,29 @@ function StepJoin({
         </span>
         <span className="poppins text-[11px] sm:text-[14px] text-[#34353B]">
           I agree to the{" "}
-          <a href="/terms-and-conditions" target="_blank" rel="noreferrer" className="text-[#00A6E3] font-bold hover:underline">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setLegalModalSlug("terms-and-conditions");
+            }}
+            className="text-[#00A6E3] font-bold hover:underline cursor-pointer"
+          >
             Terms &amp; Conditions
-          </a>{" "}
+          </button>{" "}
           and{" "}
-          <a href="/privacy-policy" target="_blank" rel="noreferrer" className="text-[#00A6E3] font-bold hover:underline">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setLegalModalSlug("privacy-policy");
+            }}
+            className="text-[#00A6E3] font-bold hover:underline cursor-pointer"
+          >
             Privacy Policy
-          </a>
+          </button>
           .
         </span>
       </label>
@@ -1007,6 +1026,18 @@ function StepJoin({
         </p>
       </BottomBar>
     </form>
+
+    <LegalDocumentModal
+      isOpen={Boolean(legalModalSlug)}
+      slug={legalModalSlug || "terms-and-conditions"}
+      onClose={() => setLegalModalSlug(null)}
+      onAgree={() => {
+        setAgree(true);
+        update({ agree: true });
+        if (error) setError('');
+      }}
+    />
+    </>
   );
 }
 

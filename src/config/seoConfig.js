@@ -72,7 +72,7 @@ export const ROUTES_META = {
     keywords: "football venues london, sports hall venues, astro turf football pitches, samba training locations"
   },
   "/road-to-rio": {
-    title: "Road to Rio Programmes | Samba Soccer Schools",
+    title: "Weekly Football Classes | Samba Soccer Schools",
     description: "Explore our Road to Rio developmental coaching pathway and football programmes for children aged 4 to 12.",
     keywords: "road to rio, youth football curriculum, kids football stages, brazilian ball mastery"
   },
@@ -150,6 +150,11 @@ export const ROUTES_META = {
     title: "Accessibility Statement | Samba Soccer Schools",
     description: "Our commitment to ensuring the Samba Soccer Schools website is accessible and usable for all families.",
     keywords: "accessibility statement, web accessibility, wcag compliance"
+  },
+  "/find-a-camp": {
+    title: "Find a Camp | Samba Soccer Schools",
+    description: "Discover our exciting football camps across the UK. Join us for an unforgettable summer experience.",
+    keywords: "football camps, summer football, youth football camps, samba soccer camps"
   }
 };
 

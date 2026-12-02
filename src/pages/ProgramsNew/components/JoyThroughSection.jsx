@@ -159,7 +159,7 @@ export function JoyThroughSection() {
           <div className="order-2 md:col-span-6 lg:col-span-6 max-w-[494px] space-y-2.5 md:space-y-2 lg:space-y-4">
             <h2 className="recline leading-[0.9] md:mb-0 mb-10 text-[#042C89]">
               <span className="font-black text-[#042C89] text-[71px] sm:text-[46px] md:text-[38px] min-[900px]:text-[44px] lg:text-[52px] xl:text-[64px] 2xl:text-[70px] block">The Samba </span>
-              <span className="gasoek relative text-[#0DD180] text-[108px] sm:text-[62px] md:text-[50px] min-[900px]:text-[60px] lg:text-[72px] xl:text-[88px] 2xl:text-[96px] inline-block mr-3">
+              <span className="gasoek font-normal relative text-[#0DD180] text-[108px] sm:text-[62px] md:text-[50px] min-[900px]:text-[60px] lg:text-[72px] xl:text-[88px] 2xl:text-[96px] inline-block mr-3">
                 Way
                 <img
                   className="absolute -bottom-8 md:-bottom-6 lg:-bottom-8 left-0 w-[96%] md:h-5 lg:h-6 rotate-[4deg] h-4"

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Eye, EyeOff, Check, ArrowRight, ArrowLeft, Loader2, User, MapPin } from 'lucide-react';
+import { LegalDocumentModal } from '../../../components/legal/LegalDocumentModal';
 
 const YELLOW_SPLASH = 'https://webstepdev.com/demo/syncoWebsiteImages/find-a-class/yellow.png';
 
@@ -32,6 +33,7 @@ export function Step6AccountCreation({
   const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(true);
   const [error, setError] = useState('');
+  const [legalModalSlug, setLegalModalSlug] = useState(null);
 
   // Sync email and mode when parentEmail / accountStatus changes
   useEffect(() => {
@@ -81,6 +83,7 @@ export function Step6AccountCreation({
   const venueLocation = venue?.address || venue?.name || 'Chelsea Academy, Lots Road';
 
   return (
+    <>
     <form onSubmit={handleFormSubmit} noValidate className="space-y-6 sm:space-y-7 animate-badge-fade-in">
       {/* Step Heading */}
       <div>
@@ -243,13 +246,30 @@ export function Step6AccountCreation({
             </span>
             <span className="text-[13px] sm:text-[14px] text-[#282829] font-medium leading-tight">
               I agree to the{' '}
-              <a href="/terms" target="_blank" className="font-bold text-[#00A3E0] hover:underline">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setLegalModalSlug('terms-and-conditions');
+                }}
+                className="font-bold text-[#00A3E0] hover:underline cursor-pointer"
+              >
                 Terms &amp; Conditions
-              </a>{' '}
+              </button>{' '}
               and{' '}
-              <a href="/privacy" target="_blank" className="font-bold text-[#00A3E0] hover:underline">
-                Privacy Policy.
-              </a>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setLegalModalSlug('privacy-policy');
+                }}
+                className="font-bold text-[#00A3E0] hover:underline cursor-pointer"
+              >
+                Privacy Policy
+              </button>
+              .
             </span>
           </label>
         </div>
@@ -313,6 +333,17 @@ export function Step6AccountCreation({
         </button>
       </div>
     </form>
+
+    <LegalDocumentModal
+      isOpen={Boolean(legalModalSlug)}
+      slug={legalModalSlug || 'terms-and-conditions'}
+      onClose={() => setLegalModalSlug(null)}
+      onAgree={() => {
+        setAgreed(true);
+        if (error) setError('');
+      }}
+    />
+    </>
   );
 }
 
