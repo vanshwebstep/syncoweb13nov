@@ -48,7 +48,7 @@ export function RioJourneyMapSection() {
               <span className="recline block font-bold text-[#042C89] text-[42px] sm:text-[48px] lg:text-[40px]">
                 Their journey
               </span>
-              <span className="gasoek relative inline-block text-[#00A6E3] text-[42px] sm:text-[50px] lg:text-[50px] mt-1">
+              <span className="gasoek relative inline-block text-[#00A6E3] text-[60.72px] sm:text-[50px] lg:text-[50px] mt-1">
                 to Rio.
                 <img src={SWOOSH} alt="" aria-hidden="true" className="absolute left-0 -bottom-0 w-full h-auto pointer-events-none select-none" />
               </span>

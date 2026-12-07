@@ -10,7 +10,7 @@ const GROUP_IMG = "https://webstepdev.com/demo/syncoWebsiteImages/coaches/start-
 
 const StartWithCoach = () => {
   return (
-    <section
+    <section id="seerole"
       className="
         relative isolate w-full -mt-[150px] min-[767px]:pt-[130px] md:pt-[130px] pt-[150px] 
         bg-cover bg-center bg-no-repeat
@@ -21,8 +21,8 @@ const StartWithCoach = () => {
         "--bg-mobile": `url(${BG_MOBILE})`,
       }}
     >
-      <Container className="relative z-10 py-12 min-[767px]:py-16 md:py-20 lg:py-24">
-        <div className="flex flex-col-reverse min-[767px]:grid min-[767px]:grid-cols-12 gap-6 min-[767px]:gap-6 md:gap-8 lg:gap-10 xl:gap-14 items-center">
+      <Container   className="relative z-10 py-12 min-[767px]:py-16 md:py-20 lg:py-24">
+        <div  className="flex flex-col-reverse min-[767px]:grid min-[767px]:grid-cols-12 gap-6 min-[767px]:gap-6 md:gap-8 lg:gap-10 xl:gap-14 items-center">
           {/* PHOTO */}
           <div className="min-[767px]:col-span-5 flex justify-center min-[767px]:justify-start">
             <img

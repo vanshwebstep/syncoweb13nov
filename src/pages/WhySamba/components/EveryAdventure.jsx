@@ -36,11 +36,18 @@ export function EveryAdventure() {
                     <div className="md:col-span-6 lg:col-span-6 space-y-4 lg:space-y-6">
                         {/* Heading */}
                         <div>
-                            <h2 className="font-['Recline',sans-serif] font-bold whitespace-nowrap md:whitespace-normal text-[40px] min-[480px]:text-[36px] sm:text-[48px] md:text-[30px] lg:text-[35px] xl:text-[40px] text-white leading-[1.1] ">
-                                Putting beauty <br className="md:hidden block" /> back in <br />
-                                <span className="relative inline-block font-['Gasoek_One',sans-serif] font-normal whitespace-nowrap text-[40px] min-[480px]:text-[36px] sm:text-[48px] md:text-[30px] lg:text-[40px] xl:text-[48px] text-[#0DD180] leading-none block mt-2">
+                            <h2 className=" hidden md:block font-['Recline',sans-serif] font-bold whitespace-nowrap md:whitespace-normal text-[61px] min-[480px]:text-[36px] sm:text-[48px] md:text-[30px] lg:text-[35px] xl:text-[40px] text-white leading-[1.1] ">
+                                Putting <br className="md:hidden block" /> beauty back <br className="md:hidden block" /> in <br />
+                                <span className="relative inline-block font-['Gasoek_One',sans-serif] font-normal md:whitespace-nowrap text-[61px] min-[480px]:text-[36px] sm:text-[48px] md:text-[30px] lg:text-[40px] xl:text-[48px] text-[#0DD180] leading-none block mt-2">
                                     the beautiful game
                                     <img src={'https://webstepdev.com/demo/syncoWebsiteImages/roadtorio/whiteline.png'} alt="" className="absolute left-0 -bottom-2 md:-bottom-2 w-[100%] h-auto  object-contain pointer-events-none" />
+                                </span>
+                            </h2>
+                              <h2 className=" md:hidden block font-['Recline',sans-serif] font-bold whitespace-nowrap md:whitespace-normal text-[61px] min-[480px]:text-[36px] sm:text-[48px] md:text-[30px] lg:text-[35px] xl:text-[40px] text-white leading-[1.1] ">
+                                Putting <br className="md:hidden block" /> beauty back <br className="md:hidden block" /> in  the <br />
+                                <span className="relative inline-block font-['Gasoek_One',sans-serif] font-normal md:whitespace-nowrap text-[61px] min-[480px]:text-[36px] sm:text-[48px] md:text-[30px] lg:text-[40px] xl:text-[48px] text-[#0DD180] leading-none block mt-2">
+                                    beautiful <br className="md:hidden block" /> game
+                                 
                                 </span>
                             </h2>
                         </div>

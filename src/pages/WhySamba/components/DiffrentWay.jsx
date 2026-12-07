@@ -35,11 +35,11 @@ export function DiffrentWay() {
                     {/* Right column: Heading, Story Copy, Quote & Signature */}
                     <div className="diff-way-text md:col-span-7 lg:col-span-6 xl:col-span-6 max-w-[620px] space-y-3.5 sm:space-y-5">
                         {/* Heading */}
-                        <div className="flex flex-wrap  text-start justify-start  items-baseline gap-3">
-                            <h2 className="font-['Recline',sans-serif] font-bold text-[38px] md:text-[38px] lg:text-[52px] xl:text-[74px] text-[#042C89] leading-tight md:leading-[1.1] ">
+                        <div className="flex flex-wrap  text-start md:justify-start justify-center  items-baseline md:gap-3">
+                            <h2 className="font-['Recline',sans-serif] font-bold text-[56px] md:text-[38px] lg:text-[52px] xl:text-[74px] text-[#042C89] leading-[0.8] md:leading-[1.1] ">
                                 A different
                             </h2>
-                            <span className="font-['Gasoek_One',sans-serif] text-[40px] md:text-[40px] lg:text-[50px] xl:text-[70px] text-[#0DD180] leading-none relative inline-block">
+                            <span className="font-['Gasoek_One',sans-serif] text-[56px] md:text-[40px] lg:text-[50px] xl:text-[70px] text-[#0DD180] leading-none relative inline-block">
                                 way
                                 <img
                                     src={vector}
@@ -50,7 +50,7 @@ export function DiffrentWay() {
                         </div>
 
                         {/* Story Paragraphs */}
-                        <div className="space-y-3 sm:space-y-6 font-['Poppins',sans-serif] text-[#042C89] font-medium text-[13px] md:text-[13.5px] lg:text-[18px] leading-relaxed pt-3 md:pt-2">
+                        <div className="space-y-3 sm:space-y-6 font-['Poppins',sans-serif] text-[#042C89] font-medium text-[14px] md:text-[13.5px] lg:text-[18px] leading-relaxed pt-3 md:pt-2">
                             <p className="font-medium text-[#042C89]">
                                 So in 2009, I went to Brazil looking for a different way.
                             </p>

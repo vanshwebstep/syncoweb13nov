@@ -27,6 +27,7 @@ import ResetPasswordPage from '../pages/ResetPassword';
 import FindACampListing from '../pages/find-a-camp/FindACamp/FindACampListing';
 import BookCamp from '../pages/find-a-camp/booking/book-camp/BookCamp';
 import AddToWaitingList from '../pages/find-a-camp/booking/add-to-waiting-list/AddToWaitingList';
+import CreateAccountOfferPage from '../pages/Offer/CreateAccountOfferPage';
 
 const PARENT_PORTAL_URL = (
   import.meta.env?.VITE_PARENT_PORTAL_URL ||
@@ -108,6 +109,11 @@ export function AppRoutes() {
       <Route path="/accessibility-statement" element={<Navigate to="/accessibility" replace />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/password/reset" element={<ResetPasswordPage />} />
+      <Route path="/offer/:offerToken" element={<CreateAccountOfferPage />} />
+      <Route path="/offer" element={<CreateAccountOfferPage />} />
+      <Route path="/create-account/:offerToken" element={<CreateAccountOfferPage />} />
+      <Route path="/create-account" element={<CreateAccountOfferPage />} />
+      <Route path="/auth/create-account" element={<CreateAccountOfferPage />} />
 
       <Route
         path="*"

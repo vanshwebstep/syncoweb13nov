@@ -1,7 +1,6 @@
 // WhatHappensNext.jsx
 import React, { useRef, useState, useEffect } from "react";
 import { Container } from "../../../components/common/Container";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 
 /* ====== REPLACE THESE PATHS LATER ====== */
 const BG_IMG = "https://webstepdev.com/demo/syncoWebsiteImages/coaches/what-happens.png"; // same bg for desktop + mobile
@@ -84,42 +83,53 @@ const Step = ({ n, img, title, text, circle, titleColor }) => (
 
 const WhatHappensNext = () => {
   const carouselRef = useRef(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
+  const [activeIndex, setActiveIndex] = useState(0);
 
-  const checkScroll = () => {
-    if (carouselRef.current) {
-      const { scrollLeft, scrollWidth, clientWidth } = carouselRef.current;
-      setCanScrollLeft(scrollLeft > 10);
-      setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 10);
+  const updateActive = () => {
+    const el = carouselRef.current;
+    if (!el) return;
+
+    const { scrollLeft, scrollWidth, clientWidth } = el;
+
+    // end of scroll => last dot active
+    if (scrollLeft >= scrollWidth - clientWidth - 10) {
+      setActiveIndex(STEPS.length - 1);
+      return;
     }
+
+    // closest card to the left edge of carousel
+    const containerLeft = el.getBoundingClientRect().left;
+    let closest = 0;
+    let minDist = Infinity;
+    Array.from(el.children).forEach((child, i) => {
+      const dist = Math.abs(child.getBoundingClientRect().left - containerLeft);
+      if (dist < minDist) {
+        minDist = dist;
+        closest = i;
+      }
+    });
+    setActiveIndex(closest);
   };
 
   useEffect(() => {
     const el = carouselRef.current;
     if (el) {
-      el.addEventListener("scroll", checkScroll, { passive: true });
-      window.addEventListener("resize", checkScroll);
-      checkScroll();
+      el.addEventListener("scroll", updateActive, { passive: true });
+      window.addEventListener("resize", updateActive);
+      updateActive();
       return () => {
-        el.removeEventListener("scroll", checkScroll);
-        window.removeEventListener("resize", checkScroll);
+        el.removeEventListener("scroll", updateActive);
+        window.removeEventListener("resize", updateActive);
       };
     }
   }, []);
 
-  const handleScrollLeft = () => {
-    if (carouselRef.current) {
-      const step = carouselRef.current.clientWidth > 700 ? carouselRef.current.clientWidth / 3 : carouselRef.current.clientWidth;
-      carouselRef.current.scrollBy({ left: -step, behavior: "smooth" });
-    }
-  };
-
-  const handleScrollRight = () => {
-    if (carouselRef.current) {
-      const step = carouselRef.current.clientWidth > 700 ? carouselRef.current.clientWidth / 3 : carouselRef.current.clientWidth;
-      carouselRef.current.scrollBy({ left: step, behavior: "smooth" });
-    }
+  const scrollToIndex = (i) => {
+    const el = carouselRef.current;
+    if (!el || !el.children[i]) return;
+    const containerLeft = el.getBoundingClientRect().left;
+    const childLeft = el.children[i].getBoundingClientRect().left;
+    el.scrollBy({ left: childLeft - containerLeft, behavior: "smooth" });
   };
 
   return (
@@ -163,7 +173,22 @@ const WhatHappensNext = () => {
           ))}
         </div>
 
-      
+        {/* SCROLL INDICATORS: mobile + tablet only */}
+        <div className="lg:hidden mt-6 flex items-center justify-center gap-2">
+          {STEPS.map((step, i) => (
+            <button
+              key={step.n}
+              type="button"
+              onClick={() => scrollToIndex(i)}
+              aria-label={`Go to step ${step.n}`}
+              aria-current={activeIndex === i}
+              className={`
+                h-[8px] rounded-full transition-all duration-300
+                ${activeIndex === i ? "w-[24px] bg-[#0DD180]" : "w-[8px] bg-[#0DD180]/30"}
+              `}
+            />
+          ))}
+        </div>
       </Container>
     </section>
   );

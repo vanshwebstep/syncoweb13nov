@@ -19,12 +19,12 @@ import { fetchVenues } from "../../../services/venueService";
 
 const BASE = "https://webstepdev.com/demo/syncoWebsiteImages";
 const BG_DESKTOP = `${BASE}/one-to-one/bookingbg.png`; // dark blue pattern + green wave
-const BG_MOBILE = `${BASE}/coaches/ready-image-mobile.png`;
+const BG_MOBILE = `${BASE}/coaches/sambaCoachMobile.svg`;
 const COACH_IMG = `${BASE}/holiday-camps/sambacoachimg.png`;
 const WHITELINE = `${BASE}/roadtorio/whiteline.png`;
 const bgWave = `${BASE}/one-to-one/readytosee.png`; // green + yellow wave
-const missionImg = `${BASE}/holiday-camps/missionimg.png`;
-
+const missionImg = `${BASE}/coaches/missionimg.svg`;
+const ctaBgMobile = `${BASE}/coaches/ctabg.svg`;
 const ENDPOINT = "/api/open/recruitment/coach/candidate-profile";
 
 /* ====== DATA ====== */
@@ -402,6 +402,7 @@ const ReadyToBecomeCoach = () => {
   return (
     <>
       <section
+      id="applynow"
         className="relative isolate w-full overflow-hidden bg-[#042C89] bg-cover bg-bottom bg-no-repeat bg-[image:var(--bg-mobile)] md:bg-[image:var(--bg-desktop)]"
         style={{ "--bg-desktop": `url(${BG_DESKTOP})`, "--bg-mobile": `url(${BG_MOBILE})` }}
       >
@@ -850,52 +851,60 @@ const ReadyToBecomeCoach = () => {
 
       {/* ===== SHARE THE MISSION ===== */}
       <section className="w-full bg-[#F6F8FC] py-10 sm:py-14">
-        <Container>
-          <div
-            className="relative mx-auto max-w-[1100px] overflow-hidden rounded-[30px] lg:rounded-[36px] bg-[#0DD180] bg-cover bg-center"
-            style={{ backgroundImage: `url(${bgWave})` }}
-          >
-            <div className="flex flex-col md:flex-row md:items-center gap-6 md:gap-8 lg:gap-10 p-5 sm:p-6 lg:p-6 lg:pe-12">
-              <div className="w-full md:w-[300px] lg:w-[360px] shrink-0">
-                <img
-                  src={missionImg}
-                  alt="Samba coach with children on the pitch"
-                  className="w-full h-[220px] md:h-[340px] lg:h-[340px] object-cover rounded-[22px] lg:rounded-[28px] shadow-lg"
-                />
-              </div>
+  <Container>
+    <div
+      className="relative mx-auto max-w-[1100px] overflow-hidden rounded-[30px] lg:rounded-[36px] bg-[#0DD180] bg-cover bg-center"
+      style={{ backgroundImage: `url(${bgWave})` }}
+    >
+      {/* MOBILE ONLY: ctabg.svg background layer */}
+      <img
+        src={ctaBgMobile}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute inset-0 z-0 block md:hidden h-full w-full object-cover object-bottom"
+      />
 
-              <div className="text-left pb-2 md:pb-0">
-                <p className="font-['Recline',sans-serif] font-bold text-[#042C89] text-[15px] lg:text-[24px]">Know someone who’d be great?</p>
+      <div className="relative z-10 flex flex-col md:flex-row md:items-center gap-6 md:gap-8 lg:gap-10 p-5 sm:p-6 lg:p-6 lg:pe-12">
+        <div className="w-full md:w-[300px] lg:w-[360px] shrink-0">
+          <img
+            src={missionImg}
+            alt="Samba coach with children on the pitch"
+            className="w-full h-[220px] md:h-[340px] lg:h-[340px] object-cover rounded-[22px] lg:rounded-[28px] shadow-lg"
+          />
+        </div>
 
-                <h2 className="mt-3  font-['Gasoek_One',sans-serif] text-white text-[34px] sm:text-[40px] lg:text-[48px] leading-[1.1]">
-                  Share the mission.
-                </h2>
+        <div className="text-left pb-2 md:pb-0">
+          <p className="font-['Recline',sans-serif] font-bold text-[#042C89] text-[19px] lg:text-[24px]">Know someone who’d be great?</p>
 
-                <p className=" md:block hidden mt-4 font-['Poppins',sans-serif] font-bold text-[#042C89] text-[12.5px] lg:text-[16px]">
-                  Send this page to a coach friend, or apply yourself.
-                </p>
+          <h2 className="mt-3 font-medium font-['Gasoek_One',sans-serif] text-white text-[30px] sm:text-[40px] lg:text-[48px] leading-[1.1]">
+            Share the mission.
+          </h2>
 
-                <div className="md:mt-5 mt-20 flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={handleApply}
-                    className="md:inline-flex hidden items-center justify-center gap-2 bg-[#042C89] hover:bg-[#021840] text-white font-['Poppins',sans-serif] font-bold text-[13px] lg:text-[16px] px-7 lg:px-9 py-3.5 lg:py-4 rounded-full shadow-md transition-all duration-300 hover:scale-[1.03] active:scale-95 cursor-pointer whitespace-nowrap"
-                  >
-                    Apply now <ArrowRight className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleShare}
-                    className="inline-flex md:w-fit w-full items-center justify-center md:bg-white bg-[#042C89] border-[1.5px] border-[#042C89] md:text-[#042C89] text-white hover:bg-[#042C89] hover:text-white font-['Poppins',sans-serif] font-bold text-[13px] lg:text-[16px] px-7 lg:px-9 py-3.5 lg:py-4 rounded-full transition-all duration-300 cursor-pointer whitespace-nowrap"
-                  >
-                    {copied ? "Link copied!" : "Share this job"}
-                  </button>
-                </div>
-              </div>
-            </div>
+          <p className=" md:block hidden mt-4 font-['Poppins',sans-serif] font-bold text-[#042C89] text-[12.5px] lg:text-[16px]">
+            Send this page to a coach friend, or apply yourself.
+          </p>
+
+          <div className="md:mt-5 mt-20 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={handleApply}
+              className="md:inline-flex hidden items-center justify-center gap-2 bg-[#042C89] hover:bg-[#021840] text-white font-['Poppins',sans-serif] font-bold text-[13px] lg:text-[16px] px-7 lg:px-9 py-3.5 lg:py-4 rounded-full shadow-md transition-all duration-300 hover:scale-[1.03] active:scale-95 cursor-pointer whitespace-nowrap"
+            >
+              Apply now <ArrowRight className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={handleShare}
+              className="inline-flex md:w-fit mb-5 w-full items-center justify-center md:bg-white bg-[#042C89] border-[1.5px] border-[#042C89] md:text-[#042C89] text-white hover:bg-[#042C89] hover:text-white font-['Poppins',sans-serif] font-bold text-[15px] lg:text-[16px] px-7 lg:px-9 py-3.5 lg:py-4 rounded-full transition-all duration-300 cursor-pointer whitespace-nowrap"
+            >
+              {copied ? "Link copied!" : "Share this job"}
+            </button>
           </div>
-        </Container>
-      </section>
+        </div>
+      </div>
+    </div>
+  </Container>
+</section>
     </>
   );
 };

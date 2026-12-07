@@ -77,7 +77,7 @@ export function SambaWay() {
                         <span className="text-[#0DD180] relative inline-block">
                             Way
                             <img
-                                className="  w-[120px] mt-2 h-5 pointer-events-none"
+                                className="  w-[120px] mt-0 h-5 pointer-events-none"
                                 src={vector}
                                 alt=""
                             />

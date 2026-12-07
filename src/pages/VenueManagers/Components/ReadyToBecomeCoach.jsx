@@ -19,7 +19,7 @@ import { fetchVenues } from "../../../services/venueService";
 
 const BASE = "https://webstepdev.com/demo/syncoWebsiteImages";
 const BG_DESKTOP = `${BASE}/one-to-one/bookingbg.png`;
-const BG_MOBILE = `${BASE}/coaches/ready-image-mobile.png`;
+const BG_MOBILE = `${BASE}/coaches/sambaCoachMobile.svg`;
 const LEAD_IMG = `${BASE}/holiday-camps/theleadimg.png`;
 const WHITELINE = `${BASE}/roadtorio/whiteline.png`;
 
@@ -385,6 +385,7 @@ const ReadyToTakeTheLead = () => {
 
   return (
     <section
+    id="applynow"
       className="relative isolate w-full overflow-hidden bg-[#042C89] bg-cover bg-bottom bg-no-repeat bg-[image:var(--bg-mobile)] md:bg-[image:var(--bg-desktop)]"
       style={{ "--bg-desktop": `url(${BG_DESKTOP})`, "--bg-mobile": `url(${BG_MOBILE})` }}
     >

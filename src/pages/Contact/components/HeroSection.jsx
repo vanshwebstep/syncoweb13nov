@@ -24,7 +24,7 @@ export function HeroSection() {
     <section
       className="
         contact-hero-section
-        relative w-full lg:py-10 pt-16 overflow-hidden bg-[#0DD180] z-[9] flex items-center
+        relative w-full lg:py-10 pt-14 overflow-hidden bg-[#0DD180] z-[9] flex items-center
         min-h-[500px] sm:min-h-[510px] md:min-h-[510px] lg:min-h-[520px] xl:min-h-[570px]
       "
     >
@@ -56,36 +56,75 @@ export function HeroSection() {
       <Container className="relative z-10 w-full ">
          <div className="text-left max-w-[560px] md:max-w-[480px] lg:max-w-[700px]">
           {/* Heading */}
-          <h1 className="leading-[1.1]">
-            <span className="recline block font-bold text-white text-[32px] sm:text-[40px] md:text-[34px] lg:text-[52px]">
-              Got a question?
-            </span>
-            <span className="gasoek relative inline-block whitespace-nowrap text-[#FFDE14] text-[30px] sm:text-[42px] md:text-[34px] lg:text-[60px] mt-3">
-              We’re here to help.
-              <img src={WHITELINE} alt="" aria-hidden="true" className="absolute left-0 -bottom-2 w-full h-auto pointer-events-none select-none" />
-            </span>
-          </h1>
+<h1 className="leading-[1.1]">
+  <span className="recline block font-bold text-white text-[34px] sm:text-[40px] md:text-[34px] lg:text-[52px]">
+    Got a question?
+  </span>
+
+  {/* Mobile: sirf last line "to help." pe underline */}
+  <span className="gasoek block md:hidden text-[#FFDE14] text-[42px] sm:text-[42px] mt-3 leading-[1.1]">
+    We’re here
+    <span className="relative block w-fit pb-2">
+      to help.
+      <svg
+        className="absolute left-0 bottom-0 w-full h-[8px] pointer-events-none select-none"
+        viewBox="0 0 300 16"
+        preserveAspectRatio="none"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M2 11 C 70 3, 190 2, 298 7"
+          stroke="#FFFFFF"
+          strokeWidth="4"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+    </span>
+  </span>
+
+  {/* Desktop: poori line pe underline */}
+  <span className="gasoek relative hidden md:inline-block whitespace-nowrap text-[#FFDE14] text-[34px] lg:text-[60px] mt-3 pb-3">
+    We’re here to help.
+    <svg
+      className="absolute left-0 bottom-0 w-full h-3.5 lg:h-4 pointer-events-none select-none"
+      viewBox="0 0 300 16"
+      preserveAspectRatio="none"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M2 11 C 70 3, 190 2, 298 7"
+        stroke="#FFFFFF"
+        strokeWidth="4"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  </span>
+</h1>
 
           {/* Subtitle */}
-          <p className="poppins mt-8 font-semibold text-[#042C89] text-[14px] sm:text-[16px] md:text-[14px] lg:text-[17px] leading-[1.6]">
+          <p className="poppins mt-8 font-semibold text-[#042C89] text-[15px] sm:text-[16px] md:text-[14px] lg:text-[17px] leading-[1.6]">
             Classes, memberships, camps or anything else Samba.
             <br className="hidden sm:block" />
             Send us a message and our team will get back to you.
           </p>
 
           {/* Buttons */}
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="mt-7 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 w-full sm:w-auto">
             <button
               type="button"
               onClick={handleScrollToMessage}
-              className="poppins inline-flex items-center justify-center gap-2 bg-[#042C89] hover:bg-[#021840] text-white font-bold text-[13px] lg:text-[15px] px-7 lg:px-9 py-3.5 lg:py-4 rounded-full shadow-lg transition-all duration-300 hover:scale-[1.03] active:scale-95 cursor-pointer whitespace-nowrap"
+              className="poppins w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#042C89] hover:bg-[#021840] text-white font-bold text-[15px] px-7 lg:px-9 py-3.5 lg:py-4 rounded-full shadow-lg transition-all duration-300 hover:scale-[1.03] active:scale-95 cursor-pointer whitespace-nowrap"
             >
               Send a message <ArrowRight className="w-4 h-4" />
             </button>
             <a
               href="tel:02072052723"
               dir="ltr"
-              className="poppins inline-flex items-center justify-center gap-2 border-[2px] border-white text-white hover:bg-white hover:text-[#042C89] font-bold text-[13px] lg:text-[15px] px-7 lg:px-9 py-3.5 lg:py-4 rounded-full transition-all duration-300 whitespace-nowrap"
+              className="poppins w-full sm:w-auto inline-flex items-center justify-center gap-2 border-[2px] border-white text-white hover:bg-white hover:text-[#042C89] font-bold text-[15px] px-7 lg:px-9 py-3.5 lg:py-4 rounded-full transition-all duration-300 whitespace-nowrap"
             >
               <Phone className="w-4 h-4" /> 020 7205 2723
             </a>

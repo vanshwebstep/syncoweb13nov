@@ -1,7 +1,6 @@
 // WhatHappensNext.jsx
 import React, { useRef, useState, useEffect } from "react";
 import { Container } from "../../../components/common/Container";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 
 /* ====== REPLACE THESE PATHS LATER ====== */
 const BG_IMG = "https://webstepdev.com/demo/syncoWebsiteImages/coaches/what-happens.png"; // same bg for desktop + mobile
@@ -82,44 +81,72 @@ const Step = ({ n, img, title, text, circle, titleColor }) => (
   </div>
 );
 
+const isMobile = () => typeof window !== "undefined" && window.innerWidth < 640;
+
 const WhatHappensNext = () => {
   const carouselRef = useRef(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
+  const [activeIndex, setActiveIndex] = useState(0);
 
-  const checkScroll = () => {
-    if (carouselRef.current) {
-      const { scrollLeft, scrollWidth, clientWidth } = carouselRef.current;
-      setCanScrollLeft(scrollLeft > 10);
-      setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 10);
+  const updateActive = () => {
+    const el = carouselRef.current;
+    if (!el) return;
+
+    const { scrollLeft, scrollWidth, clientWidth } = el;
+
+    // start => first dot
+    if (scrollLeft <= 10) {
+      setActiveIndex(0);
+      return;
     }
+
+    // end => last dot
+    if (scrollLeft >= scrollWidth - clientWidth - 10) {
+      setActiveIndex(STEPS.length - 1);
+      return;
+    }
+
+    const rect = el.getBoundingClientRect();
+    const mobile = isMobile();
+    const ref = mobile ? rect.left + rect.width / 2 : rect.left;
+
+    let closest = 0;
+    let minDist = Infinity;
+    Array.from(el.children).forEach((child, i) => {
+      const r = child.getBoundingClientRect();
+      const point = mobile ? r.left + r.width / 2 : r.left;
+      const dist = Math.abs(point - ref);
+      if (dist < minDist) {
+        minDist = dist;
+        closest = i;
+      }
+    });
+    setActiveIndex(closest);
   };
 
   useEffect(() => {
     const el = carouselRef.current;
     if (el) {
-      el.addEventListener("scroll", checkScroll, { passive: true });
-      window.addEventListener("resize", checkScroll);
-      checkScroll();
+      el.addEventListener("scroll", updateActive, { passive: true });
+      window.addEventListener("resize", updateActive);
+      updateActive();
       return () => {
-        el.removeEventListener("scroll", checkScroll);
-        window.removeEventListener("resize", checkScroll);
+        el.removeEventListener("scroll", updateActive);
+        window.removeEventListener("resize", updateActive);
       };
     }
   }, []);
 
-  const handleScrollLeft = () => {
-    if (carouselRef.current) {
-      const step = carouselRef.current.clientWidth > 700 ? carouselRef.current.clientWidth / 3 : carouselRef.current.clientWidth;
-      carouselRef.current.scrollBy({ left: -step, behavior: "smooth" });
-    }
-  };
+  const scrollToIndex = (i) => {
+    const el = carouselRef.current;
+    if (!el || !el.children[i]) return;
+    const rect = el.getBoundingClientRect();
+    const childRect = el.children[i].getBoundingClientRect();
 
-  const handleScrollRight = () => {
-    if (carouselRef.current) {
-      const step = carouselRef.current.clientWidth > 700 ? carouselRef.current.clientWidth / 3 : carouselRef.current.clientWidth;
-      carouselRef.current.scrollBy({ left: step, behavior: "smooth" });
-    }
+    const delta = isMobile()
+      ? childRect.left + childRect.width / 2 - (rect.left + rect.width / 2)
+      : childRect.left - rect.left;
+
+    el.scrollBy({ left: delta, behavior: "smooth" });
   };
 
   return (
@@ -138,13 +165,14 @@ const WhatHappensNext = () => {
           </span>
         </h2>
 
-        {/* STEPS: TABLET/MOBILE HAS HORIZONTAL SCROLL (3 BY DEFAULT ON TABLET), DESKTOP (LG+) HAS 4-COL GRID WITHOUT SCROLL */}
+        {/* STEPS: MOBILE = centered snap carousel, TABLET = 3 visible scroll, DESKTOP (LG+) = 4-col grid */}
         <div
           ref={carouselRef}
           className="
             max-w-[1240px] m-auto
             mt-10 sm:mt-14 md:mt-16
-            flex items-stretch gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 pt-1 px-1
+            flex items-stretch gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 pt-1
+            px-[12.5%] sm:px-1
             [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden
             lg:grid lg:grid-cols-4 lg:gap-x-6 xl:gap-x-12 2xl:gap-x-16 lg:overflow-visible lg:snap-none lg:pb-0 lg:pt-0 lg:px-0
           "
@@ -153,9 +181,9 @@ const WhatHappensNext = () => {
             <div
               key={step.n}
               className="
-                w-[75%] sm:w-[calc((100%-16px)/2)] md:w-[calc((100%-48px)/3)] min-[767px]:w-[calc((100%-48px)/3)]
+                w-full sm:w-[calc((100%-16px)/2)] md:w-[calc((100%-48px)/3)] min-[767px]:w-[calc((100%-48px)/3)]
                 lg:w-auto lg:shrink
-                shrink-0 snap-start flex flex-col justify-between
+                shrink-0 snap-center sm:snap-start flex flex-col justify-between
               "
             >
               <Step {...step} />
@@ -163,33 +191,21 @@ const WhatHappensNext = () => {
           ))}
         </div>
 
-        {/* NAVIGATION ARROW BUTTONS: TABLET & MOBILE ONLY (HIDDEN ON DESKTOP LG+) */}
-        <div className="flex lg:hidden justify-end items-center gap-3 mt-4 sm:mt-5 md:mt-6 max-w-[1240px] m-auto">
-          <button
-            type="button"
-            onClick={handleScrollLeft}
-            disabled={!canScrollLeft}
-            aria-label="Previous step"
-            className={`w-10 h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center transition-all duration-200 ${canScrollLeft
-              ? 'bg-[#0DD180] text-white active:scale-90 shadow-md cursor-pointer hover:bg-[#0bbd73]'
-              : 'bg-slate-100 text-slate-300 border border-slate-200 cursor-not-allowed opacity-60'
-              }`}
-          >
-            <ChevronLeft className="w-5 h-5 md:w-6 md:h-6 stroke-[2.5]" />
-          </button>
-
-          <button
-            type="button"
-            onClick={handleScrollRight}
-            disabled={!canScrollRight}
-            aria-label="Next step"
-            className={`w-10 h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center transition-all duration-200 ${canScrollRight
-              ? 'bg-[#0DD180] text-white active:scale-90 shadow-md cursor-pointer hover:bg-[#0bbd73]'
-              : 'bg-slate-100 text-slate-300 border border-slate-200 cursor-not-allowed opacity-60'
-              }`}
-          >
-            <ChevronRight className="w-5 h-5 md:w-6 md:h-6 stroke-[2.5]" />
-          </button>
+        {/* SCROLL INDICATORS: mobile + tablet only */}
+        <div className="lg:hidden mt-6 flex items-center justify-center gap-2">
+          {STEPS.map((step, i) => (
+            <button
+              key={step.n}
+              type="button"
+              onClick={() => scrollToIndex(i)}
+              aria-label={`Go to step ${step.n}`}
+              aria-current={activeIndex === i}
+              className={`
+                h-[8px] rounded-full transition-all duration-300
+                ${activeIndex === i ? "w-[24px] bg-[#0DD180]" : "w-[8px] bg-[#0DD180]/30"}
+              `}
+            />
+          ))}
         </div>
       </Container>
     </section>

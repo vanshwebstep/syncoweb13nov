@@ -4,7 +4,7 @@ import { Container } from "../../../components/common/Container";
 import { useModal } from "../../../context/ModalContext";
 import heroBg from "https://webstepdev.com/demo/syncoWebsiteImages/one-to-one/OnetoOneHero.svg?v=087";
 import bannerDesktop from "https://webstepdev.com/demo/syncoWebsiteImages/one-to-one/banner_image.png";
-import mobileHero from "https://webstepdev.com/demo/syncoWebsiteImages/one-to-one/mobile_hero.png";
+import mobileHero from "https://webstepdev.com/demo/syncoWebsiteImages/one-to-one/mobile_hero.svg";
 import swoosh from "https://webstepdev.com/demo/syncoWebsiteImages/roadtorio/whiteline.png";
 
 export function HeroBanner() {
@@ -52,18 +52,32 @@ export function HeroBanner() {
                     </span>
 
                     {/* Heading */}
-                    <h1 className="mt-5 leading-[1.15]">
-                        <span className="block font-['Recline',sans-serif] font-bold text-[#042C89] text-[30px] xs:text-[36px] sm:text-[44px] md:text-[32px] lg:text-[48px]">
-                            Sometimes they just
-                        </span>
-                        <span className="block font-['Recline',sans-serif] font-bold text-[#042C89] text-[30px] xs:text-[36px] sm:text-[44px] md:text-[32px] lg:text-[48px]">
-                            need a little
-                        </span>
-                        <span className="relative inline-block font-['Gasoek_One',sans-serif] text-[#FFDE14] text-[38px] xs:text-[46px] sm:text-[56px] md:text-[40px] lg:text-[64px] mt-1">
-                            more attention.
-                            <img src={swoosh} alt="" aria-hidden="true" className="absolute left-0 -bottom-0 w-full h-auto pointer-events-none select-none" />
-                        </span>
-                    </h1>
+               <h1 className="mt-5 leading-[1.15]">
+  <span className="block font-['Recline',sans-serif] font-bold text-[#042C89] text-[30px] xs:text-[36px] sm:text-[44px] md:text-[32px] lg:text-[48px]">
+    Sometimes they just
+  </span>
+  <span className="block font-['Recline',sans-serif] font-bold text-[#042C89] text-[30px] xs:text-[36px] sm:text-[44px] md:text-[32px] lg:text-[48px]">
+    need a little
+  </span>
+  <span className="relative inline-block whitespace-nowrap font-['Gasoek_One',sans-serif] text-[#FFDE14] text-[38px] xs:text-[46px] sm:text-[56px] md:text-[40px] lg:text-[64px] mt-1 pb-2 md:pb-3">
+    more attention.
+    <svg
+      className="absolute left-0 md:bottom-2 bottom-0 w-full h-[8px] md:h-3.5 lg:h-4 pointer-events-none select-none"
+      viewBox="0 0 300 16"
+      preserveAspectRatio="none"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M2 11 C 70 3, 190 2, 298 7"
+        stroke="#FFFFFF"
+        strokeWidth="4"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  </span>
+</h1>
 
                     {/* Paragraph */}
                     <p className="mt-6 font-['Poppins',sans-serif] font-semibold text-white text-[14px] sm:text-[16px] md:text-[14px] lg:text-[17px] leading-[1.5]">

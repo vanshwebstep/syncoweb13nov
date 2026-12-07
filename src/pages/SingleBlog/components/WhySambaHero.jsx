@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Home, ChevronRight, Calendar, Clock, Facebook, MessageCircle, Link2 } from 'lucide-react';
 import { Container } from '../../../components/common/Container';
-import hero from 'https://webstepdev.com/demo/syncoWebsiteImages/blog/hero.png';
+import hero from 'https://webstepdev.com/demo/syncoWebsiteImages/legalpage/hero.svg';
 
 function estimateReadTime(blog) {
   if (blog?.readTime || blog?.readingTime) return blog.readTime || blog.readingTime;

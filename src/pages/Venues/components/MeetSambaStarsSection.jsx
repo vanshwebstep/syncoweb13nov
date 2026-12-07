@@ -60,12 +60,18 @@ export function MeetSambaStarsSection({ onBookTrial }) {
   return (
     <section className="relative w-full overflow-hidden bg-[#042C89] py-12 sm:py-16 lg:py-[70px] font-sans">
       {/* Background image (navy + green wave) */}
-      <img
-        src={COACH_BG}
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover object-right-bottom lg:object-bottom pointer-events-none select-none z-0"
-      />
+     <picture>
+  <source
+    media="(max-width: 1023px)"
+    srcSet={`${BASE}/venues/coachbgmobile.svg`}
+  />
+  <img
+    src={COACH_BG}
+    alt=""
+    aria-hidden="true"
+    className="absolute inset-0 w-full h-full object-cover object-right-bottom lg:object-bottom pointer-events-none select-none z-0"
+  />
+</picture>
 
       <Container className="relative z-10">
         <div className="flex flex-col lg:flex-row items-center gap-9 lg:gap-14 max-w-[1100px] mx-auto">

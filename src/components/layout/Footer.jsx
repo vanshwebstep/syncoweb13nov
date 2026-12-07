@@ -12,6 +12,7 @@ const coaching = 'https://webstepdev.com/demo/syncoWebsiteImages/Footer.png';
 const facebookIcon = 'https://webstepdev.com/demo/syncoWebsiteImages/Facebook.png';
 const instagramIcon = 'https://webstepdev.com/demo/syncoWebsiteImages/Instagram.png';
 const twitterIcon = 'https://webstepdev.com/demo/syncoWebsiteImages/Twitter.png';
+const tiktokIcon = 'https://webstepdev.com/demo/syncoWebsiteImages/TikTok.svg';
 const youtubeIcon = 'https://webstepdev.com/demo/syncoWebsiteImages/YouTube.png';
 const linkedinIcon = 'https://webstepdev.com/demo/syncoWebsiteImages/LinkendIn.png';
 
@@ -81,10 +82,10 @@ export function Footer() {
 
   const socialLinks = [
     { name: 'Facebook', icon: facebookIcon, url: 'https://facebook.com/sambasoccerschools' },
-    { name: 'Instagram', icon: instagramIcon, url: 'https://instagram.com/sambasoccerschools' },
+    { name: 'Instagram', icon: instagramIcon, url: 'https://www.instagram.com/sambasoccer_uk/' },
     { name: 'YouTube', icon: youtubeIcon, url: 'https://youtube.com/@sambasoccerschools' },
-    { name: 'LinkedIn', icon: linkedinIcon, url: 'https://linkedin.com/company/sambasoccerschools' },
-    { name: 'Twitter', icon: twitterIcon, url: 'https://twitter.com/sambasoccerschools' }
+    { name: 'LinkedIn', icon: linkedinIcon, url: 'https://www.linkedin.com/company/3529892/admin/dashboard/' },
+    { name: 'TikTok', icon: tiktokIcon, url: 'https://www.tiktok.com/@sambasoccerschools' }
   ];
 
   return (
@@ -485,7 +486,7 @@ export function Footer() {
         {/* Bottom Horizontal Line & Copyright Text */}
         <div className="pt-6 border-t border-white/20 text-center">
           <p className="text-white/80 text-[12px] leading-relaxed break-words px-4">
-            © 2026, Samba Soccer Schools Global Ltd | All Rights Reserved.
+            © 2027, Samba Soccer Schools Global Ltd | All Rights Reserved.
           </p>
         </div>
 

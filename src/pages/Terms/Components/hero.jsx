@@ -3,7 +3,8 @@ import React from "react";
 import { Container } from "../../../components/common/Container";
 
 /* ====== ASSETS ====== */
-const BG = "https://webstepdev.com/demo/syncoWebsiteImages/legalpage/hero.png";
+const BG = "https://webstepdev.com/demo/syncoWebsiteImages/legalpage/hero.svg";
+const BG_MOBILE = "https://webstepdev.com/demo/syncoWebsiteImages/legalpage/heromobile.svg";
 const WHITE_LINE = "https://webstepdev.com/demo/syncoWebsiteImages/roadtorio/whiteline.png";
 const ICON_CAL = "https://webstepdev.com/demo/syncoWebsiteImages/icons/calyellow.png";
 const ICON_CLOCK = "https://webstepdev.com/demo/syncoWebsiteImages/icons/clockyellow.png";
@@ -104,10 +105,20 @@ const Herobanner = ({
             {/* ========================================================================= */}
             {/* 2. WEB SCREEN HERO (Unchanged on web, but 100% hidden in print / PDF)     */}
             {/* ========================================================================= */}
-            <section
-                className="relative isolate w-full overflow-hidden bg-cover bg-bottom bg-no-repeat pt-10 pb-28 sm:pt-12 sm:pb-32 md:pt-14 md:pb-36 lg:pt-16 lg:pb-40 print:hidden"
-                style={{ backgroundImage: `url(${BG})` }}
-            >
+            <section className="relative isolate w-full overflow-hidden pt-10 pb-28 sm:pt-12 sm:pb-32 md:pt-14 md:pb-36 lg:pt-16 lg:pb-40 print:hidden">
+                {/* Background - Mobile */}
+                <div
+                    aria-hidden="true"
+                    className="md:hidden absolute inset-0 -z-10 bg-cover bg-bottom bg-no-repeat"
+                    style={{ backgroundImage: `url(${BG_MOBILE})` }}
+                />
+                {/* Background - Desktop / Tablet */}
+                <div
+                    aria-hidden="true"
+                    className="hidden md:block absolute inset-0 -z-10 bg-cover bg-bottom bg-no-repeat"
+                    style={{ backgroundImage: `url(${BG})` }}
+                />
+
                 <Container className="relative z-10">
                     {/* BREADCRUMB */}
                     <nav className="poppins mb-5 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-[#C9D3F0]">

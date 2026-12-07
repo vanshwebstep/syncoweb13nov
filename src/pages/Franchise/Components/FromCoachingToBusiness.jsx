@@ -53,13 +53,13 @@ export function FromCoachingToBusiness() {
               <span className="recline text-white block">From coaching</span>
               <span className="recline text-white block">sessions to your</span>
               <span className="block">
-                <span className="gasoek text-[#0DD180] relative inline-block">
+                <span className="gasoek text-[39px] sm:text-[52px] lg:text-[60px] text-[#0DD180] relative inline-block">
                   own business
                   {/* Yellow swoosh underline */}
                   <img
                     src="https://webstepdev.com/demo/syncoWebsiteImages/franchise/ownbusinessyellow.png"
                     alt="Swoosh"
-                    className="hidden md:block absolute -bottom-2 sm:-bottom-3 lg:-bottom-4 left-0 w-full h-auto object-contain pointer-events-none own-business-underline"
+                    className="hidden md:block absolute -bottom-2 sm:-bottom-4 lg:-bottom-8 left-0 w-full h-auto object-contain pointer-events-none own-business-underline"
                   />
                   <img
                     src="https://webstepdev.com/demo/syncoWebsiteImages/franchise/Vector.png"

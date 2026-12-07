@@ -84,14 +84,14 @@ export function Building() {
         </div>
 
         {/* ===== Cards ===== */}
-        <div className="mt-10 lg:mt-12 grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6 justify-items-center max-w-[1200px] mx-auto">
+        <div className="mt-8 lg:mt-12 grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6 justify-items-center max-w-[1200px] mx-auto">
           {PLANS.map((p) => (
             <div
               key={p.id}
-              className={`${p.cardBg} relative w-full max-w-[381.3px] lg:h-[420.51px] rounded-[28px] p-6 lg:p-7 flex flex-col shadow-xl`}
+              className={`${p.cardBg} relative w-full max-w-[381.3px] lg:h-[420.51px] rounded-[24px] lg:rounded-[28px] p-5 lg:p-7 flex flex-col shadow-xl`}
             >
               {p.badge && (
-                <span className="absolute top-5 left-6 lg:left-7 bg-[#042C89] text-[#FFDE14] font-['Poppins',sans-serif] font-bold text-[9px] tracking-wide uppercase px-3.5 py-1.5 rounded-full">
+                <span className="absolute top-5 left-5 lg:left-7 bg-[#042C89] text-[#FFDE14] font-['Poppins',sans-serif] font-bold text-[9px] tracking-wide uppercase px-3.5 py-1.5 rounded-full">
                   {p.badge}
                 </span>
               )}
@@ -101,26 +101,26 @@ export function Building() {
                   src={p.ball}
                   alt=""
                   aria-hidden="true"
-                  className="absolute top-4 right-4 w-[64px] lg:w-[76px] h-auto object-contain pointer-events-none select-none"
+                  className="absolute top-4 right-4 w-[56px] lg:w-[76px] h-auto object-contain pointer-events-none select-none"
                 />
               )}
 
               {/* Top content */}
-              <div className={p.badge ? 'mt-8 lg:mt-9' : 'mt-8 lg:mt-9'}>
+              <div className={p.badge ? 'mt-9' : 'mt-1 lg:mt-9'}>
                 <p className="font-['Poppins',sans-serif] font-bold text-[#042C89] text-[12px] lg:text-[14px] uppercase">
                   {p.label}
                 </p>
 
                 <p
                   translate="no"
-                  className="notranslate mt-2 font-['Gasoek_One',sans-serif] text-[#042C89] text-[46px] lg:text-[58px] leading-none"
+                  className="notranslate mt-2 font-['Gasoek_One',sans-serif] text-[#042C89] text-[44px] lg:text-[58px] leading-none"
                 >
                   {p.price}
                 </p>
 
                 {/* Pill */}
                 <span
-                  className={`mt-4 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-['Poppins',sans-serif] font-semibold text-[#042C89] text-[12px] lg:text-[13.5px] ${
+                  className={`mt-3 lg:mt-4 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-['Poppins',sans-serif] font-semibold text-[#042C89] text-[12px] lg:text-[13.5px] ${
                     p.pill.white ? 'bg-white' : 'bg-[#F4F6FB]'
                   }`}
                 >
@@ -128,7 +128,7 @@ export function Building() {
                   {p.pill.text}
                 </span>
 
-                <p className="mt-5 font-['Poppins',sans-serif] text-[#042C89] text-[13px] lg:text-[15px] leading-relaxed">
+                <p className="mt-4 lg:mt-5 font-['Poppins',sans-serif] text-[#042C89] text-[13px] lg:text-[15px] leading-relaxed">
                   {p.desc}
                 </p>
               </div>
@@ -137,7 +137,7 @@ export function Building() {
               <button
                 type="button"
                 onClick={handleBook}
-                className={`${p.btn} mt-auto w-full inline-flex items-center justify-center gap-2 font-['Poppins',sans-serif] font-bold text-[13px] lg:text-[15px] py-3.5 lg:py-4 rounded-full transition-all duration-200 active:scale-[0.99] cursor-pointer`}
+                className={`${p.btn} mt-6 lg:mt-auto w-full inline-flex items-center justify-center gap-2 font-['Poppins',sans-serif] font-bold text-[13px] lg:text-[15px] py-3.5 lg:py-4 rounded-full transition-all duration-200 active:scale-[0.99] cursor-pointer`}
               >
                 {p.cta} <ArrowRight className="w-4 h-4" />
               </button>
@@ -146,9 +146,9 @@ export function Building() {
         </div>
 
         {/* ===== Footnote ===== */}
-        <div className="mt-8 text-center font-semibold font-['Poppins',sans-serif]  text-[12px] lg:text-[14px] leading-relaxed">
-          <p className='text-[#042C89] '>Blocks are paid upfront. Sessions are booked at times that suit you.</p>
-          <p className="italic text-white">Venue hire, food and drinks are not included.</p>
+        <div className="mt-6 lg:mt-8 md:text-center  font-semibold font-['Poppins',sans-serif] text-[12px] lg:text-[14px] leading-relaxed">
+          <p className="text-[#042C89]">Blocks are paid upfront. <br class="md:hidden block" /> Sessions are booked at times that suit you.</p>
+         
         </div>
       </Container>
     </section>

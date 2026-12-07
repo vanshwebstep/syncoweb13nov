@@ -104,7 +104,7 @@ function SocialFooterBar() {
         </div>
 
         <a
-          href="#shop"
+          href="https://shop.sambasoccerschools.com/"
           className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 text-sm font-bold text-[#00A6E3] transition-colors hover:bg-white/90"
         >
           <ShoppingCart className="h-4 w-4" strokeWidth={2.5} />

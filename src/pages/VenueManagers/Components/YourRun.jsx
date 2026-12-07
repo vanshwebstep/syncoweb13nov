@@ -3,7 +3,7 @@ import { Container } from '../../../components/common/Container';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import texture1 from 'https://webstepdev.com/demo/syncoWebsiteImages/coaches/star-coach-main.svg';
-import texture1Mobile from 'https://webstepdev.com/demo/syncoWebsiteImages/coaches/start-coach-mobile-image.png';
+import texture1Mobile from 'https://webstepdev.com/demo/syncoWebsiteImages/coaches/start-coach-mobile-image.svg';
 import vectorBall from 'https://webstepdev.com/demo/syncoWebsiteImages/home/ball.png';
 import vectorBallMobile from 'https://webstepdev.com/demo/syncoWebsiteImages/home/ball-mobile.png';
 
@@ -88,10 +88,10 @@ export function YourRun() {
 
       {/* Title & Description */}
       <div className="space-y-2 pt-3 sm:pt-4">
-        <h3 className={`gasoek font-normal text-[17px] sm:text-[19px] lg:text-[19px] xl:text-[22px] 2xl:text-[26px] ${card.titleColor} uppercase leading-tight`}>
+        <h3 className={`gasoek font-normal text-[26px] sm:text-[19px] lg:text-[19px] xl:text-[22px] 2xl:text-[26px] ${card.titleColor} uppercase leading-tight`}>
           {card.title}
         </h3>
-        <p className="text-[12px] sm:text-[13px] lg:text-[13px] xl:text-[14.5px] 2xl:text-[16px] text-[#0F1A2A] poppins font-medium leading-[1.5]">
+        <p className="text-[16px] sm:text-[13px] lg:text-[13px] xl:text-[14.5px] 2xl:text-[16px] text-[#0F1A2A] poppins font-medium leading-[1.5]">
           {card.desc}
         </p>
       </div>
@@ -107,7 +107,7 @@ export function YourRun() {
         src={texture1Mobile} 
         alt="" 
         aria-hidden="true"
-        className="block md:hidden absolute inset-0 w-full h-full object-cover object-top pointer-events-none z-0" 
+        className="block md:hidden absolute inset-0 w-full h-full object-cover object-bottom pointer-events-none z-0" 
       />
 
       {/* Desktop background image */}
@@ -125,12 +125,12 @@ export function YourRun() {
           
           {/* Left Text Column */}
           <div className="w-full md:w-[42%] lg:mt-20 lg:w-[40%] flex flex-col justify-center">
-            <h2 className="gasoek text-[34px] sm:text-[42px] md:text-[38px] lg:text-[46px] xl:text-[58px] 2xl:text-[71px] leading-[1.04] uppercase">
-              <span className="block text-[#0DD180]">YOU RUN</span>
-              <span className="block text-[#00A6E3]">THE SHOW</span>
+            <h2 className="gasoek text-[60px] sm:text-[42px] md:text-[38px] lg:text-[46px] xl:text-[58px] 2xl:text-[71px] leading-[1.04] md:uppercase">
+              <span className="block text-[#0DD180]">You run</span>
+              <span className="block text-[#00A6E3]">the show</span>
             </h2>
 
-            <p className="text-white poppins font-bold text-[15px] sm:text-[17px] md:text-[17px] lg:text-[19px] xl:text-[24px] 2xl:text-[28px] leading-[1.3] mt-4 sm:mt-5">
+            <p className="text-white poppins font-bold text-[22px] sm:text-[17px] md:text-[17px] lg:text-[19px] xl:text-[24px] 2xl:text-[28px] leading-[1.3] mt-4 sm:mt-5">
               The coaches coach. You make sure the whole Samba <br className="hidden md:block" /> experience comes together.
             </p>
 
@@ -211,17 +211,17 @@ export function YourRun() {
             {/* Bottom CTA Banner (Green Pill) */}
             <div className="bg-[#0DD180] rounded-[24px] sm:rounded-[30px] lg:rounded-full px-5 sm:px-6 xl:px-8 py-3.5 sm:py-4 xl:py-5 mt-4 sm:mt-5 flex flex-col sm:flex-row md:items-center justify-between gap-3 sm:gap-4 shadow-xl">
               <div className="text-left">
-                <p className="text-white font-bold poppins text-[14px] sm:text-[15.5px] lg:text-[16px] xl:text-[19px] 2xl:text-[21px] leading-snug">
+                <p className="text-white font-bold poppins text-[24px] sm:text-[15.5px] lg:text-[16px] xl:text-[19px] 2xl:text-[21px] leading-snug">
                   You&apos;re not standing on the sidelines.
                 </p>
-                <p className="text-[#042C89] font-bold mt-0.5 sm:mt-1 md:mt-0 poppins text-[12.5px] sm:text-[13.5px] lg:text-[14px] xl:text-[17px] 2xl:text-[20px] leading-snug">
+                <p className="text-[#042C89] font-bold mt-0.5 sm:mt-1 md:mt-0 poppins text-[18px] sm:text-[13.5px] lg:text-[14px] xl:text-[17px] 2xl:text-[20px] leading-snug">
                   You&apos;re the person making it happen.
                 </p>
               </div>
 
               <a
-                href="#apply"
-                className="bg-[#FFDE14] uppercase md:capitalize w-max hover:bg-[#ebd000] text-[#042C89] font-bold text-[12px] sm:text-[13px] lg:text-[14px] xl:text-[15px] px-5 sm:px-6 py-2 sm:py-2.5 rounded-full transition-all shrink-0 poppins inline-block"
+                href="#applynow"
+                className="bg-[#FFDE14] uppercase md:capitalize w-max hover:bg-[#ebd000] text-[#042C89] font-bold text-[20px] sm:text-[13px] lg:text-[14px] xl:text-[15px] px-5 sm:px-6 py-2 sm:py-2.5 rounded-full transition-all shrink-0 poppins inline-block"
               >
                 Apply Now
               </a>

@@ -48,23 +48,23 @@ const CARDS = [
 const Card = ({ img, title, text, border, titleColor }) => (
   <div
     className={`
-      flex h-full border-r-[6px] md:border-r-[8px] border-b-[6px] md:border-b-[8px] px-4 sm:px-6 xl:px-7 py-5 sm:py-6 flex-col overflow-hidden justify-between rounded-[24px] sm:rounded-[32px] xl:rounded-[38px] bg-white shadow-md
+      flex h-full border-r-[6px] md:border-r-[8px] border-b-[6px] md:border-b-[8px] px-3 sm:px-6 xl:px-7 py-4 sm:py-6 flex-col overflow-hidden justify-between rounded-[22px] sm:rounded-[32px] xl:rounded-[38px] bg-white shadow-md
       ${border} 
     `}
   >
-    <div className="flex justify-center items-center h-[140px] sm:h-[160px] xl:h-[180px]">
+    <div className="flex justify-center items-center w-full sm:h-[160px] xl:h-[180px]">
       <img
         src={img}
         alt={title}
-        className="block max-h-full w-auto object-contain select-none"
+        className="block w-full h-auto sm:w-auto sm:h-full sm:max-h-full object-contain select-none"
       />
     </div>
 
     <div className="flex flex-1 flex-col pt-3">
-      <h3 className={`gasoek text-[18px] sm:text-[20px] lg:text-[20px] xl:text-[22px] 2xl:text-[24px] tracking-[1%] leading-tight ${titleColor}`}>
+      <h3 className={`gasoek text-[24px] sm:text-[20px] lg:text-[20px] xl:text-[22px] 2xl:text-[24px] tracking-[1%] leading-tight ${titleColor}`}>
         {title}
       </h3>
-      <p className="mt-2 poppins text-[12px] sm:text-[13px] lg:text-[12.5px] xl:text-[13.5px] 2xl:text-[14px] leading-[1.55] text-[#27364B] font-normal">
+      <p className="mt-2 poppins text-[14px] sm:text-[13px] lg:text-[12.5px] xl:text-[13.5px] 2xl:text-[14px] leading-[1.55] text-[#27364B] font-normal">
         {text}
       </p>
     </div>
@@ -132,11 +132,15 @@ const ToolsToLead = () => {
             </span>
             <span className="relative inline-block gasoek text-[#FFDE14] text-[36px] sm:text-[46px] md:text-[54px] lg:text-[60px] xl:text-[68px] 2xl:text-[75px] leading-[1.05] mt-0.5">
               tools to lead
-             <img src={LEAD_VECTOR} alt="" className="lg:max-w-[165px] max-w-[100px] ms-auto mt-2" />
+              <img
+                src={LEAD_VECTOR}
+                alt=""
+                className="lg:max-w-[165px] max-w-[90px] ms-auto mt-2 translate-x-1 sm:translate-x-5 lg:translate-x-8"
+              />
             </span>
           </h2>
 
-          <div className="mt-4 sm:mt-5 max-w-[620px] mx-auto text-[#042C89] poppins md:font-semibold font-bold text-[13.5px] sm:text-[15px] md:text-[16px] lg:text-[16.5px] xl:text-[18px] 2xl:text-[20px] leading-[1.55]">
+          <div className="mt-4 sm:mt-5 max-w-[620px] mx-auto text-[#042C89] poppins md:font-semibold font-bold text-[19px] sm:text-[15px] md:text-[16px] lg:text-[16.5px] xl:text-[18px] 2xl:text-[20px] leading-[1.55]">
             <p>You&apos;ll have real responsibility for your venue. But you won&apos;t be left to figure it out on your own.</p>
           </div>
         </div>
@@ -155,7 +159,7 @@ const ToolsToLead = () => {
             <div
               key={card.title}
               className="
-                w-[82%] sm:w-[calc((100%-16px)/2)] md:w-[calc((100%-32px)/3)]
+                w-[72%] sm:w-[calc((100%-16px)/2)] md:w-[calc((100%-32px)/3)]
                 lg:w-auto lg:shrink
                 shrink-0 snap-start flex flex-col
               "

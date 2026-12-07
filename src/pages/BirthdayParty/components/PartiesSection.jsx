@@ -11,9 +11,32 @@ import vector from 'https://webstepdev.com/demo/syncoWebsiteImages/yellow-vector
 import blue from 'https://webstepdev.com/demo/syncoWebsiteImages/bluevector.png';
 import trophyTeamPhoto from 'https://webstepdev.com/demo/syncoWebsiteImages/venues/philosophy-ball-mastery-blob.png';
 import googleBg from 'https://webstepdev.com/demo/syncoWebsiteImages/birthday-party/what_happend_banner.png';
-import swoosh from 'https://webstepdev.com/demo/syncoWebsiteImages/roadtorio/Swoosh.png';
 
 const GOOGLE_REVIEWS_URL = 'https://www.google.com/maps/place/?q=place_id:ChIJafINar4PdkgRiqEM52XuP-I'; // TODO: put real Google reviews link
+
+const STYLE_BLUE = {
+  cardClass: 'bg-[#00A6E3]',
+  textClass: 'text-white',
+  authorClass: 'text-white',
+  subClass: 'text-white/70',
+  starClass: 'fill-[#FFDE14] text-[#FFDE14]',
+};
+
+const STYLE_YELLOW = {
+  cardClass: 'bg-[#FFDE14]',
+  textClass: 'text-[#042C89]',
+  authorClass: 'text-[#042C89]',
+  subClass: 'text-[#042C89]/60',
+  starClass: 'fill-[#042C89] text-[#042C89]',
+};
+
+const STYLE_WHITE = {
+  cardClass: 'bg-white border border-[#E5EAF3]',
+  textClass: 'text-[#042C89]',
+  authorClass: 'text-[#042C89]',
+  subClass: 'text-[#797A88]',
+  starClass: 'fill-[#FFDE14] text-[#FFDE14]',
+};
 
 const REVIEWS = [
   {
@@ -21,11 +44,7 @@ const REVIEWS = [
     avatar: avatar3,
     initial: 'A',
     text: 'Fantastic organisation of a birthday party football workshop for my 9 year old son! Kids absolutely loved it!',
-    cardClass: 'bg-[#00A6E3]',
-    textClass: 'text-white',
-    authorClass: 'text-white',
-    subClass: 'text-white/70',
-    starClass: 'fill-[#FFDE14] text-[#FFDE14]',
+    ...STYLE_BLUE,
   },
   {
     name: 'Mohamed Hassan',
@@ -33,23 +52,22 @@ const REVIEWS = [
     initial: 'M',
     avatarBg: 'bg-[#5B6BDB]',
     text: 'We had a fun birthday because of Samba Soccer School! Thank you! And a big shout to Toby!!',
-    cardClass: 'bg-[#FFDE14]',
-    textClass: 'text-[#042C89]',
-    authorClass: 'text-[#042C89]',
-    subClass: 'text-[#042C89]/60',
-    starClass: 'fill-[#042C89] text-[#042C89]',
+    ...STYLE_YELLOW,
   },
   {
     name: 'Ali McCulloch',
     avatar: avatar2,
     initial: 'A',
     text: 'John was super engaging and brilliant at making sure everyone had fun. My son and his friends had a ball! Thank you!',
-    cardClass: 'bg-white border border-[#E5EAF3]',
-    textClass: 'text-[#042C89]',
-    authorClass: 'text-[#042C89]',
-    subClass: 'text-[#797A88]',
-    starClass: 'fill-[#FFDE14] text-[#FFDE14]',
+    ...STYLE_WHITE,
   },
+];
+
+// Mobile: Ali pehle (blue), phir baaki
+const MOBILE_REVIEWS = [
+  { ...REVIEWS[2], ...STYLE_BLUE },
+  { ...REVIEWS[0], ...STYLE_YELLOW },
+  { ...REVIEWS[1], ...STYLE_WHITE },
 ];
 
 function GoogleG({ className = 'w-5 h-5' }) {
@@ -67,7 +85,7 @@ function ReviewCard({ r, mobile = false }) {
   return (
     <div
       className={`${r.cardClass} rounded-[20px] p-6 ${
-        mobile ? 'min-h-[260px]' : 'min-h-[200px]'
+        mobile ? 'min-h-[170px]' : 'min-h-[200px]'
       } flex flex-col text-left`}
     >
       {/* Stars */}
@@ -121,7 +139,7 @@ export function VenueParentsAllRoadsSection() {
     const el = scrollRef.current;
     if (!el) return;
     const idx = Math.round(el.scrollLeft / el.clientWidth);
-    if (idx !== active && idx >= 0 && idx < REVIEWS.length) setActive(idx);
+    if (idx !== active && idx >= 0 && idx < MOBILE_REVIEWS.length) setActive(idx);
   };
 
   const goTo = (i) => {
@@ -145,25 +163,38 @@ export function VenueParentsAllRoadsSection() {
       >
         <Container className="relative z-10">
           {/* ===== Heading ===== */}
-          <div className="text-center">
+          <div className="text-left md:text-center">
             <h2 className="leading-[1.1]">
               <span className="block font-['Recline',sans-serif] font-bold text-[#042C89] text-[28px] sm:text-[34px] lg:text-[36px]">
                 Parties they’ll
               </span>
-              <span className="relative inline-block font-['Gasoek_One',sans-serif] text-[#0DD180] text-[40px] sm:text-[48px] lg:text-[54px] mt-2">
+              <span className="relative inline-block whitespace-nowrap font-['Gasoek_One',sans-serif] text-[#0DD180] text-[40px] sm:text-[48px] lg:text-[54px]  pb-2 md:pb-3">
                 remember.
-                <img
-                  src={swoosh}
-                  alt=""
+                <svg
+                  className="absolute left-0 bottom-0 w-full h-[8px] md:h-3.5 lg:h-4 pointer-events-none select-none"
+                  viewBox="0 0 300 16"
+                  preserveAspectRatio="none"
+                  fill="none"
                   aria-hidden="true"
-                  className="absolute left-0 -bottom-2 w-full h-auto pointer-events-none select-none"
-                />
+                >
+                  <path
+                    d="M2 11 C 70 3, 190 2, 298 7"
+                    stroke="#FFD60A"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </svg>
               </span>
             </h2>
 
             {/* Google pill */}
-            <div className="mt-6 block">
-              <a href="https://www.google.com/maps/place/?q=place_id:ChIJafINar4PdkgRiqEM52XuP-I" target="_blank" className="inline-flex items-center gap-3 bg-[#EEF3FB] rounded-full px-5 py-2.5">
+            <div className="mt-5 md:mt-6 block">
+              <a
+                href="https://www.google.com/maps/place/?q=place_id:ChIJafINar4PdkgRiqEM52XuP-I"
+                target="_blank"
+                className="inline-flex items-center gap-3 bg-[#EEF3FB] rounded-full px-5 py-2.5"
+              >
                 <GoogleG className="w-5 h-5" />
                 <span className="flex gap-0.5">
                   {[...Array(5)].map((_, i) => (
@@ -191,8 +222,8 @@ export function VenueParentsAllRoadsSection() {
               onScroll={onScroll}
               className="flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
-              {REVIEWS.map((r) => (
-                <div key={r.name} className="w-full shrink-0 snap-center px-1">
+              {MOBILE_REVIEWS.map((r) => (
+                <div key={r.name} className="w-full shrink-0 snap-center">
                   <ReviewCard r={r} mobile />
                 </div>
               ))}
@@ -200,7 +231,7 @@ export function VenueParentsAllRoadsSection() {
 
             {/* Dots */}
             <div className="mt-4 flex items-center justify-center gap-2">
-              {REVIEWS.map((_, i) => (
+              {MOBILE_REVIEWS.map((_, i) => (
                 <button
                   key={i}
                   type="button"
@@ -215,21 +246,18 @@ export function VenueParentsAllRoadsSection() {
           </div>
 
           {/* ===== CTA ===== */}
-          <div className="mt-8 text-center">
+          <div className="mt-6 md:mt-8 text-center">
             <a
               href={GOOGLE_REVIEWS_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block rounded-full border-2 border-[#042C89] bg-white px-8 py-3 font-['Poppins',sans-serif] font-bold text-[#042C89] text-[12px] hover:bg-[#042C89] hover:text-white transition-colors"
+              className="block md:inline-block w-full md:w-auto rounded-full border-2 border-[#042C89] bg-white px-8 py-3.5 md:py-3 font-['Poppins',sans-serif] font-bold text-[#042C89] text-[12px] hover:bg-[#042C89] hover:text-white transition-colors"
             >
               See more reviews on Google
             </a>
           </div>
         </Container>
       </section>
-
-    
-
     </div>
   );
 }

@@ -4,7 +4,9 @@ import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 
 /* ====== REPLACE THESE PATHS LATER ====== */
 const BG_DESKTOP = "https://webstepdev.com/demo/syncoWebsiteImages/coaches/star-coach-main.svg"; // dark blue pattern + light blue wave
-const BG_MOBILE = "https://webstepdev.com/demo/syncoWebsiteImages/coaches/start-coach-mobile-image.png";
+const BG_MOBILE = "https://webstepdev.com/demo/syncoWebsiteImages/coaches/start-coach-mobile-image.svg";
+const FOOTBALL_IMG = "https://webstepdev.com/demo/syncoWebsiteImages/coaches/footballimg.svg";
+
 /* ======================================= */
 
 const CARDS = [
@@ -134,7 +136,7 @@ const StarCoach = () => {
   return (
     <section
       className="
-        relative isolate w-full px-2 md:px-0 overflow-hidden py-14 sm:py-16 md:py-20 lg:py-24
+        relative isolate z-[2] w-full px-2 md:px-0 overflow-x-clip py-14 sm:py-16 md:py-20 lg:py-24
         bg-cover bg-bottom bg-no-repeat
         bg-[image:var(--bg-mobile)] md:bg-[image:var(--bg-desktop)]
       "
@@ -143,7 +145,20 @@ const StarCoach = () => {
         "--bg-mobile": `url(${BG_MOBILE})`,
       }}
     >
-      <Container className="grid grid-cols-1 items-center gap-10 md:grid-cols-[1fr_1.1fr] md:gap-4 lg:gap-8 xl:gap-12 2xl:gap-14">
+      {/* FOOTBALL IMAGE: dono sections ke beech overlap karta hua */}
+      <img
+        src={FOOTBALL_IMG}
+        alt=""
+        aria-hidden="true"
+        className="
+          pointer-events-none select-none absolute z-[1] hidden md:block
+          left-[8%] lg:left-[8%] xl:left-[8%]
+          -bottom-10 lg:-bottom-14 xl:-bottom-16
+          w-[110px] lg:w-[150px] xl:w-[250px] 2xl:w-[280px] h-auto
+        "
+      />
+
+      <Container className="relative z-10 grid grid-cols-1 items-center gap-10 md:grid-cols-[1fr_1.1fr] md:gap-4 lg:gap-8 xl:gap-12 2xl:gap-14">
         {/* LEFT: TEXT */}
         <div className="w-full max-w-[500px] lg:max-w-[480px] xl:max-w-[540px]">
           <h2 className="leading-[1.1] md:leading-[1.02]">

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, Info, X, Copy, Check, Navigation, ParkingSquare, Train, Bus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -8,9 +8,9 @@ import { useVenue } from '../VenueContext';
 
 const BASE = 'https://webstepdev.com/demo/syncoWebsiteImages';
 const icon = (name) => `${BASE}/icons/${name}.png`;
-const SWOOSH = `${BASE}/roadtorio/Swoosh.png`;
 const STARTER_BOX = `${BASE}/venues/${encodeURIComponent('Starter pack box')}.png`;
 const RECT_BG = `${BASE}/venues/rectanglebg.png`;
+const RECT_BG_MOBILE = `${BASE}/venues/rectanglebgMobile.svg`;
 
 /* ====== Defaults (venue / API se na aaye to fallback) ====== */
 const DEFAULT_CLASSES = [
@@ -79,7 +79,14 @@ const toText = (v) => {
 
 const getGettingThere = (venue) => {
   const g = venue?.gettingThere || venue?.getting_there || {};
-  const parking = toText(g.parking) || toText(venue?.parkingInfo) || toText(venue?.parking) || 'Free on-street on Saturdays';
+  const apiParkingNote = venue?.parkingNote || venue?.parkingInfo?.parkingNote;
+  const parking =
+    toText(g.parking) ||
+    apiParkingNote ||
+    (venue?.hasParking ? 'Parking available on site.' : '') ||
+    toText(venue?.parkingInfo) ||
+    toText(venue?.parking) ||
+    'Free on-street on Saturdays';
   const train = toText(g.train) || toText(venue?.trainInfo) || toText(venue?.train) || 'Imperial Wharf, 6 min walk';
   const bus = toText(g.bus) || toText(venue?.busInfo) || toText(venue?.bus) || 'Routes 11 and 22 stop on Lots Road';
   return [
@@ -88,6 +95,77 @@ const getGettingThere = (venue) => {
     { key: 'bus', label: 'Bus', text: bus, Icon: Bus },
   ].filter((r) => r.text);
 };
+
+/* =====================================================================
+   Underline sirf text ki last line pe (ek line ho to poori line pe)
+   ===================================================================== */
+function LastLineUnderline({ text, className = '', color = '#FFD60A' }) {
+  const boxRef = useRef(null);
+  const wordRefs = useRef([]);
+  const [pos, setPos] = useState({ left: 0, top: 0, width: 0 });
+  const words = String(text).split(' ').filter(Boolean);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const els = wordRefs.current.filter(Boolean);
+      if (!els.length) return;
+      const lastTop = els[els.length - 1].offsetTop;
+      const lineEls = els.filter((el) => Math.abs(el.offsetTop - lastTop) < 4);
+      const first = lineEls[0];
+      const last = lineEls[lineEls.length - 1];
+      setPos({
+        left: first.offsetLeft,
+        top: last.offsetTop + last.offsetHeight,
+        width: last.offsetLeft + last.offsetWidth - first.offsetLeft,
+      });
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (boxRef.current) ro.observe(boxRef.current);
+    window.addEventListener('resize', measure);
+    if (document.fonts?.ready) document.fonts.ready.then(measure);
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [text]);
+
+  return (
+    <span ref={boxRef} className={`relative block mt-1 pb-4 ${className}`}>
+      {words.map((w, i) => (
+        <React.Fragment key={i}>
+          <span ref={(el) => (wordRefs.current[i] = el)} className="inline-block">
+            {w}
+          </span>
+          {i < words.length - 1 ? ' ' : null}
+        </React.Fragment>
+      ))}
+      <svg
+        className="absolute pointer-events-none select-none"
+        style={{
+          left: pos.left,
+          top: pos.top - 6,
+          width: pos.width,
+          height: 12,
+        }}
+        viewBox="0 0 300 16"
+        preserveAspectRatio="none"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M2 11 C 70 3, 190 2, 298 7"
+          stroke={color}
+          strokeWidth="4"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+    </span>
+  );
+}
 
 /* =====================================================================
    DIRECTIONS POPUP
@@ -380,17 +458,15 @@ export function VenueClassesInfo({ onBookMembership, onBookTrial, onJoinWaitingL
                 Weekly football classes for kids
               </p>
               <h2 className="mt-3 leading-[1.1]">
-  <span className="recline block font-bold text-[#042C89] text-[30px] sm:text-[36px] lg:text-[40px]">Classes at</span>
-  <span className="gasoek relative mt-1 inline-block pb-2.5 text-[30px] text-[#0DD180] sm:text-[52px] lg:pb-4 lg:text-[72px]">
-    {name}.
-    <img
-      src={SWOOSH}
-      alt=""
-      aria-hidden="true"
-      className="pointer-events-none absolute bottom-0 left-0 h-[5px] w-full max-w-[195px] select-none object-fill sm:h-[9px] sm:max-w-[280px] lg:h-[14px] lg:max-w-none"
-    />
-  </span>
-</h2>
+                <span className="recline block font-bold text-[#042C89] text-[30px] sm:text-[36px] lg:text-[40px]">
+                  Classes at
+                </span>
+                <LastLineUnderline
+                  text={`${name}.`}
+                  className="gasoek text-[#0DD180] text-[30px] sm:text-[50px] lg:text-[50px] leading-[1.1]"
+                  color="#FFD60A"
+                />
+              </h2>
               <p className="poppins mt-6 text-[#042C89] text-[15px] lg:text-[17px] leading-relaxed max-w-[420px] lg:max-w-none">
                 Pick your child’s class and book their first session FREE.
               </p>
@@ -460,7 +536,7 @@ export function VenueClassesInfo({ onBookMembership, onBookTrial, onJoinWaitingL
                     {/* Time */}
                     <div className="flex items-center gap-2.5 lg:gap-3 lg:order-1">
                       <img src={icon('clocksky')} alt="" className="w-[18px] h-[18px] object-contain shrink-0" />
-                      <span className="poppins font-bold text-[#042C89] text-[17px] lg:text-[18px] whitespace-nowrap">{c.time}</span>
+                      <span className="poppins font-bold text-[#042C89] text-[15px] lg:text-[18px] whitespace-nowrap">{c.time}</span>
                     </div>
 
                     {/* Status (mobile: time ke right me) */}
@@ -561,10 +637,10 @@ export function VenueFirstSession({ onBookTrial }) {
   const { openModal } = useModal();
 
   // Dynamic starter pack prices from venue
-  const starterItem = venue?.starterPacks?.[0];
-  const normalPrice = starterItem?.price ? `£${Number(starterItem.price).toFixed(2)}` : '£89.99';
-  const offerPrice = starterItem?.offerPrice ? `£${Number(starterItem.offerPrice).toFixed(2)}` : '£49.99';
-  const holdHours = venue?.starterPackHoldHours || 24;
+  const starterItem = venue?.starterPacks?.[0] || venue?.raw?.starterPacks?.[0];
+  const normalPrice = starterItem?.price != null ? `£${Number(starterItem.price).toFixed(2)}` : '£89.99';
+  const offerPrice = starterItem?.offerPrice != null ? `£${Number(starterItem.offerPrice).toFixed(2)}` : '£49.99';
+  const holdHours = Number(starterItem?.offerPriceDuration ?? venue?.starterPackHoldHours) || 24;
 
   const handleBook = () => {
     if (onBookTrial) return onBookTrial(venue);
@@ -582,9 +658,23 @@ export function VenueFirstSession({ onBookTrial }) {
             <p className="poppins font-bold text-[#00A6E3] text-[10.5px] lg:text-[13px] tracking-[0.04em] uppercase">How the free trial works</p>
             <h2 className="mt-3 leading-[1.1]">
               <span className="recline block font-bold text-[#042C89] text-[30px] sm:text-[36px] lg:text-[40px]">Your first</span>
-              <span className="gasoek relative inline-block text-[#0DD180] text-[36px] sm:text-[44px] lg:text-[50px] mt-1">
+              <span className="gasoek relative inline-block whitespace-nowrap text-[#0DD180] text-[36px] sm:text-[44px] lg:text-[50px] mt-1 pb-2 md:pb-3">
                 session.
-                <img src={SWOOSH} alt="" aria-hidden="true" className="absolute left-0 -bottom-1.5 lg:-bottom-2 w-full h-[5px] sm:h-[7px] lg:h-auto object-fill pointer-events-none select-none" />
+                <svg
+                  className="absolute left-0 bottom-0 w-full h-[8px] md:h-3.5 lg:h-4 pointer-events-none select-none"
+                  viewBox="0 0 300 16"
+                  preserveAspectRatio="none"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M2 11 C 70 3, 190 2, 298 7"
+                    stroke="#FFD60A"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </svg>
               </span>
             </h2>
             <p className="poppins mt-8 font-medium text-[#042C89] text-[14px] lg:text-[17px]">
@@ -614,20 +704,30 @@ export function VenueFirstSession({ onBookTrial }) {
             ))}
           </div>
 
-          {/* ===== Offer banner (rectanglebg) ===== */}
+          {/* ===== Offer banner (mobile: rectanglebgMobile, desktop: rectanglebg) ===== */}
           <div className="relative mt-8 lg:mt-14">
-            <div
-              className="relative overflow-hidden rounded-[24px] lg:rounded-[28px] bg-[#042C89] bg-cover bg-right-bottom bg-no-repeat px-6 sm:px-8 lg:pl-[240px] lg:pr-10 pt-7 pb-8 lg:py-9 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5"
-              style={{ backgroundImage: `url(${RECT_BG})` }}
-            >
+            <div className="relative overflow-hidden rounded-[24px] lg:rounded-[28px] bg-[#042C89] px-6 sm:px-8 lg:pl-[240px] lg:pr-10 pt-7 pb-10 lg:py-9 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-12 min-h-[215px] lg:min-h-0">
+              {/* Mobile bg */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-cover bg-right-bottom bg-no-repeat lg:hidden pointer-events-none"
+                style={{ backgroundImage: `url(${RECT_BG_MOBILE})` }}
+              />
+              {/* Desktop bg */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 hidden lg:block bg-cover bg-right-bottom bg-no-repeat pointer-events-none"
+                style={{ backgroundImage: `url(${RECT_BG})` }}
+              />
+
               <div className="relative z-10 max-w-[560px]">
-                <h3 className="poppins font-bold text-white text-[17px] lg:text-[20px] leading-tight">
-                  <span className="block lg:inline text-[#FFDE14] lg:text-white text-[15px] lg:text-[20px] mb-1 lg:mb-0">Loved it?</span>{' '}
+                <h3 className="poppins font-bold text-white text-[18px] lg:text-[20px] leading-tight">
+                  <span className="block lg:inline text-[#FFDE14] lg:text-white text-[18px] lg:text-[20px] mb-1 lg:mb-0">Loved it?</span>{' '}
                   Join within {holdHours} hours of the trial
                 </h3>
-                <p className="poppins mt-2 text-white/85 text-[12.5px] lg:text-[15px] leading-relaxed">
+                <p className="font-medium poppins mt-3 lg:mt-2 text-white/90 lg:text-white/85 text-[13.5px] lg:text-[15px] leading-relaxed">
                   Their place is held for {holdHours} hours and the starter pack is{' '}
-                  <span translate="no" className="notranslate font-bold text-[#FFDE14]">{offerPrice}</span> instead of{' '}
+                  <span translate="no" className="notranslate font-bold text-white lg:text-[#FFDE14]">{offerPrice}</span> instead of{' '}
                   <span translate="no" className="notranslate font-bold">{normalPrice}</span>.
                 </p>
               </div>
@@ -635,7 +735,7 @@ export function VenueFirstSession({ onBookTrial }) {
               <button
                 type="button"
                 onClick={handleBook}
-                className="poppins relative z-10 inline-flex items-center justify-center gap-2 bg-[#FFDE14] hover:bg-[#f2d100] text-[#042C89] font-bold text-[14px] lg:text-[16px] px-7 lg:px-9 py-3.5 lg:py-4 rounded-full shadow-md transition-all duration-300 hover:scale-[1.03] active:scale-95 cursor-pointer whitespace-nowrap self-start lg:self-auto"
+                className="poppins relative z-10 inline-flex items-center justify-center gap-2 bg-[#FFDE14] hover:bg-[#f2d100] text-[#042C89] font-bold text-[13px] lg:text-[16px] px-7 lg:px-9 py-3.5 lg:py-4 rounded-full shadow-md transition-all duration-300 hover:scale-[1.03] active:scale-95 cursor-pointer whitespace-nowrap self-start lg:self-auto"
               >
                 Book a FREE trial <ArrowRight className="w-4 h-4 lg:w-5 lg:h-5" />
               </button>

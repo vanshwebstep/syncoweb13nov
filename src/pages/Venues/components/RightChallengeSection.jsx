@@ -92,8 +92,8 @@ export function RightChallengeSection() {
   return (
     <section className="relative w-full overflow-hidden bg-[#F6F8FC] py-12 sm:py-16 lg:py-20">
       {/* soft blobs */}
-      <span aria-hidden="true" className="absolute -top-24 -right-24 w-[300px] h-[300px] rounded-full bg-[#FFF4C2] opacity-70 pointer-events-none" />
-      <span aria-hidden="true" className="absolute -bottom-40 -left-32 w-[420px] h-[420px] rounded-full bg-[#E3F8EE] opacity-80 pointer-events-none" />
+      <span  aria-hidden="true" className="md:block hidden absolute -top-24 -right-24 w-[300px] h-[300px] rounded-full bg-[#FFF4C2] opacity-70 pointer-events-none" />
+      <span aria-hidden="true" className="md:block hidden absolute -bottom-40 -left-32 w-[420px] h-[420px] rounded-full bg-[#E3F8EE] opacity-80 pointer-events-none" />
 
       <Container className="relative z-10">
         <div className="flex flex-col lg:flex-row gap-7 lg:gap-12 items-center lg:items-center max-w-[1250px] mx-auto">

@@ -42,15 +42,29 @@ export function FourLevelSection() {
       <Container className="relative z-10 px-5 sm:px-6">
         {/* ===== Heading ===== */}
         <div className="text-left sm:text-center">
-          <h2 className="leading-[1.1]">
-            <span className="block font-['Recline',sans-serif] font-bold text-white text-[25px] sm:text-[34px] lg:text-[40px]">
-              Different starting points.
-            </span>
-            <span className="relative inline-block font-['Gasoek_One',sans-serif] text-[#FFDE14] text-[32px] sm:text-[42px] lg:text-[50px] mt-1">
-              Same attention.
-              <img src={SWOOSH} alt="" aria-hidden="true" className="absolute left-0 -bottom-1.5 sm:-bottom-2 w-full h-auto pointer-events-none select-none" />
-            </span>
-          </h2>
+         <h2 className="leading-[1.1]">
+  <span className="block font-['Recline',sans-serif] font-bold text-white text-[25px] sm:text-[34px] lg:text-[40px]">
+    Different starting points.
+  </span>
+  <span className="relative inline-block whitespace-nowrap font-['Gasoek_One',sans-serif] text-[#FFDE14] text-[32px] sm:text-[42px] lg:text-[50px] mt-1 pb-2 md:pb-3">
+    Same attention.
+    <svg
+      className="absolute left-0 bottom-0 w-full h-[8px] md:h-3.5 lg:h-4 pointer-events-none select-none"
+      viewBox="0 0 300 16"
+      preserveAspectRatio="none"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M2 11 C 70 3, 190 2, 298 7"
+        stroke="#FFFFFF"
+        strokeWidth="4"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  </span>
+</h2>
           <p className="mt-5 sm:mt-6 font-['Poppins',sans-serif] text-white text-[16px] leading-[1.5] sm:text-[14px] lg:text-[17px]">
             Whatever stage they’re at, the session is built around them.
           </p>
@@ -61,13 +75,15 @@ export function FourLevelSection() {
           {CARDS.map((c) => (
             <div
               key={c.title}
-              className="w-full max-w-none sm:max-w-[282px] flex flex-row sm:flex-col items-center sm:items-stretch gap-4 sm:gap-0 bg-white rounded-[20px] sm:rounded-[24px] p-3.5 pr-4 sm:p-3.5 lg:p-4 sm:pb-7 lg:pb-9 shadow-xl"
+              className="group w-full max-w-none sm:max-w-[282px] flex flex-row sm:flex-col items-center sm:items-stretch gap-4 sm:gap-0 bg-white rounded-[20px] sm:rounded-[24px] p-3.5 pr-4 sm:p-3.5 lg:p-4 sm:pb-7 lg:pb-9 shadow-xl hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300"
             >
-              <img
-                src={img(c.image)}
-                alt={c.title}
-                className="w-[104px] h-[104px] shrink-0 sm:w-full sm:h-auto sm:aspect-[134/124] object-cover rounded-[14px] sm:rounded-[18px] lg:rounded-[20px]"
-              />
+              <div className="w-[104px] h-[104px] shrink-0 sm:w-full sm:h-auto sm:aspect-[134/124] overflow-hidden rounded-[14px] sm:rounded-[18px] lg:rounded-[20px]">
+                <img
+                  src={img(c.image)}
+                  alt={c.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 pointer-events-none"
+                />
+              </div>
               <div className="sm:px-1.5 sm:mt-5 text-left">
                 <h3 className="font-['Recline',sans-serif] font-bold text-[#042C89] text-[15px] sm:text-[17px] lg:text-[19px] leading-tight">
                   {c.title}

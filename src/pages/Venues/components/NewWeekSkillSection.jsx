@@ -135,7 +135,7 @@ export function NewWeekSkillSection() {
               {CARDS.map((card) => (
                 <div
                   key={card.title}
-                  className="bg-[#042C89] rounded-[22px] overflow-hidden shadow-2xl text-white relative flex flex-col hover:-translate-y-1.5 transition-all duration-300 group shrink-0 snap-start w-[78%] sm:w-auto"
+                  className="bg-[#042C89] rounded-[22px] overflow-hidden  text-white relative flex flex-col hover:-translate-y-1.5 transition-all duration-300 group shrink-0 snap-start w-[78%] sm:w-auto"
                 >
                   {/* Photo */}
                   <div className="relative w-full overflow-hidden shrink-0">

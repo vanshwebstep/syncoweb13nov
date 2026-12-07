@@ -4,7 +4,8 @@ import { Container } from '../../../components/common/Container';
 const IMG = 'https://webstepdev.com/demo/syncoWebsiteImages/blog';
 const heroBg = `${IMG}/Hero.png`;
 const kidsCelebrating = `${IMG}/Kidscelebrating.png`;
-const featuredPattern = `${IMG}/FeaturedBlogCard.png`;
+const featuredPattern = `${IMG}/FeaturedBlogCard.svg`;
+const featuredPatternMobile = `${IMG}/FeaturedBlogCardMobile.svg`; // bg + image dono is svg me
 const featuredKids = `${IMG}/featuredkids.png`; // <-- apni featured image ka sahi naam daal dena
 
 export function HowToPlanBanner() {
@@ -86,41 +87,53 @@ export function HowToPlanBanner() {
       <section className="w-full py-10">
         <Container>
           <div
-            className="relative overflow-hidden rounded-[28px] md:rounded-[32px] bg-[#16D77F] bg-cover bg-center"
-            style={{ backgroundImage: `url(${featuredPattern})` }}
+            className="
+              relative overflow-hidden rounded-[28px] md:rounded-[32px] bg-[#16D77F]
+              bg-no-repeat bg-[length:100%_auto] 
+              bg-cover bg-center
+              bg-[image:var(--bg-mobile)] md:bg-[image:var(--bg-desktop)]
+            "
+            style={{
+              "--bg-desktop": `url(${featuredPattern})`,
+              "--bg-mobile": `url(${featuredPatternMobile})`,
+            }}
           >
             <div className="relative z-10 flex flex-col md:flex-row md:items-stretch">
-              {/* Left copy */}
-              <div className="w-full md:w-[52%] px-6 sm:px-10 lg:pl-[30px] py-10 md:py-12 flex flex-col justify-center">
+              {/* Left copy (mobile pe niche space image ke liye pb-[260px]) */}
+              <div className="w-full md:w-[52%] px-6 sm:px-10 lg:pl-[30px] pt-7 pb-[185px] sm:pb-[320px] md:py-12 flex flex-col justify-center">
                 <span className="poppins self-start bg-[#042C89] text-white text-[12px] font-bold uppercase tracking-wide px-4 py-1.5 rounded-full mb-5">
                   Featured
                 </span>
 
-                <h2 className="gasoek text-white text-[58px] leading-[1.05]">
+                <h2 className="gasoek text-white text-[40px] sm:text-[50px] md:text-[58px] leading-[1.05]">
                   How to plan
                 </h2>
-                <h2 className="recline text-[#042C89] text-[46px] leading-[1.15] mb-5">
-                  football sessions <br className="hidden md:block" /> for children?
+                <h2 className="recline text-[#042C89] mt-2 text-[32px] sm:text-[36px] md:text-[46px]  mb-5">
+                  football sessions <br className=" block" /> for children?
                 </h2>
 
-                <p className="poppins text-[#042C89] text-[16px] font-bold leading-[1.5] max-w-[360px]">
+                <p className="poppins text-[#042C89] text-[16px] font-bold leading-[1.5] max-w-[360px] hidden md:block">
                   A simple plan for a fun, safe session: warm-up, drills, a match and a reward at the end.
                 </p>
 
-                <div className="mt-6 flex items-center gap-4 flex-wrap">
-                  <button className="poppins inline-flex items-center gap-2 bg-[#042C89] text-white text-[15px] font-bold px-7 py-3.5 rounded-full hover:bg-[#031f63] transition-colors">
+                <div className="mt-2 md:mt-6 flex items-center gap-4 flex-wrap">
+                  <button className="poppins hidden md:inline-flex items-center gap-2 bg-[#042C89] text-white text-[15px] font-bold px-7 py-3.5 rounded-full hover:bg-[#031f63] transition-colors">
                     Read article <span>→</span>
                   </button>
-                  <span className="poppins text-[#042C89] text-[13px] font-medium">
+                  <span className="poppins hidden md:inline text-[#042C89] text-[13px] font-medium">
                     Ethan · 12 Oct 2026 · 6 min read
                   </span>
                 </div>
               </div>
 
-              {/* Right image */}
-              <div className="relative w-full md:w-[48%] h-[260px] md:h-auto md:min-h-[340px]">
-                <div className="absolute inset-0 md:-left-10 overflow-hidden rounded-tl-[40px] md:rounded-tl-[260px] md:rounded-bl-[40px]">
-                 
+              {/* Right image: desktop only (mobile pe image svg ke andar hai) */}
+              <div className="relative hidden md:block md:w-[48%] md:min-h-[340px]">
+                <div className="absolute inset-0 md:-left-10 overflow-hidden md:rounded-tl-[260px] md:rounded-bl-[40px]">
+                  <img
+                    src={featuredKids}
+                    alt="Kids playing football"
+                    className="h-full w-full object-cover"
+                  />
                   {/* green blob bottom-right */}
                   <div className="absolute -bottom-16 -right-16 w-[180px] h-[180px] rounded-full bg-[#16D77F]" />
                 </div>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useLayoutEffect, useRef } from 'react';
 import { ArrowRight, Check, Star, ChevronDown, MapPin } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Container } from '../../../components/common/Container';
@@ -9,7 +9,6 @@ const BASE = 'https://webstepdev.com/demo/syncoWebsiteImages';
 const VENUE_BG = `${BASE}/venues/venuemainbg.svg`;
 const VENUE_BG_MOBILE = `${BASE}/venues/venuemainbgmobile.png`;
 const DEFAULT_VENUE_IMG = `${BASE}/venues/venuemainimg.png`;
-const WHITELINE = `${BASE}/roadtorio/whiteline.png`;
 const icon = (name) => `${BASE}/icons/${name}.png`;
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -22,6 +21,78 @@ const getNextDateForDay = (dayIndex = 6) => {
   d.setDate(d.getDate() + (diff === 0 ? 7 : diff));
   return d;
 };
+
+/* Underline sirf text ki last line pe (ek line ho to poori line pe) */
+function LastLineUnderline({ text, className = '', color = '#FFFFFF' }) {
+  const boxRef = useRef(null);
+  const wordRefs = useRef([]);
+  const [pos, setPos] = useState({ left: 0, top: 0, width: 0 });
+  const words = String(text).split(' ').filter(Boolean);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const els = wordRefs.current.filter(Boolean);
+      if (!els.length) return;
+      const lastTop = els[els.length - 1].offsetTop;
+      const lineEls = els.filter((el) => Math.abs(el.offsetTop - lastTop) < 4);
+      const first = lineEls[0];
+      const last = lineEls[lineEls.length - 1];
+      setPos({
+        left: first.offsetLeft,
+        top: last.offsetTop + last.offsetHeight,
+        width: last.offsetLeft + last.offsetWidth - first.offsetLeft,
+      });
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (boxRef.current) ro.observe(boxRef.current);
+    window.addEventListener('resize', measure);
+    if (document.fonts?.ready) document.fonts.ready.then(measure);
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [text]);
+
+  return (
+    <span ref={boxRef} className={`relative block mt-1 pb-4 ${className}`}>
+      {words.map((w, i) => (
+        <React.Fragment key={i}>
+          <span
+            ref={(el) => (wordRefs.current[i] = el)}
+            className="inline-block"
+          >
+            {w}
+          </span>
+          {i < words.length - 1 ? ' ' : null}
+        </React.Fragment>
+      ))}
+      <svg
+        className="absolute pointer-events-none select-none"
+        style={{
+          left: pos.left,
+          top: pos.top - 6,
+          width: pos.width,
+          height: 12,
+        }}
+        viewBox="0 0 300 16"
+        preserveAspectRatio="none"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M2 11 C 70 3, 190 2, 298 7"
+          stroke={color}
+          strokeWidth="4"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+    </span>
+  );
+}
 
 export function VenuesHero({ venue: propVenue, onBookTrial, onSeeTimes }) {
   const navigate = useNavigate();
@@ -50,8 +121,10 @@ export function VenuesHero({ venue: propVenue, onBookTrial, onSeeTimes }) {
   const facility = venue.facility && venue.facility !== '-' ? `${venue.facility} sports facility` : 'Indoor sports hall';
 
   const sinceYear = 2009;
-  const rating = '4.8';
-  const ratingNote = 'From hundreds of parents';
+  const rawRating = venue?.ratingData?.averageRating ?? venue?.ratingData?.ratingOutOf5;
+  const rating = rawRating != null ? Number(rawRating).toFixed(1) : '4.8';
+  const totalReviews = Number(venue?.ratingData?.totalReviews) || 0;
+  const ratingNote = totalReviews > 0 ? `From ${totalReviews} parent${totalReviews === 1 ? '' : 's'}` : 'From hundreds of parents';
   const childrenCount = '20,000+';
   const yearsOfSamba = Math.max(new Date().getFullYear() - sinceYear, 0);
 
@@ -128,29 +201,29 @@ export function VenuesHero({ venue: propVenue, onBookTrial, onSeeTimes }) {
         <Container className="relative z-10 pt-10 pb-20 lg:pt-[60px] lg:pb-[110px]">
           {/* Venue Switcher dropdown */}
           {allVenues && allVenues.length > 1 && (
-            <div className="mb-6 flex items-center gap-2 flex-wrap">
-              <span className="poppins text-xs font-semibold text-white/80 flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-[#FFDE14]" /> Choose Venue:
-              </span>
-              <div className="relative inline-block">
-                <select
-                  value={venue.venueId || venue.id || ''}
-                  onChange={(e) => changeVenue && changeVenue(e.target.value)}
-                  className="poppins appearance-none bg-[#0F3FA8] hover:bg-[#1449BD] text-white border border-white/20 font-bold text-[12px] lg:text-[13px] px-4 py-2 pr-8 rounded-full cursor-pointer focus:outline-none shadow-sm transition-colors"
-                >
-                  {allVenues.map((item) => (
-                    <option
-                      key={item.venueId || item.id}
-                      value={item.venueId || item.id}
-                      className="bg-[#042C89] text-white"
-                    >
-                      {item.venueName || item.name} ({item.area || item.postal_code})
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="w-3.5 h-3.5 text-white/80 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
-            </div>
+           <div className="mb-6 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 w-full">
+  <span className="poppins text-xs font-semibold text-white/80 flex items-center gap-1.5 shrink-0">
+    <MapPin className="w-3.5 h-3.5 text-[#FFDE14]" /> Choose Venue:
+  </span>
+  <div className="relative block w-full sm:w-auto sm:min-w-[240px] sm:max-w-[360px]">
+    <select
+      value={venue.venueId || venue.id || ''}
+      onChange={(e) => changeVenue && changeVenue(e.target.value)}
+      className="poppins appearance-none w-full truncate bg-[#0F3FA8] hover:bg-[#1449BD] text-white border border-white/20 font-bold text-[14px] sm:text-[12px] lg:text-[13px] px-4 py-2.5 sm:py-2 pr-9 rounded-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#FFDE14]/60 shadow-sm transition-colors"
+    >
+      {allVenues.map((item) => (
+        <option
+          key={item.venueId || item.id}
+          value={item.venueId || item.id}
+          className="bg-[#042C89] text-white"
+        >
+          {item.venueName || item.name} ({item.area || item.postal_code})
+        </option>
+      ))}
+    </select>
+    <ChevronDown className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-white/80 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+  </div>
+</div>
           )}
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
@@ -164,15 +237,11 @@ export function VenuesHero({ venue: propVenue, onBookTrial, onSeeTimes }) {
                 <span className="recline block font-bold text-white text-[34px] sm:text-[44px] lg:text-[58px]">
                   Football classes
                 </span>
-                <span className="gasoek relative inline-block text-[#FFDE14] text-[42px] sm:text-[54px] lg:text-[78px] mt-1">
-                  in {areaName}.
-                  <img
-                    src={WHITELINE}
-                    alt=""
-                    aria-hidden="true"
-                    className="absolute left-0 -bottom-1.5 lg:-bottom-2 w-full max-w-[190px] sm:max-w-[250px] lg:max-w-none h-[6px] sm:h-[8px] lg:h-auto object-fill pointer-events-none select-none"
-                  />
-                </span>
+                <LastLineUnderline
+                  text={`in ${areaName}.`}
+                  className="gasoek text-[#FFDE14] text-[42px] sm:text-[54px] lg:text-[78px] leading-[1.1]"
+                  color="#FFFFFF"
+                />
               </h1>
 
               <p className="poppins mt-6 lg:mt-8 max-w-[520px] text-white text-[15px] sm:text-[16px] lg:text-[19px] leading-relaxed">
@@ -213,7 +282,7 @@ export function VenuesHero({ venue: propVenue, onBookTrial, onSeeTimes }) {
                 />
 
                 {/* Rating card */}
-                <a href="https://www.google.com/maps/place/?q=place_id:ChIJafINar4PdkgRiqEM52XuP-I" target="_blank"  className="absolute -top-4 right-5 lg:-top-5 lg:-right-8 bg-white rounded-[16px] shadow-xl px-4 py-3 flex items-center gap-3 z-10">
+                <a href="https://www.google.com/maps/place/?q=place_id:ChIJafINar4PdkgRiqEM52XuP-I" target="_blank" rel="noopener noreferrer" className="absolute -top-4 right-5 lg:-top-5 lg:-right-8 bg-white rounded-[16px] shadow-xl px-4 py-3 flex items-center gap-3 z-10">
                   <span className="poppins font-bold text-[#042C89] text-[24px] lg:text-[30px] leading-none">{rating}</span>
                   <div>
                     <div className="flex gap-0.5">

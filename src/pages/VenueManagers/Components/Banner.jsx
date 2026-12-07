@@ -3,7 +3,7 @@ import React from "react";
 import { Container } from "../../../components/common/Container";
 
 /* ====== REPLACE THESE PATHS LATER ====== */
-const BG_DESKTOP = "https://webstepdev.com/demo/syncoWebsiteImages/venueManager/hero_desktop.png";
+const BG_DESKTOP = "https://webstepdev.com/demo/syncoWebsiteImages/venueManager/hero_desktop_1.png";
 const BG_MOBILE = "https://webstepdev.com/demo/syncoWebsiteImages/venueManager/hero-mobile.png";
 const COACH_IMG = "https://webstepdev.com/demo/syncoWebsiteImages/venueManager/Image_1.png"; // coach + kid cutout (optional)
 const WAVE_IMG = "https://webstepdev.com/demo/syncoWebsiteImages/venueManager/hero_layer.png"; // bottom white wave (optional)
@@ -17,7 +17,7 @@ const Banner = () => {
         <section
             className="
                 relative isolate w-full z-[9] overflow-hidden
-                pt-10 pb-0 sm:pt-12 sm:pb-14 md:pt-14 md:pb-16 lg:pt-16 lg:pb-20 xl:pt-20 xl:pb-24 2xl:py-24
+                pt-10 pb-0 sm:pt-12 sm:pb-14 md:pt-14 md:pb-12 lg:pt-16 lg:pb-20 xl:pt-16 xl:pb-16 2xl:py-24
                 bg-cover bg-bottom bg-no-repeat
                 bg-[image:var(--bg-mobile)] md:bg-[image:var(--bg-desktop)]
             "
@@ -56,7 +56,7 @@ const Banner = () => {
                     </p>
 
                     <a
-                        href="#apply"
+                        href="#applynow"
                         className="
                           mt-5 sm:mt-6 inline-flex items-center gap-2   justify-center
                           rounded-full bg-[#042C89] px-6 py-2.5 sm:px-8 sm:py-3.5

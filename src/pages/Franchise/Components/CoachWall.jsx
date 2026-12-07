@@ -99,15 +99,17 @@ export function CoachWall() {
           {cards.map((c) => (
             <div
               key={c.title}
-              className="relative overflow-hidden rounded-[18px] min-h-[230px] px-6 pt-6 pb-14 flex items-center shrink-0 w-[99%] snap-center md:w-auto md:shrink"
+              className="group relative overflow-hidden rounded-[18px] min-h-[230px] px-6 pt-6 pb-14 flex items-center shrink-0 w-[99%] snap-center md:w-auto md:shrink
+                         transition-all duration-300 ease-out md:hover:-translate-y-2 md:hover:shadow-[0_16px_30px_rgba(4,44,137,0.25)]"
             >
               <img
                 src={c.image}
                 alt=""
                 aria-hidden="true"
-                className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none coach-card-bg"
+                className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none coach-card-bg
+                           transition-transform duration-500 ease-out md:group-hover:scale-105"
               />
-              <div className="relative z-10 max-w-[52%]">
+              <div className="relative z-10 max-w-[52%] transition-transform duration-300 ease-out md:group-hover:translate-x-1">
                 <h3
                   className="gasoek capitalize text-[18px] lg:text-[22px] leading-[1.08] mb-2"
                   style={{ color: c.titleColor }}
@@ -125,7 +127,10 @@ export function CoachWall() {
           ))}
 
           {/* CTA card */}
-          <div className="rounded-[18px] bg-[#FFDD14] px-6 py-7 flex flex-col justify-center min-h-[230px] shrink-0 w-[85%] snap-center md:w-auto md:shrink">
+          <div
+            className="rounded-[18px] bg-[#FFDD14] px-6 py-7 flex flex-col justify-center min-h-[230px] shrink-0 w-[85%] snap-center md:w-auto md:shrink
+                       transition-all duration-300 ease-out md:hover:-translate-y-2 md:hover:shadow-[0_16px_30px_rgba(4,44,137,0.25)]"
+          >
             <h3 className="recline text-[#042C89] font-bold text-[22px] mb-2">
               Sounds like you?
             </h3>

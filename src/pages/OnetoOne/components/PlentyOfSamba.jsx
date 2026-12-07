@@ -53,16 +53,29 @@ export function PlentyOfSamba() {
       <Container className="relative z-10">
         {/* ===== Heading ===== */}
         <div className="md:text-center text-left max-w-[760px] mx-auto">
-          <h2 className="leading-[1.1]">
-            <span className="block font-['Recline',sans-serif] font-bold text-[#042C89] text-[34px] sm:text-[44px] lg:text-[56.96px]">
-              Built around
-            </span>
-            <span className="relative inline-block font-['Gasoek_One',sans-serif] text-[#0DD180] text-[42px] sm:text-[54px] lg:text-[71.2px] mt-1">
-              their game.
-              <img src={SWOOSH} alt="" aria-hidden="true" className="absolute left-0 -bottom-0 w-full h-auto pointer-events-none select-none" />
-            </span>
-          </h2>
-
+         <h2 className="leading-[1.1]">
+  <span className="block font-['Recline',sans-serif] font-bold text-[#042C89] text-[34px] sm:text-[44px] lg:text-[56.96px]">
+    Built around
+  </span>
+  <span className="relative inline-block whitespace-nowrap font-['Gasoek_One',sans-serif] text-[#0DD180] text-[42px] sm:text-[54px] lg:text-[71.2px] mt-1 pb-2 md:pb-3">
+    their game.
+    <svg
+      className="absolute left-0 bottom-0 w-full h-[8px] md:h-3.5 lg:h-4 pointer-events-none select-none"
+      viewBox="0 0 300 16"
+      preserveAspectRatio="none"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M2 11 C 70 3, 190 2, 298 7"
+        stroke="#FFD60A"
+        strokeWidth="4"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  </span>
+</h2>
           <p className="mt-7 font-['Poppins',sans-serif] font-medium text-[#042C89] text-[14px] sm:text-[16px] lg:text-[17px] leading-relaxed max-w-[480px] mx-auto">
             We start with where your child is now, then build each session around what they need next.
           </p>
@@ -73,7 +86,7 @@ export function PlentyOfSamba() {
           {CARDS.map((c) => (
             <div
               key={c.n}
-              className="relative w-full lg:w-[588px] h-[210px] sm:h-[230px] lg:h-[260px] rounded-[24px]"
+              className="group relative w-full lg:w-[588px] h-[210px] sm:h-[230px] lg:h-[260px] rounded-[24px] shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300"
               style={{ backgroundColor: c.bg }}
             >
               {/* Text */}
@@ -93,7 +106,7 @@ export function PlentyOfSamba() {
               <img
                 src={c.img}
                 alt={c.title}
-                className="absolute right-3 sm:right-5 lg:right-8 -bottom-[14%] h-[118%] w-auto max-w-[52%] object-contain object-bottom pointer-events-none select-none z-20"
+                className="absolute right-3 sm:right-5 lg:right-8 -bottom-[14%] h-[118%] w-auto max-w-[52%] object-contain object-bottom pointer-events-none select-none z-20 origin-bottom transition-transform duration-500 ease-out group-hover:scale-105 group-hover:-translate-y-1.5 group-hover:-translate-x-1"
               />
             </div>
           ))}

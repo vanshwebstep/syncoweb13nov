@@ -52,14 +52,28 @@ export function PlentyOfSamba() {
         {/* ===== Heading ===== */}
         <div className="text-left lg:text-center max-w-[760px] mx-auto">
           <h2 className="leading-[1.1]">
-            <span className="block font-['Recline',sans-serif] font-bold text-[#042C89] text-[28px] sm:text-[36px] lg:text-[44.49px]">
-              Football. Friends.
-            </span>
-            <span className="relative inline-block font-['Gasoek_One',sans-serif] text-[#0DD180] text-[32px] sm:text-[44px] lg:text-[55.62px] mt-1">
-              Plenty of Samba.
-              <img src={SWOOSH} alt="" className="absolute left-0 bottom-0 w-full h-auto pointer-events-none" />
-            </span>
-          </h2>
+  <span className="block font-['Recline',sans-serif] font-bold text-[#042C89] text-[28px] sm:text-[36px] lg:text-[44.49px]">
+    Football. Friends.
+  </span>
+  <span className="relative inline-block whitespace-nowrap font-['Gasoek_One',sans-serif] text-[#0DD180] text-[32px] sm:text-[44px] lg:text-[55.62px] mt-1 pb-2 md:pb-3">
+    Plenty of Samba.
+    <svg
+      className="absolute left-0 bottom-0 w-full h-[8px] md:h-3.5 lg:h-4 pointer-events-none select-none"
+      viewBox="0 0 300 16"
+      preserveAspectRatio="none"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M2 11 C 70 3, 190 2, 298 7"
+        stroke="#FFD60A"
+        strokeWidth="4"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  </span>
+</h2>
 
           <p className="mt-5 lg:mt-6 font-['Poppins',sans-serif] font-medium text-[#042C89] text-[14px] lg:text-[20px] leading-relaxed">
             From the first touch to the final whistle, we keep

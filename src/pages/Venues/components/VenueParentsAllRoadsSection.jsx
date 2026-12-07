@@ -82,9 +82,12 @@ function ReviewCard({ r, mobile = false }) {
 }
 
 export function VenueParentsAllRoadsSection() {
-  const { venueName } = useVenue();
+  const { venue, venueName } = useVenue();
   const [active, setActive] = useState(0);
   const scrollRef = useRef(null);
+
+  const rawRating = venue?.ratingData?.averageRating ?? venue?.ratingData?.ratingOutOf5;
+  const ratingDisplay = rawRating != null ? Number(rawRating).toFixed(1) : '4.8';
 
   // Card width + gap (gap-3 = 12px) se active dot nikalo
   const onScroll = () => {
@@ -141,7 +144,7 @@ export function VenueParentsAllRoadsSection() {
             <div className="mt-6 md:mt-10 block">
               <div className="inline-flex items-center gap-3 md:gap-4 bg-[#EEF3FB] rounded-full px-5 md:px-8 py-3 md:py-3.5">
                 <span className="font-['Gasoek_One',sans-serif] text-[#042C89] text-[18px] md:text-[20px] leading-none">
-                  4.8
+                  {ratingDisplay}
                 </span>
                 <span className="flex gap-1">
                   {[...Array(5)].map((_, i) => (

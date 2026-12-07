@@ -1,7 +1,7 @@
 import React from 'react';
 import { Container } from '../../../components/common/Container';
 import whyHeroBg from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/hero-banner_1.svg?v=213';
-import whyHeroBgMb from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/why-samba-mobile.png';
+import whyHeroBgMb from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/why-samba-mobile.svg';
 import yellowUnderline from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/yellowbig.svg';
 import mobilelayer from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/mobile-layer-why-samba.png?v=4355';
 import desklayer from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/banner-part.svg';
@@ -16,7 +16,7 @@ export function WhySambaHero() {
         backgroundSize: 'cover',
         backgroundPosition: 'left',
       }}
-      className="relative w-full overflow-hidden font-sans bg-[#00A6E3] pt-[130px] pb-0 sm:pt-[140px] md:pt-[130px] lg:pt-[160px] 2xl:pt-[190px] flex flex-col md:block"
+      className="relative w-full overflow-hidden font-sans bg-[#00A6E3] pt-[100px] mb-[-10px] pb-0 sm:pt-[140px] md:pt-[130px] lg:pt-[160px] 2xl:pt-[190px] flex flex-col md:block"
     >
       {/* Mobile background */}
       <div
@@ -31,7 +31,7 @@ export function WhySambaHero() {
             Bring back
           </h2>
 
-          <h1 className="gasoek  text-[#042C89] text-[61px] md:text-[44px] lg:text-[60px] xl:text-[70px] 2xl:text-[88px] leading-[1] md:leading-[0.95] tracking-[1.57px] mt-1 mb-6">
+          <h1 className="gasoek  text-[#042C89] text-[61px] md:text-[44px] lg:text-[60px] xl:text-[70px] 2xl:text-[88px] leading-[1] md:leading-[0.95] tracking-[1.57px] md:mt-1 -mt-4 mb-6">
             the beautiful <br />
             <span className="relative inline-block">
               game
@@ -70,7 +70,7 @@ export function WhySambaHero() {
         src={mobilelayer}
         alt=""
         aria-hidden="true"
-        className="block md:hidden relative z-[20] w-full h-auto mt-4 -mb-px align-bottom"
+        className="block md:hidden relative z-[20] w-full h-auto mt-[-20px] -mb-px align-bottom"
       />
 
       {/* Desktop layer */}

@@ -107,6 +107,26 @@ export async function fetchClassById(classId) {
 }
 
 /**
+ * Normalize a payment plan's price into monthly and full-duration totals.
+ * Handles both full-term prices (e.g. 623.88 for 12m) and already-monthly prices (e.g. 51.99 for 12m).
+ */
+export function resolvePlanAmounts(plan, fallbackDuration = 1) {
+  if (!plan || plan.price == null) return { monthly: null, total: null };
+  const rawPrice = Number(plan.price);
+  if (!Number.isFinite(rawPrice) || rawPrice <= 0) return { monthly: null, total: null };
+  const dur = Number(plan.duration) || fallbackDuration || 1;
+  if (dur <= 1) return { monthly: rawPrice, total: rawPrice };
+  const perMonthIfDivided = rawPrice / dur;
+  const priceLesson = Number(plan.priceLesson);
+  const isAlreadyMonthly =
+    (Number.isFinite(priceLesson) && priceLesson > 0 && perMonthIfDivided < priceLesson) ||
+    perMonthIfDivided < 20;
+  const monthly = isAlreadyMonthly ? rawPrice : perMonthIfDivided;
+  const total = isAlreadyMonthly ? rawPrice * dur : rawPrice;
+  return { monthly, total };
+}
+
+/**
  * Transform an API venue into the format used by FindAClass UI components.
  */
 export function transformApiVenue(raw) {
@@ -187,15 +207,15 @@ export function transformApiVenue(raw) {
     const p6 = plans.find((p) => p.students === studentCount && p.duration === 6);
     const p1 = plans.find((p) => p.students === studentCount && p.duration === 1);
 
-    const m12TotalPrice = p12 && p12.price != null ? Number(p12.price) : null;
-    const m12PerChild = m12TotalPrice != null ? (m12TotalPrice / 12 / studentCount).toFixed(2) : '-';
-    const m12TotalMonthly = m12TotalPrice != null ? (m12TotalPrice / 12).toFixed(2) : '-';
+    const { monthly: m12MonthlyNum, total: m12TotalPrice } = resolvePlanAmounts(p12, 12);
+    const m12PerChild = m12MonthlyNum != null ? (m12MonthlyNum / studentCount).toFixed(2) : '-';
+    const m12TotalMonthly = m12MonthlyNum != null ? m12MonthlyNum.toFixed(2) : '-';
 
-    const m6TotalPrice = p6 && p6.price != null ? Number(p6.price) : null;
-    const m6PerChild = m6TotalPrice != null ? (m6TotalPrice / 6 / studentCount).toFixed(2) : '-';
-    const m6TotalMonthly = m6TotalPrice != null ? (m6TotalPrice / 6).toFixed(2) : '-';
+    const { monthly: m6MonthlyNum, total: m6TotalPrice } = resolvePlanAmounts(p6, 6);
+    const m6PerChild = m6MonthlyNum != null ? (m6MonthlyNum / studentCount).toFixed(2) : '-';
+    const m6TotalMonthly = m6MonthlyNum != null ? m6MonthlyNum.toFixed(2) : '-';
 
-    const m1TotalPrice = p1 && p1.price != null ? Number(p1.price) : null;
+    const { total: m1TotalPrice } = resolvePlanAmounts(p1, 1);
     const m1PerChild = m1TotalPrice != null ? (m1TotalPrice / studentCount).toFixed(2) : '-';
 
     const saveVal =
@@ -305,9 +325,12 @@ export function transformApiVenue(raw) {
     latitude: Number(raw.latitude) || null,
     longitude: Number(raw.longitude) || null,
     facility: raw.facility || '-',
+    howToEnterFacility: raw.howToEnterFacility || '',
     parkingNote: raw.parkingNote || '',
     hasParking: Boolean(raw.hasParking),
     isCongested: Boolean(raw.isCongested),
+    hasStarterPack: raw.starterPack !== false,
+    starterPackHoldHours: Number(starterPackItem?.offerPriceDuration) || 24,
     distanceMiles: apiDistance,
     distanceDisplay: apiDistanceDisplay,
     mapDistanceDisplay: apiDistanceDisplay,
@@ -865,13 +888,14 @@ export async function checkParentEmail(email) {
  * Parent login: POST /api/parent/auth/login
  * (falls back to legacy /api/parent/login/ if the new route returns 404)
  */
-export async function loginParent(email, password) {
+export async function loginParent(email, password, offerToken = '') {
   if (!email || !email.trim()) throw new Error('Please enter your email address.');
   if (!password) throw new Error('Please enter your password.');
 
   const body = {
     email: email.trim().toLowerCase(),
-    password
+    password,
+    ...(offerToken && String(offerToken).trim() ? { offerToken: String(offerToken).trim() } : {})
   };
 
   try {
@@ -885,10 +909,11 @@ export async function loginParent(email, password) {
       throw new Error(result?.message || 'Login failed. Please check your credentials.');
     }
 
-    const token = result?.token || result?.data?.token;
+    const token = result?.token || result?.data?.token || result?.data?.accessToken;
     if (token && typeof localStorage !== 'undefined') {
       localStorage.setItem('token', token);
       localStorage.setItem('parentToken', token);
+      localStorage.setItem('parent_token', token);
     }
 
     return result;
@@ -1419,4 +1444,83 @@ export async function fetchHolidayUniformProduct() {
   const uniformData = result?.data ?? result;
   console.log('[fetchHolidayUniformProduct] Uniform product loaded successfully:', uniformData);
   return uniformData;
+}
+
+/**
+ * Fetch public pre-login offer preview for 1-to-1 or Birthday Party:
+ * GET /api/parent/offers/:offerToken
+ */
+export async function fetchPublicOfferPreview(offerToken) {
+  if (!offerToken) {
+    return { httpStatus: 404, ok: false, message: 'Offer token is missing.', data: null };
+  }
+
+  const cleanBase = BASE_URL.replace(/\/+$/, '');
+  const url = `${cleanBase}/api/parent/offers/${encodeURIComponent(String(offerToken).trim())}`;
+
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: { 'Content-Type': 'application/json' },
+    redirect: 'follow',
+  });
+
+  const text = await response.text();
+  let json = {};
+  if (text) {
+    try {
+      json = JSON.parse(text);
+    } catch {
+      json = { message: text };
+    }
+  }
+
+  return {
+    httpStatus: response.status,
+    ok: response.ok && json?.status !== false,
+    message: json?.message || json?.error || '',
+    data: json?.data || (response.ok ? json : null),
+  };
+}
+
+/**
+ * Register a new parent account for an Offer link:
+ * POST /api/parent/auth/register
+ * Payload: { email, password, offerToken }
+ * Response: { token, redirectUrl }
+ */
+export async function registerOfferAccount({ email, password, offerToken = '' }) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!cleanEmail) throw new Error('Please enter your email address.');
+  if (!password) throw new Error('Please enter a password.');
+
+  const { response, result } = await postJson('/api/parent/auth/register', {
+    email: cleanEmail,
+    password,
+    offerToken: String(offerToken || '').trim(),
+  });
+
+  if (!response.ok || result?.status === false) {
+    throw new Error(
+      result?.message || result?.error || `Registration failed (${response.status}).`
+    );
+  }
+
+  const token = result?.data?.token || result?.token || result?.data?.accessToken || '';
+  const admin = result?.data?.admin || result?.admin || null;
+  if (token && typeof localStorage !== 'undefined') {
+    localStorage.setItem('token', token);
+    localStorage.setItem('parentToken', token);
+    localStorage.setItem('parent_token', token);
+    if (admin) {
+      localStorage.setItem('parentData', JSON.stringify(admin));
+    }
+  }
+
+  return {
+    raw: result,
+    token,
+    admin,
+    code: result?.data?.code || result?.code || '',
+    redirectUrl: result?.data?.redirectUrl || result?.redirectUrl || '',
+  };
 }

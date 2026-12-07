@@ -59,19 +59,32 @@ export function HeroBanner() {
                     </span>
 
                     {/* Heading */}
-                    <h1 className="mt-5 leading-[1.1]">
-                        <span className="block font-['Recline',sans-serif] font-bold text-[#042C89] text-[34px] sm:text-[44px] md:text-[34px] lg:text-[54.61px]">
-                            Their birthday.
-                        </span>
-                        <span className="block font-['Recline',sans-serif] font-bold text-[#042C89] text-[34px] sm:text-[44px] md:text-[34px] lg:text-[54.61px]">
-                            Their mates.
-                        </span>
-                        <span className="relative inline-block font-['Gasoek_One',sans-serif] text-[#FFDE14] text-[42px] sm:text-[54px] md:text-[42px] lg:text-[74.26px] mt-1">
-                            Their Samba.
-                            <img src={swoosh} alt="" className="absolute left-0 -bottom-2 w-full h-auto pointer-events-none" />
-                        </span>
-                    </h1>
-
+                <h1 className="mt-5 leading-[1.1]">
+  <span className="block font-['Recline',sans-serif] font-bold text-[#042C89] text-[34px] sm:text-[44px] md:text-[34px] lg:text-[54.61px]">
+    Their birthday.
+  </span>
+  <span className="block font-['Recline',sans-serif] font-bold text-[#042C89] text-[34px] sm:text-[44px] md:text-[34px] lg:text-[54.61px]">
+    Their mates.
+  </span>
+  <span className="relative inline-block whitespace-nowrap font-['Gasoek_One',sans-serif] text-[#FFDE14] text-[42px] sm:text-[54px] md:text-[42px] lg:text-[74.26px] mt-1 pb-2 md:pb-3">
+    Their Samba.
+    <svg
+      className="absolute left-0 bottom-0 w-full h-[8px] md:h-3.5 lg:h-4 pointer-events-none select-none"
+      viewBox="0 0 300 16"
+      preserveAspectRatio="none"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M2 11 C 70 3, 190 2, 298 7"
+        stroke="#FFFFFF"
+        strokeWidth="4"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  </span>
+</h1>
                     {/* Paragraph */}
                     <p className="font-['Poppins',sans-serif] text-[#042C89] font-semibold text-[14px] sm:text-[16px] md:text-[13.5px] lg:text-[18.57px] leading-[1.5] mt-10 mb-10 max-w-[620px]">
                         A Brazilian-style football party with music, challenges and a tournament. We run every minute. You enjoy the party.

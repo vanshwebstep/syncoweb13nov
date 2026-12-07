@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Container } from '../../../components/common/Container';
+import { useModal } from '../../../context/ModalContext';
 import waveBg from 'https://webstepdev.com/demo/syncoWebsiteImages/final-bg-yellow-green-texture.svg';
 import expPhoto from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/exp_it.png';
 import kidsPhoto from 'https://webstepdev.com/demo/syncoWebsiteImages/why-samba/experienceboys.png';
@@ -23,6 +24,8 @@ const stats = [
 ];
 
 export function CopeDeSamba() {
+  const { openModal } = useModal();
+
   return (
     <section className="py-10 bg-white">
       <Container>
@@ -68,7 +71,7 @@ export function CopeDeSamba() {
             </p>
 
             <Link
-              to="/book-trial"
+              to="/find-a-class"
               className="poppins mt-6 flex w-full items-center justify-center rounded-full bg-[#042C89] px-6 py-4 text-[16px] font-bold text-white shadow-md transition-all active:scale-95"
             >
               Book a FREE trial
@@ -110,17 +113,19 @@ export function CopeDeSamba() {
 
               <div className="flex flex-row gap-3">
                 <Link
-                  to="/book-trial"
+                  to="/find-a-class"
                   className="inline-flex items-center justify-center gap-2 bg-[#042C89] hover:bg-[#032066] text-white font-['Poppins',sans-serif] font-semibold text-[13px] lg:text-[16px] px-6 lg:px-12 py-3 lg:py-3.5 rounded-full shadow-md transition-all duration-300 hover:scale-[1.03] active:scale-95 whitespace-nowrap"
                 >
                   Book a FREE trial <ArrowRight className="w-4 h-4" />
                 </Link>
-                <Link
-                  to="/find-a-class"
-                  className="inline-flex items-center justify-center bg-white border-[1.5px] border-[#042C89] text-[#042C89] hover:bg-[#042C89] hover:text-white font-['Poppins',sans-serif] font-semibold text-[13px] lg:text-[16px] px-6 lg:px-12 py-3 lg:py-3.5 rounded-full transition-all duration-300 whitespace-nowrap"
+                <button
+                  type="button"
+                  onClick={() => openModal('venue')}
+                  className="inline-flex items-center justify-center gap-2 bg-white border-[1.5px] border-[#042C89] text-[#042C89] hover:bg-[#042C89] hover:text-white font-['Poppins',sans-serif] font-semibold text-[13px] lg:text-[16px] px-6 lg:px-12 py-3 lg:py-3.5 rounded-full transition-all duration-300 whitespace-nowrap cursor-pointer"
                 >
-                  Our Venues
-                </Link>
+                  <MapPin className="w-4 h-4 shrink-0" />
+                  <span>Our Venues</span>
+                </button>
               </div>
             </div>
 

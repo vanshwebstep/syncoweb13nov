@@ -4,9 +4,9 @@ import { ArrowRight } from "lucide-react";
 import { Container } from "../../../components/common/Container";
 
 const BASE = "https://webstepdev.com/demo/syncoWebsiteImages";
-const BG_DESKTOP = `${BASE}/coaches/coachhero.png`;
+const BG_DESKTOP = `${BASE}/coaches/coachhero2.svg`;
 const BG_MOBILE = `${BASE}/coaches/hero-mobile-main.png`;
-const COACH_IMG = `${BASE}/coaches/hero-right-image.png`; // coach + kid cutout
+const COACH_IMG = `${BASE}/coaches/hero-right-image.png`; // coach + kid cutout (mobile only)
 const WAVE_IMG = `${BASE}/coaches/hero-layer.png`; // green blob (right side)
 const WAVE_IMG_MOBILE = `${BASE}/coaches/hero-layer-mobile.png`;
 const WHITELINE = `${BASE}/roadtorio/whiteline.png`;
@@ -15,15 +15,15 @@ const Banner = () => {
   return (
     <section
       className="
-        relative isolate w-full z-[9] overflow-hidden
-        2xl:pt-[100px] xl:pt-[80px] 2xl:pb-[170px] xl:pb-[150px]
-        min-[767px]:pt-[80px] min-[767px]:pb-[120px] md:pt-[80px] md:pb-[120px]
-        pt-[10px] pb-[130px]
-       bg-cover bg-bottom bg-no-repeat
+        relative md:min-h-[900px]  isolate w-full z-[9] overflow-hidden
+        2xl:pt-[100px] xl:pt-[120px] 2xl:pb-[170px] xl:pb-[150px]
+        min-[767px]:pt-[120px] min-[767px]:pb-[120px] md:pt-[150px] md:pb-[120px]
+        pt-[10px] pb-0 
+        bg-cover bg-bottom bg-no-repeat 
         bg-[image:var(--bg-mobile)] min-[767px]:bg-[image:var(--bg-desktop)]
       "
       style={{
-        backgroundPosition: "bottom",
+        backgroundPosition: "center right",
         "--bg-desktop": `url(${BG_DESKTOP})`,
         "--bg-mobile": `url(${BG_MOBILE})`,
       }}
@@ -62,7 +62,7 @@ const Banner = () => {
             </span>
           </h1>
 
-          <div className="mt-8 space-y-5 font-['Poppins',sans-serif] font-medium text-[#042C89] text-[14px] sm:text-[16px] min-[767px]:text-[14px] lg:text-[16px] xl:text-[18.63px] leading-[1.55]">
+          <div className="mt-8 space-y-5 font-['Poppins',sans-serif] font-semibold text-[#042C89] text-[14px] sm:text-[16px] min-[767px]:text-[14px] lg:text-[16px] xl:text-[18.63px] leading-[1.55]">
             <p>
               Football has become too rigid. Too predictable.
               <br />
@@ -77,13 +77,13 @@ const Banner = () => {
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
-              href="#join"
+              href="#applynow"
               className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0DD180] hover:bg-[#0bb86f] text-[#042C89] font-['Poppins',sans-serif] font-bold text-[14px] xl:text-[16px] px-7 xl:px-8 py-3.5 shadow-md transition-all duration-300 hover:scale-[1.03] active:scale-95 whitespace-nowrap"
             >
               Apply now <ArrowRight className="w-4 h-4" />
             </a>
             <a
-              href="#role"
+              href="#seerole"
               className="md:inline-flex hidden items-center justify-center rounded-full border-[1.5px] border-white text-white hover:bg-white hover:text-[#042C89] font-['Poppins',sans-serif] font-bold text-[14px] xl:text-[16px] px-7 xl:px-8 py-3.5 transition-all duration-300 whitespace-nowrap"
             >
               See the role
@@ -92,14 +92,16 @@ const Banner = () => {
         </div>
       </Container>
 
-      {/* ===== COACH + KID IMAGE ===== */}
-      <div className="coach-image coaches-hero-illustration min-[1900px]:right-[16%] min-[767px]:absolute min-[767px]:bottom-[-2%] lg:bottom-[-2%] xl:bottom-[-4%] 2xl:bottom-[-4%] min-[767px]:mb-0 -mb-[160px] min-[767px]:right-[0%] lg:right-[2%] xl:right-[8%] 2xl:right-[12%] z-[20] flex w-full flex-1 items-end justify-center min-[767px]:self-end min-[767px]:justify-end pointer-events-none">
-        <img
-          src={COACH_IMG}
-          alt="Coach giving a high five to a young player"
-          className="block h-auto w-[85%] max-w-[340px] sm:max-w-[420px] min-[767px]:w-full min-[767px]:max-w-[380px] min-[900px]:max-w-[420px] lg:max-w-[460px] xl:max-w-[560px] 2xl:max-w-[600px] object-contain"
-        />
-      </div>
+      {/* ===== COACH + KID IMAGE (MOBILE ONLY) ===== */}
+      <img
+        src={COACH_IMG}
+        alt="Coach giving a high five to a young player"
+        className="
+          block min-[767px]:hidden relative z-20 mx-auto mt-6
+          w-[85%] max-w-[340px] sm:max-w-[420px] h-auto
+          object-contain object-bottom pointer-events-none select-none
+        "
+      />
     </section>
   );
 };

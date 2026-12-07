@@ -46,14 +46,14 @@ export function FinancialBlueprint() {
                   Established London territory
                 </h3>
                 <div className="gasoek text-[#FFDE14] mt-auto text-[29px] leading-none">
-                  £12,000-£25,000
+                  £10k-£15k
                 </div>
                 <div className="poppins text-[#C9D3F0] text-[14px] mt-2 mb-6">
                   territory fee
                 </div>
                 <div className="border-t border-white/30 pt-6 space-y-3">
                   <CheckItem light>15% management services fee</CheckItem>
-                  <CheckItem light>Plus royalties</CheckItem>
+                  <CheckItem light>No royalties</CheckItem>
                 </div>
               </div>
 
@@ -63,7 +63,7 @@ export function FinancialBlueprint() {
                   Out-of-London territory
                 </h3>
                 <div className="gasoek text-[#042C89] mt-auto text-[29px] leading-none">
-                  £12,000-£14,000
+                  £5k-£12k
                 </div>
                 <div className="poppins text-[#475569] text-[14px] mt-2 mb-6">
                   territory fee

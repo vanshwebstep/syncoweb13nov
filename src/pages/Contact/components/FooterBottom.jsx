@@ -6,6 +6,8 @@ const instagramIcon = `${IMAGE_BASE}/Instagram.png`;
 const youtubeIcon = `${IMAGE_BASE}/YouTube.png`;
 const linkedinIcon = `${IMAGE_BASE}/LinkendIn.png`;
 const twitterIcon = `${IMAGE_BASE}/Twitter.png`;
+const tiktokIcon =  `https://webstepdev.com/demo/syncoWebsiteImages/icons/TikTok.svg`;
+const tiktokIcon1 =  `https://webstepdev.com/demo/syncoWebsiteImages/icons/TikTokGreen.svg`;
 const facebookIcon1 = `${IMAGE_BASE}/Facebook_1.png`;
 const instagramIcon1 = `${IMAGE_BASE}/Instagram_1.png`;
 const youtubeIcon1 = `${IMAGE_BASE}/YouTube_1.png`;
@@ -16,19 +18,26 @@ const shoppingCartIcon = `${IMAGE_BASE}/cart.png`;
 
 
  const socialLinks = [
-    { name: 'Facebook', icon: facebookIcon, href: 'https://facebook.com' },
-    { name: 'Instagram', icon: instagramIcon, href: 'https://instagram.com' },
-    { name: 'YouTube', icon: youtubeIcon, href: 'https://youtube.com' },
-    { name: 'LinkedIn', icon: linkedinIcon, href: 'https://linkedin.com' },
-    { name: 'Twitter', icon: twitterIcon, href: 'https://twitter.com' },
+    { name: 'Facebook', icon: facebookIcon, href: 'https://facebook.com/sambasoccerschools' },
+    { name: 'Instagram', icon: instagramIcon, href: 'https://www.instagram.com/sambasoccer_uk' },
+    { name: 'YouTube', icon: youtubeIcon, href: 'https://youtube.com/@sambasoccerschools' },
+    { name: 'LinkedIn', icon: linkedinIcon, href: 'https://www.linkedin.com/company/3529892/admin/dashboard/' },
+    { name: 'TikTok', icon: tiktokIcon, href: 'https://www.tiktok.com/@sambasoccerschools' },
   ];
  const socialLinksMb = [
-    { name: 'Facebook', icon: facebookIcon1, href: 'https://facebook.com' },
-    { name: 'Instagram', icon: instagramIcon1, href: 'https://instagram.com' },
-    { name: 'YouTube', icon: youtubeIcon1, href: 'https://youtube.com' },
-    { name: 'LinkedIn', icon: linkedinIcon1, href: 'https://linkedin.com' },
-    { name: 'Twitter', icon: twitterIcon1, href: 'https://twitter.com' },
+    { name: 'Facebook', icon: facebookIcon1, href: 'https://facebook.com/sambasoccerschools' },
+    { name: 'Instagram', icon: instagramIcon1, href: 'https://www.instagram.com/sambasoccer_uk' },
+    { name: 'YouTube', icon: youtubeIcon1, href: 'https://youtube.com/@sambasoccerschools' },
+    { name: 'LinkedIn', icon: linkedinIcon1, href: 'https://www.linkedin.com/company/3529892/admin/dashboard/' },
+    { name: 'TikTok', icon: tiktokIcon1, href: 'https://www.tiktok.com/@sambasoccerschools' },
   ];
+  const SOCIALS = [
+  { name: 'Facebook', icon: 'greenfacebook', href: 'https://facebook.com/sambasoccerschools' },
+  { name: 'Instagram', icon: 'greeninstagram', href: 'https://www.instagram.com/sambasoccer_uk/' },
+  { name: 'YouTube', icon: 'greenyoutube', href: 'https://youtube.com/@sambasoccerschools' },
+  { name: 'LinkedIn', icon: 'greenlinkedin', href: 'https://www.linkedin.com/company/3529892/admin/dashboard/' },
+  { name: 'TikTok', icon: 'greenTikTok.svg', href: 'https://www.tiktok.com/@sambasoccerschools' },
+];
 
 function SocialFooterBar() {
   return (
@@ -63,7 +72,7 @@ function SocialFooterBar() {
         </div>
 
         <a
-          href="#shop"
+          href="https://shop.sambasoccerschools.com/"
           className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-white px-5 sm:px-6 py-2.5 sm:py-3 text-[14px] sm:text-[15px] xl:text-[16px] 2xl:text-[18px] font-semibold text-[#00A6E3] transition-colors hover:bg-white/90 shadow-sm"
         >
           <img src={shoppingCartIcon} alt="Shopping Cart" className="h-4 w-4" strokeWidth={2.5} />

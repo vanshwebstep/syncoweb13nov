@@ -6,7 +6,8 @@ import { Container } from "../../../components/common/Container";
 const ASSET = "https://webstepdev.com/demo/syncoWebsiteImages";
 const ICON_DOC_SKY = `${ASSET}/icons/docsky.png`;
 const ICON_DOC_YELLOW = `${ASSET}/icons/docyellow.png`;
-const CTA_BG = `${ASSET}/venues/rectanglebg.png`;
+const CTA_BG = `${ASSET}/legalpage/Questions.svg`;
+const CTA_MOBILE_BG = `${ASSET}/legalpage/QuestionsMobile.svg`;
 /* ==================== */
 
 const EMAIL = "admin@sambasoccerschools.com";
@@ -519,36 +520,46 @@ const Content = ({
                         )}
 
                         {/* CTA BOX - HIDDEN IN PRINT / PDF */}
-                        <div
-                            className="relative mt-4 overflow-hidden rounded-[28px] bg-[#042C89] bg-cover bg-right bg-no-repeat px-6 py-8 sm:px-9 sm:py-10 print:hidden"
-                            style={{ backgroundImage: `url(${CTA_BG})` }}
-                        >
-                            <div className="relative z-10">
-                                <h3 className="recline text-[26px] font-bold leading-tight text-white">
-                                    {ctaTitle}
-                                </h3>
-                                <p className="poppins mt-2 max-w-[460px] text-[15px] leading-[1.5] text-white/90">
-                                    {ctaDescription}
-                                </p>
+                       <div className="relative mt-4 overflow-hidden rounded-[28px] px-6 py-8 sm:px-9 sm:py-10 print:hidden">
+    {/* Background - Mobile */}
+    <div
+        aria-hidden="true"
+        className="md:hidden absolute inset-0 bg-cover bg-right bg-no-repeat"
+        style={{ backgroundImage: `url(${CTA_MOBILE_BG})` }}
+    />
+    {/* Background - Desktop / Tablet */}
+    <div
+        aria-hidden="true"
+        className="hidden md:block absolute inset-0 bg-cover bg-right bg-no-repeat"
+        style={{ backgroundImage: `url(${CTA_BG})` }}
+    />
 
-                                <div className="mt-6 flex flex-wrap items-center gap-3">
-                                    <a
-                                        href={primaryUrl}
-                                        className="poppins inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FFDE14] px-6 py-4 sm:w-auto sm:py-3 text-[13.5px] font-bold leading-none text-[#042C89] transition hover:brightness-95"
-                                    >
-                                        <MailIcon />
-                                        <span>{primaryLabel}</span>
-                                    </a>
-                                    <a
-                                        href={secondaryUrl}
-                                        className="poppins inline-flex w-full items-center justify-center gap-2 rounded-full border border-white px-6 py-4 sm:w-auto sm:py-3 text-[13.5px] font-bold leading-none text-white transition hover:bg-white/10"
-                                    >
-                                        <PhoneIcon />
-                                        <span>{secondaryLabel}</span>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
+    <div className="relative z-10">
+        <h3 className="recline text-[26px] font-bold leading-tight text-white">
+            {ctaTitle}
+        </h3>
+        <p className="poppins mt-2 max-w-[460px] text-[15px] leading-[1.5] text-white/90">
+            {ctaDescription}
+        </p>
+
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+            <a
+                href={primaryUrl}
+                className="poppins inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FFDE14] px-6 py-4 sm:w-auto sm:py-3 text-[13.5px] font-bold leading-none text-[#042C89] transition hover:brightness-95"
+            >
+                <MailIcon />
+                <span>{primaryLabel}</span>
+            </a>
+            <a
+                href={secondaryUrl}
+                className="poppins inline-flex w-full items-center justify-center gap-2 rounded-full border border-white px-6 py-4 sm:w-auto sm:py-3 text-[13.5px] font-bold leading-none text-white transition hover:bg-white/10"
+            >
+                <PhoneIcon />
+                <span>{secondaryLabel}</span>
+            </a>
+        </div>
+    </div>
+</div>
 
                         {/* MOBILE: DOWNLOAD AS PDF - HIDDEN IN PRINT */}
                         <button

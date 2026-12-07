@@ -26,19 +26,9 @@ export function OrganiseSection() {
       />
 
       <Container className="relative z-10">
-<div className="flex flex-col-reverse md:flex-row justify-between gap-8 md:gap-6 lg:gap-12 items-center">          {/* ===== Left: Photo ===== */}
-          <div className="w-full md:w-1/2 relative">
-            <div className="max-w-[680px] -ms-[10px] md:-ms-[24px] lg:-ms-[78px]">
-              <img
-                src={organizeImg}
-                alt="One-to-one soccer training with coach and player"
-                className="w-full h-auto object-contain drop-shadow-lg"
-              />
-            </div>
-          </div>
-
-          {/* ===== Right: Copy ===== */}
-          <div className="w-full md:w-1/2 max-w-[500px] text-left">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 md:gap-y-0 md:gap-x-6 lg:gap-x-12 items-center">
+          {/* ===== Copy (top): label + heading + paragraph ===== */}
+          <div className="order-1 md:order-none md:col-start-2 md:row-start-1 md:self-end w-full max-w-[500px] text-left">
             <p className="font-['Poppins',sans-serif] font-semibold text-[#00A6E3] text-[11px] lg:text-[13px] tracking-[0.06em] uppercase">
               Why one to one
             </p>
@@ -62,9 +52,23 @@ export function OrganiseSection() {
               In a group session, a coach has ten children to watch. Here, they have one. Every touch, every movement,
               every little detail. We build the session around what they need.
             </p>
+          </div>
 
+          {/* ===== Photo (mobile: middle, desktop: left) ===== */}
+          <div className="order-2 md:order-none md:col-start-1 md:row-start-1 md:row-span-2 md:self-center w-full relative">
+            <div className="max-w-[680px] -ms-[10px] md:-ms-[24px] lg:-ms-[78px]">
+              <img
+                src={organizeImg}
+                alt="One-to-one soccer training with coach and player"
+                className="w-full h-auto object-contain drop-shadow-lg"
+              />
+            </div>
+          </div>
+
+          {/* ===== Copy (bottom): cards + button ===== */}
+          <div className="order-3 md:order-none md:col-start-2 md:row-start-2 md:self-start w-full max-w-[500px] text-left">
             {/* Comparison cards */}
-            <div className="mt-6 grid grid-cols-2 gap-3 lg:gap-4">
+            <div className="md:mt-6 grid grid-cols-2 gap-3 lg:gap-4">
               {/* Group class */}
               <div className="bg-[#F4F6FB] rounded-[16px] p-4 lg:p-5">
                 <p className="font-['Poppins',sans-serif] font-bold text-[#042C89] text-[12px] lg:text-[14px]">Group class</p>

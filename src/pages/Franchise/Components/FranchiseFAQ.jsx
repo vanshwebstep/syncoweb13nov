@@ -6,7 +6,7 @@ import { useServiceFaqs } from "../../../hooks/useServiceFaqs";
 
 const FALLBACK_FAQS = [
   {
-    q: "Do I need coaching experience?",
+    q: "Dos I need coaching experience?",
     a: "Coaching experience is valuable, especially working with children aged 4–12, but your passion for player development and leadership ability are what matter most. We provide complete training in the Samba Method and football operations.",
   },
   {

@@ -126,8 +126,8 @@ export function Category() {
         </div>
 
         {/* ===== Heading ===== */}
-        <div className="mt-10 flex items-baseline gap-3">
-          <h2 className="recline text-[24px] font-bold text-[#042C89]">Latest articles</h2>
+        <div className="mt-10 flex md:justify-start justify-between items-baseline gap-3">
+          <h2 className="recline text-[24px] poppins font-bold text-[#042C89]">Latest articles</h2>
           <span className="poppins text-[14px] font-bold text-[#64748B]">{total} articles</span>
         </div>
 
@@ -161,7 +161,7 @@ export function Category() {
                     />
                   </Link>
 
-                  <div className="flex flex-1 flex-col px-1.5 pt-4">
+                  <div className="flex flex-1 flex-col px-3 pt-6">
                     <Link
                       to={link}
                       className="text-[19px] font-bold leading-[1.3] text-[#042C89] hover:underline"
@@ -169,7 +169,7 @@ export function Category() {
                       {post.title}
                     </Link>
 
-                    <p className="mt-2 mb-6 line-clamp-2 text-[14px] font-normal leading-[1.5] text-[#475569]">
+                    <p className="mt-2 mb-8 poppins line-clamp-2 text-[14px] font-regular leading-[1.5] text-[#34353B]">
                       {excerpt}
                     </p>
 

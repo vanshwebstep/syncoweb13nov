@@ -3,7 +3,7 @@ import { Check } from 'lucide-react';
 import { Container } from '../../../components/common/Container';
 
 const BASE = 'https://webstepdev.com/demo/syncoWebsiteImages';
-const texture = `${BASE}/blog/hero.png`;
+const texture = `${BASE}/legalpage/hero.svg`;
 
 const NAVY_THEME = {
   label: 'text-[#042C89]',

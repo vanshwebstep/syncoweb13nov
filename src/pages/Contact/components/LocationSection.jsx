@@ -11,22 +11,26 @@ const ICON_BASE = `${BASE}/icons`;
 const ENDPOINT = '/api/open/contact-us/create';
 
 /* ====== CUSTOM ICON ====== */
-// name = file ka naam (bina extension), e.g. 'cal' => /icons/cal.png
-const Ico = ({ name, className = '' }) => (
-  <img
-    src={`${ICON_BASE}/${name}.png`}
-    alt=""
-    aria-hidden="true"
-    draggable={false}
-    className={`object-contain select-none shrink-0 ${className}`}
-  />
-);
+// name = file ka naam, e.g. 'cal' => /icons/cal.png
+// agar extension diya hai (e.g. 'greenTikTok.svg') to wahi use hoga, .png nahi lagega
+const Ico = ({ name, className = '' }) => {
+  const hasExt = /\.(png|svg|webp|jpe?g|gif)$/i.test(name);
+  return (
+    <img
+      src={`${ICON_BASE}/${hasExt ? name : `${name}.png`}`}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      className={`object-contain select-none shrink-0 ${className}`}
+    />
+  );
+};
 
 /* ====== DATA ====== */
 // Links apne routes ke hisaab se badal lena
 const TOPICS = [
   { icon: 'cal', tint: '#FFDE14', title: 'Book a FREE trial', desc: 'Find a class near you and book online.', cta: 'Find a class', to: '/find-a-class' },
-  { icon: 'card', tint: '#E3F8EE', title: 'Memberships and payments', desc: 'Manage your plan, payments and kit in Samba Connect.', cta: 'Log in', to: '#' },
+  { icon: 'card', tint: '#E3F8EE', title: 'Memberships and payments', desc: 'Manage your plan, payments and kit in Samba Connect.', cta: 'Log in', to: 'https://parent-dash.netlify.app/' },
   { icon: 'sun', tint: '#E6F4FB', title: 'Holiday camps', desc: 'Dates, prices and booking for the next camp.', cta: 'See camps', to: '/holiday-camps' },
   { icon: 'cake', tint: '#FFF1E3', title: 'Birthday parties', desc: 'Plan a Samba party. We come to you.', cta: 'Enquire', to: '/birthday-party' },
   { icon: 'brief', tint: '#EEF2FA', title: 'Franchise', desc: 'Run Samba in your area.', cta: 'Find out more', to: '/franchise' },
@@ -36,11 +40,11 @@ const TOPICS = [
 const ABOUT_OPTIONS = ['Classes', 'Membership', 'Payments', 'Holiday camps', 'Parties', 'Something else'];
 
 const SOCIALS = [
-  { name: 'Facebook', icon: 'greenfacebook', href: 'https://facebook.com' },
-  { name: 'Instagram', icon: 'greeninstagram', href: 'https://instagram.com' },
-  { name: 'YouTube', icon: 'greenyoutube', href: 'https://youtube.com' },
-  { name: 'LinkedIn', icon: 'greenlinkedin', href: 'https://linkedin.com' },
-  { name: 'Twitter', icon: 'greentwitter', href: 'https://twitter.com' },
+  { name: 'Facebook', icon: 'greenfacebook', href: 'https://facebook.com/sambasoccerschools' },
+  { name: 'Instagram', icon: 'greeninstagram', href: 'https://www.instagram.com/sambasoccer_uk/' },
+  { name: 'YouTube', icon: 'greenyoutube', href: 'https://youtube.com/@sambasoccerschools' },
+  { name: 'LinkedIn', icon: 'greenlinkedin', href: 'https://www.linkedin.com/company/3529892/admin/dashboard/' },
+  { name: 'TikTok', icon: 'greenTikTok.svg', href: 'https://www.tiktok.com/@sambasoccerschools' },
 ];
 
 const MAP_SRC = 'https://www.google.com/maps?q=60+St+Martin%27s+Lane+Covent+Garden+London+WC2N+4JS&output=embed';
@@ -381,10 +385,10 @@ export function LocationSection() {
             </div>
 
             {/* ===== Sidebar ===== */}
-        <div className="lg:col-span-5 space-y-5">
+            <div className="lg:col-span-5 space-y-5">
               {/* Prefer to talk */}
               <div
-                className="relative overflow-hidden rounded-[24px] p-6 lg:p-7"
+                className="relative overflow-hidden rounded-[24px] p-6 pb-8 lg:p-7"
                 style={{
                   backgroundImage: "url('https://webstepdev.com/demo/syncoWebsiteImages/contact/prefertotalkbg.png')",
                   backgroundSize: 'cover',
@@ -489,13 +493,13 @@ export function LocationSection() {
               <div>
                 <h3 className="poppins font-bold text-[#042C89] text-[16px] lg:text-[18px] leading-tight">Have a quick question?</h3>
                 <p className="poppins mt-1 text-[#042C89] text-[12px] lg:text-[13.5px]">Message us on live chat. We’re online 9am–6pm.</p>
-                <button
+                <a
                   type="button"
-                  onClick={() => window.dispatchEvent(new CustomEvent('open-live-chat'))}
+                 href="https://api.whatsapp.com/send/?phone=447512686564&text=Hi%2C+I+have+a+question+about+Samba+Soccer+Schools.&type=phone_number&app_absent=0"
                   className="poppins mt-4 inline-flex items-center gap-2 bg-[#042C89] hover:bg-[#021840] text-white font-bold text-[12px] lg:text-[13.5px] px-6 py-3 rounded-full transition-all hover:scale-[1.03] active:scale-95 cursor-pointer"
                 >
                   <Ico name="livechatwhite" className="w-3.5 h-3.5" /> Start a live chat
-                </button>
+                </a>
               </div>
             </div>
 
@@ -508,7 +512,7 @@ export function LocationSection() {
                 <h3 className="poppins font-bold text-[#042C89] text-[16px] lg:text-[18px] leading-tight">Shop online</h3>
                 <p className="poppins mt-1 text-[#042C89] text-[12px] lg:text-[13.5px]">Samba kit, balls and Skills Trackers.</p>
                 <a
-                  href="#"
+                  href="https://shop.sambasoccerschools.com/"
                   className="poppins mt-4 inline-flex items-center gap-2 bg-[#042C89] hover:bg-[#021840] text-white font-bold text-[12px] lg:text-[13.5px] px-6 py-3 rounded-full transition-all hover:scale-[1.03] active:scale-95"
                 >
                   Visit the shop <Ico name="arrowrightwhite" className="w-3.5 h-3.5" />

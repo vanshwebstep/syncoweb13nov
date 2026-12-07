@@ -31,7 +31,7 @@ const REVIEWS = [
     stars: false,
   },
   {
-    name: 'Google reviewer',
+    name: 'Caroline Hawley',
     initial: 'C',
     text: 'Our 7-year-old has been having one-to-one sessions with Kym, who has been brilliant. They’ve given him so much confidence.',
     cardClass: 'md:bg-white md:border md:border-[#E5EAF3]',
@@ -65,15 +65,29 @@ export function PartiesSection() {
       <Container className="relative z-10 px-5 md:px-6">
         {/* ===== Heading ===== */}
         <div className="text-left md:text-center">
-          <h2 className="leading-[1.1]">
-            <span className="block font-['Recline',sans-serif] font-bold text-[#042C89] text-[24px] sm:text-[36px] lg:text-[40px]">
-              See what individual
-            </span>
-            <span className="relative inline-block font-['Gasoek_One',sans-serif] text-[#0DD180] text-[30px] sm:text-[44px] lg:text-[50px] mt-1">
-              attention can do.
-              <img src={swoosh} alt="" aria-hidden="true" className="absolute left-0 -bottom-1.5 md:-bottom-2 w-full h-auto pointer-events-none select-none" />
-            </span>
-          </h2>
+        <h2 className="leading-[1.1]">
+  <span className="block font-['Recline',sans-serif] font-bold text-[#042C89] text-[24px] sm:text-[36px] lg:text-[40px]">
+    See what individual
+  </span>
+  <span className="relative inline-block whitespace-nowrap font-['Gasoek_One',sans-serif] text-[#0DD180] text-[30px] sm:text-[44px] lg:text-[50px] mt-1 pb-2 md:pb-3">
+    attention can do.
+    <svg
+      className="absolute left-0 bottom-0 w-full h-[8px] md:h-3.5 lg:h-4 pointer-events-none select-none"
+      viewBox="0 0 300 16"
+      preserveAspectRatio="none"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M2 11 C 70 3, 190 2, 298 7"
+        stroke="#FFD60A"
+        strokeWidth="4"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  </span>
+</h2>
 
           {/* Google pill */}
           <div className="mt-6 md:mt-8 flex md:inline-flex">

@@ -4,7 +4,7 @@ import { Container } from "../../../components/common/Container";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 
 const BG_TEXTURE = "https://webstepdev.com/demo/syncoWebsiteImages/skill-tracker.png";
-const BG_TEXTURE_MOBILE = "https://webstepdev.com/demo/syncoWebsiteImages/venueManager/four-levels-mobile.png";
+const BG_TEXTURE_MOBILE = "https://webstepdev.com/demo/syncoWebsiteImages/coaches/start-coach-mobile-image.svg";
 
 const CARDS = [
   {
@@ -126,7 +126,7 @@ const LeadSambaVenue = () => {
     <section
       className="
         relative isolate w-full overflow-hidden py-14 sm:py-16 md:py-16 lg:py-24
-        bg-[#f8fafc] bg-cover bg-center bg-no-repeat
+        bg-[#f8fafc] bg-cover bg-bottom bg-no-repeat
         bg-[image:var(--bg-mobile)] md:bg-[image:var(--bg-desktop)]
       "
       style={{
