@@ -2,7 +2,6 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Clock, Check } from 'lucide-react';
 import { Container } from '../../../../components/common/Container';
-import { VENUES_DATA } from '../../../../data/findAClassData';
 import {
   fetchDynamicVenues,
   fetchClassById,
@@ -44,20 +43,10 @@ export function BookMembershipPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const venueParam = searchParams.get('venue') || searchParams.get('venueId') || '5';
+  const venueParam = searchParams.get('venue') || searchParams.get('venueId') || '';
   const classIdParam = searchParams.get('classId');
 
-  const initialVenue = useMemo(() => {
-    return (
-      VENUES_DATA.find(
-        (v) =>
-          String(v.id) === String(venueParam) ||
-          (v.name && v.name.toLowerCase().includes(venueParam.toLowerCase()))
-      ) || VENUES_DATA[0]
-    );
-  }, [venueParam]);
-
-  const [venue, setVenue] = useState(initialVenue);
+  const [venue, setVenue] = useState(null);
   const [selectedClass, setSelectedClass] = useState(null);
   const [paymentPlans, setPaymentPlans] = useState([]);
   const [terms, setTerms] = useState([]);
@@ -141,12 +130,14 @@ export function BookMembershipPage() {
     fetchDynamicVenues()
       .then((dynamicVenues) => {
         if (Array.isArray(dynamicVenues) && dynamicVenues.length > 0) {
-          const match = dynamicVenues.find(
-            (v) =>
-              String(v.id) === String(venueParam) ||
-              String(v.venueId) === String(venueParam) ||
-              (v.name && v.name.toLowerCase().includes(venueParam.toLowerCase()))
-          );
+          const match = venueParam
+            ? dynamicVenues.find(
+                (v) =>
+                  String(v.id) === String(venueParam) ||
+                  String(v.venueId) === String(venueParam) ||
+                  (v.name && v.name.toLowerCase().includes(venueParam.toLowerCase()))
+              )
+            : dynamicVenues[0];
           if (match) {
             setVenue(match);
             const plans =
@@ -168,6 +159,7 @@ export function BookMembershipPage() {
       fetchVenueByIdOrName(venueParam)
         .then((vData) => {
           if (vData) {
+            setVenue((prev) => prev || vData);
             const plans = vData.paymentGroups?.[0]?.paymentPlans || [];
             if (plans.length > 0) setPaymentPlans(plans);
             const termList = vData.termGroups?.[0]?.terms || vData.terms || [];

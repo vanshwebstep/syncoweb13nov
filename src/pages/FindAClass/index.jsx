@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { MapPin, List, Map as MapIcon, Loader2, RefreshCw } from 'lucide-react';
 import { Container } from '../../components/common/Container';
-import { VENUES_DATA, AGE_GROUPS } from '../../data/findAClassData';
+import { AGE_GROUPS } from '../../data/findAClassData';
 import { FindAClassHero } from './components/FindAClassHero';
 import { VenueCardList } from './components/VenueCardList';
 import { VenueCardCompact } from './components/VenueCardCompact';
@@ -21,7 +21,7 @@ export function FindAClassPage() {
   const [searchParams] = useSearchParams();
 
   // Dynamic venues state from live API
-  const [venues, setVenues] = useState(VENUES_DATA);
+  const [venues, setVenues] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [fetchError, setFetchError] = useState(null);
 
@@ -31,7 +31,7 @@ export function FindAClassPage() {
   const ageParam = searchParams.get('age');
   const [selectedAges, setSelectedAges] = useState(ageParam ? [ageParam] : []);
   const [viewMode, setViewMode] = useState('list'); // 'list' | 'map'
-  const [selectedVenueId, setSelectedVenueId] = useState('5');
+  const [selectedVenueId, setSelectedVenueId] = useState('');
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
   const [showEditSearchCard, setShowEditSearchCard] = useState(false);
 
@@ -57,12 +57,14 @@ export function FindAClassPage() {
     try {
       const liveVenues = await fetchDynamicVenues(force);
       console.log('Dynamic venues fetched successfully:', liveVenues);
-      if (Array.isArray(liveVenues) && liveVenues.length > 0) {
+      if (Array.isArray(liveVenues)) {
         setVenues(liveVenues);
-        setSelectedVenueId((prevId) => {
-          const exists = liveVenues.some((v) => String(v.id) === String(prevId));
-          return exists ? prevId : String(liveVenues[0].id);
-        });
+        if (liveVenues.length > 0) {
+          setSelectedVenueId((prevId) => {
+            const exists = liveVenues.some((v) => String(v.id) === String(prevId));
+            return exists ? prevId : String(liveVenues[0].id);
+          });
+        }
       }
     } catch (err) {
       console.error('Error loading dynamic venues:', err);
@@ -371,7 +373,7 @@ export function FindAClassPage() {
               {/* Error Notice */}
               {fetchError && (
                 <div className="mb-4 p-3.5 bg-amber-50 border border-amber-200 rounded-2xl flex items-center justify-between text-xs text-amber-800">
-                  <span>Using cached venues. ({fetchError})</span>
+                  <span>Unable to load live venues. ({fetchError})</span>
                   <button
                     type="button"
                     onClick={() => loadVenues(true)}

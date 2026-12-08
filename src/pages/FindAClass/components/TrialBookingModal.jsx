@@ -5,6 +5,7 @@ import { COUNTRY_CODES } from './Book a Membership/SambaLoginModal';
 import {
   getVenueClassesList,
   findMatchingClassForAge,
+  formatVenueClassesSummary,
   getClassAgeLabel,
   formatClassTimeRange,
   getNextWeekdayIso
@@ -31,16 +32,21 @@ export function TrialBookingModal({ isOpen, onClose, venue, selectedClass }) {
   const venueClasses = getVenueClassesList(venue, selectedClass);
   const ageNum = Number(formData.childAge) || 5;
   const preferredId = selectedClass?.classId || selectedClass?.id || null;
-  const matchedClass =
-    findMatchingClassForAge(venueClasses, ageNum, preferredId, { preferFreeTrial: true }) ||
-    selectedClass ||
-    venueClasses[0] ||
-    venue?.schedule?.classes?.[0];
-  const displayTime = formatClassTimeRange(matchedClass) || matchedClass?.time || '-';
-  const displayAgeLabel = getClassAgeLabel(matchedClass) || matchedClass?.ageGroup || matchedClass?.className || '-';
+  const matchedClass = findMatchingClassForAge(venueClasses, ageNum, preferredId, {
+    preferFreeTrial: true
+  });
+  const noClassForAge = Boolean(venueClasses.length > 0 && !matchedClass);
+  const availableSummary = formatVenueClassesSummary(venueClasses);
+  const activeClass = matchedClass || (!noClassForAge ? (selectedClass || venueClasses[0] || venue?.schedule?.classes?.[0]) : null);
+  const displayTime = activeClass ? (formatClassTimeRange(activeClass) || activeClass?.time || '-') : '-';
+  const displayAgeLabel = activeClass ? (getClassAgeLabel(activeClass) || activeClass?.ageGroup || activeClass?.className || '-') : '-';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (noClassForAge || !activeClass) {
+      setError(`No class available for age ${ageNum} at ${venue.venueName || venue.name || 'this venue'}.`);
+      return;
+    }
     setIsSubmitting(true);
     setError('');
 
@@ -53,10 +59,10 @@ export function TrialBookingModal({ isOpen, onClose, venue, selectedClass }) {
       const parentFirstName = parentNames[0] || 'Parent';
       const parentLastName = parentNames.slice(1).join(' ') || 'Guardian';
 
-      const venueId = Number(venue?.venueId || venue?.id) || 5;
+      const venueId = Number(venue?.venueId || venue?.id) || 0;
       const classScheduleId = Number(
-        matchedClass?.classId ||
-        matchedClass?.id ||
+        activeClass?.classId ||
+        activeClass?.id ||
         selectedClass?.classId ||
         selectedClass?.id ||
         venue?.schedule?.classes?.[0]?.classId ||
@@ -64,7 +70,7 @@ export function TrialBookingModal({ isOpen, onClose, venue, selectedClass }) {
       );
 
       // Next session day YYYY-MM-DD
-      const trialDate = getNextWeekdayIso(matchedClass?.day || venue?.schedule?.day || 'Saturday');
+      const trialDate = getNextWeekdayIso(activeClass?.day || venue?.schedule?.day || 'Saturday');
 
       let rawPhone = (formData.parentPhone || '').trim();
       let dialCode = formData.dialCode || '44';
@@ -224,17 +230,30 @@ export function TrialBookingModal({ isOpen, onClose, venue, selectedClass }) {
         ) : (
           /* Booking Form */
           <form onSubmit={handleSubmit} className="space-y-4 mt-2">
-            <div className="bg-[#F0F7FF] rounded-2xl p-3.5 flex items-center justify-between text-xs border border-[#00A3E0]/20">
-              <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-[#00A3E0]" />
-                <span className="font-bold text-[#061838]">
-                  {displayAgeLabel}
+            {noClassForAge ? (
+              <div className="bg-[#FFFBEB] border border-[#FCD34D] rounded-2xl p-3.5 text-xs space-y-1">
+                <p className="font-bold text-[#92400E]">
+                  No class available for age {ageNum} at {venue.venueName || venue.name || 'this venue'}.
+                </p>
+                {availableSummary && (
+                  <p className="text-[#B45309]">
+                    Available classes: {availableSummary}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="bg-[#F0F7FF] rounded-2xl p-3.5 flex items-center justify-between text-xs border border-[#00A3E0]/20">
+                <div className="flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-[#00A3E0]" />
+                  <span className="font-bold text-[#061838]">
+                    {displayAgeLabel}
+                  </span>
+                </div>
+                <span className="bg-[#0DD180] text-white font-extrabold text-[10px] px-2 py-0.5 rounded-full">
+                  FREE
                 </span>
               </div>
-              <span className="bg-[#0DD180] text-white font-extrabold text-[10px] px-2 py-0.5 rounded-full">
-                FREE
-              </span>
-            </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -257,7 +276,10 @@ export function TrialBookingModal({ isOpen, onClose, venue, selectedClass }) {
                 </label>
                 <select
                   value={formData.childAge}
-                  onChange={(e) => setFormData({ ...formData, childAge: e.target.value })}
+                  onChange={(e) => {
+                    setError('');
+                    setFormData({ ...formData, childAge: e.target.value });
+                  }}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-[#061838] focus:border-[#00A3E0] focus:bg-white outline-none"
                 >
                   <option value="4">4 Years Old</option>
@@ -339,8 +361,8 @@ export function TrialBookingModal({ isOpen, onClose, venue, selectedClass }) {
 
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="w-full bg-[#061838] hover:bg-[#0b3b8e] text-white font-bold text-sm py-3.5 px-6 rounded-full flex items-center justify-center gap-2 shadow-xs transition-all mt-4 cursor-pointer disabled:opacity-60"
+              disabled={isSubmitting || noClassForAge}
+              className="w-full bg-[#061838] hover:bg-[#0b3b8e] text-white font-bold text-sm py-3.5 px-6 rounded-full flex items-center justify-center gap-2 shadow-xs transition-all mt-4 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>

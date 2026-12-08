@@ -1,4 +1,3 @@
-import { VENUES_DATA } from '../data/findAClassData.js';
 import { parseClassAgeRange, ageToAgeId } from '../utils/classHelpers.js';
 
 export const BASE_URL =
@@ -367,26 +366,20 @@ export function transformApiVenue(raw) {
 
 /**
  * Fetch dynamic venues and transform them into FindAClass UI format.
- * Falls back to static VENUES_DATA only if the API fails / is empty.
  */
 export async function fetchDynamicVenues(forceRefresh = false) {
   if (cachedDynamicVenues && !forceRefresh) {
     return cachedDynamicVenues;
   }
 
-  try {
-    const rawVenues = await fetchVenues(forceRefresh);
-    if (Array.isArray(rawVenues) && rawVenues.length > 0) {
-      const transformed = rawVenues.map(transformApiVenue).filter(Boolean);
-      cachedDynamicVenues = transformed;
-      return transformed;
-    }
-    console.warn('[venueService] API returned 0 venues -> using static VENUES_DATA');
-  } catch (error) {
-    console.error('[venueService] LIVE API FAILED -> using static VENUES_DATA:', error);
+  const rawVenues = await fetchVenues(forceRefresh);
+  if (Array.isArray(rawVenues)) {
+    const transformed = rawVenues.map(transformApiVenue).filter(Boolean);
+    cachedDynamicVenues = transformed;
+    return transformed;
   }
 
-  return VENUES_DATA;
+  return [];
 }
 
 /* ------------------------------------------------------------------ */

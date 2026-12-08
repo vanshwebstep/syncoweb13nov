@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import WhoJoining from "./components/WhoJoining";
 import WaitingListConfirmed from "./components/WaitingListConfirmed";
-import { VENUES_DATA } from "../../data/findAClassData";
 import {
   fetchDynamicVenues,
   fetchClassById,
@@ -121,21 +120,11 @@ const Waitinglist = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const venueParam = searchParams.get('venue') || searchParams.get('venueId') || '5';
+  const venueParam = searchParams.get('venue') || searchParams.get('venueId') || '';
   const classIdParam = searchParams.get('classId');
 
-  const initialVenue = useMemo(() => {
-    const raw =
-      VENUES_DATA.find(
-        (v) =>
-          String(v.id) === String(venueParam) ||
-          (v.name && v.name.toLowerCase().includes(venueParam.toLowerCase()))
-      ) || VENUES_DATA[0];
-    return normalizeVenue(raw, null);
-  }, [venueParam]);
-
-  const [venue, setVenue] = useState(initialVenue);
-  const [allVenues, setAllVenues] = useState(VENUES_DATA);
+  const [venue, setVenue] = useState(null);
+  const [allVenues, setAllVenues] = useState([]);
   const [selectedClass, setSelectedClass] = useState(null);
   const [confirmed, setConfirmed] = useState(null);
 
@@ -149,19 +138,22 @@ const Waitinglist = () => {
 
   // Load dynamic venue and class by ID (same API as booking flow)
   useEffect(() => {
-    if (venueParam && fetchedVenueRef.current !== venueParam) {
-      fetchedVenueRef.current = venueParam;
+    const venueKey = venueParam || '__default__';
+    if (fetchedVenueRef.current !== venueKey) {
+      fetchedVenueRef.current = venueKey;
       fetchDynamicVenues()
         .then((dynamicVenues) => {
           if (Array.isArray(dynamicVenues) && dynamicVenues.length > 0) {
             setAllVenues(dynamicVenues);
-            const match = dynamicVenues.find(
-              (v) =>
-                String(v.id) === String(venueParam) ||
-                String(v.venueId) === String(venueParam) ||
-                (v.name && v.name.toLowerCase().includes(venueParam.toLowerCase())) ||
-                (v.venueName && v.venueName.toLowerCase().includes(venueParam.toLowerCase()))
-            );
+            const match = venueParam
+              ? dynamicVenues.find(
+                  (v) =>
+                    String(v.id) === String(venueParam) ||
+                    String(v.venueId) === String(venueParam) ||
+                    (v.name && v.name.toLowerCase().includes(venueParam.toLowerCase())) ||
+                    (v.venueName && v.venueName.toLowerCase().includes(venueParam.toLowerCase()))
+                )
+              : dynamicVenues[0];
             if (match) {
               setVenue((prev) => normalizeVenue(match, selectedClassRef.current) || prev);
             }

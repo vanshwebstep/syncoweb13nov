@@ -2,7 +2,6 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Clock, Check, MapPin } from 'lucide-react';
 import { Container } from '../../components/common/Container';
-import { VENUES_DATA } from '../../data/findAClassData';
 import { fetchDynamicVenues, fetchClassById, bookFreeTrial } from '../../services/venueService';
 import {
   getClassAgeLabel,
@@ -25,19 +24,12 @@ export function BookingFlowPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  // Find initial venue from URL or default to Chelsea Academy
-  const venueParam = searchParams.get('venue') || searchParams.get('venueId') || '5';
+  // Find initial venue from URL
+  const venueParam = searchParams.get('venue') || searchParams.get('venueId') || '';
   const classIdParam = searchParams.get('classId');
 
-  const initialVenue = useMemo(() => {
-    return (
-      VENUES_DATA.find((v) => String(v.id) === String(venueParam) || v.name.toLowerCase().includes(venueParam.toLowerCase())) ||
-      VENUES_DATA[0]
-    );
-  }, [venueParam]);
-
-  const [venue, setVenue] = useState(initialVenue);
-  const [availableVenues, setAvailableVenues] = useState(VENUES_DATA);
+  const [venue, setVenue] = useState(null);
+  const [availableVenues, setAvailableVenues] = useState([]);
   const [showVenuePicker, setShowVenuePicker] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -45,9 +37,8 @@ export function BookingFlowPage() {
   const [selectedClass, setSelectedClass] = useState(null);
 
   useEffect(() => {
-    setVenue(initialVenue);
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [initialVenue]);
+  }, [venueParam]);
 
   // Load dynamic venue and class by ID
   useEffect(() => {
@@ -55,12 +46,14 @@ export function BookingFlowPage() {
       .then((dynamicVenues) => {
         if (Array.isArray(dynamicVenues) && dynamicVenues.length > 0) {
           setAvailableVenues(dynamicVenues);
-          const match = dynamicVenues.find(
-            (v) =>
-              String(v.id) === String(venueParam) ||
-              String(v.venueId) === String(venueParam) ||
-              v.name.toLowerCase().includes(venueParam.toLowerCase())
-          );
+          const match = venueParam
+            ? dynamicVenues.find(
+                (v) =>
+                  String(v.id) === String(venueParam) ||
+                  String(v.venueId) === String(venueParam) ||
+                  (v.name && v.name.toLowerCase().includes(venueParam.toLowerCase()))
+              )
+            : dynamicVenues[0];
           if (match) setVenue(match);
         }
       })
@@ -594,7 +587,7 @@ export function BookingFlowPage() {
                     setShowVenuePicker(false);
                   }}
                   className={`w-full text-left p-3.5 rounded-2xl border transition-all ${
-                    venue.id === v.id
+                    venue?.id === v.id
                       ? 'border-[#061838] bg-[#F0F7FF] font-bold'
                       : 'border-slate-200 hover:border-slate-300'
                   }`}
