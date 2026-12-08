@@ -4,6 +4,13 @@ import { ArrowLeft, Clock, Check, MapPin } from 'lucide-react';
 import { Container } from '../../components/common/Container';
 import { VENUES_DATA } from '../../data/findAClassData';
 import { fetchDynamicVenues, fetchClassById, bookFreeTrial } from '../../services/venueService';
+import {
+  getClassAgeLabel,
+  formatClassTimeRange,
+  formatClassStartTime,
+  getShortDay,
+  getNextWeekdayIso
+} from '../../utils/classHelpers';
 import { BookingHeader } from './components/BookingHeader';
 import { BookingSidebar } from './components/BookingSidebar';
 import { Step1ChildrenCount } from './components/Step1ChildrenCount';
@@ -65,15 +72,35 @@ export function BookingFlowPage() {
           if (cls) {
             console.log('BookingFlow loaded class by ID:', cls);
             setSelectedClass(cls);
-            if (cls.className && cls.day && cls.startTime && cls.endTime) {
-              const capDay = cls.day.charAt(0).toUpperCase() + cls.day.slice(1);
-              const timeDesc = `${cls.className} · ${capDay} ${cls.startTime} – ${cls.endTime}`;
-              setChildrenData((prev) => {
-                const updated = [...prev];
-                if (updated[0]) updated[0] = { ...updated[0], ageGroupText: timeDesc, classScheduleId: cls.id };
-                return updated;
-              });
+            if (cls.venue) {
+              setVenue((prev) => ({
+                ...prev,
+                ...cls.venue,
+                venueId: cls.venue.id ?? prev?.venueId,
+                name: cls.venue.name || prev?.name,
+                venueName: cls.venue.name || prev?.venueName,
+                address: cls.venue.address || prev?.address,
+                venueClasses: Array.isArray(cls.venueClasses) ? cls.venueClasses : prev?.venueClasses
+              }));
             }
+            const ageLabel = getClassAgeLabel(cls);
+            const timeRange = formatClassTimeRange(cls);
+            const capDay = getShortDay(cls.day);
+            const dayTime = [capDay, timeRange].filter(Boolean).join(' ');
+            const timeDesc = [ageLabel, dayTime].filter(Boolean).join(' · ');
+            setChildrenData((prev) => {
+              const updated = [...prev];
+              if (updated[0]) {
+                updated[0] = {
+                  ...updated[0],
+                  ageGroup: ageLabel || updated[0].ageGroup,
+                  sessionTime: dayTime || updated[0].sessionTime,
+                  ageGroupText: timeDesc || updated[0].ageGroupText,
+                  classScheduleId: cls.id || cls.classId
+                };
+              }
+              return updated;
+            });
           }
         })
         .catch((err) => console.warn('Could not load class by ID in BookingFlow:', err));
@@ -92,17 +119,24 @@ export function BookingFlowPage() {
         .then((cls) => {
           if (cls) {
             setSelectedClass(cls);
-            if (cls.className && cls.day && cls.startTime && cls.endTime) {
-              const capDay = cls.day.charAt(0).toUpperCase() + cls.day.slice(1);
-              const timeDesc = `${cls.className} · ${capDay} ${cls.startTime} – ${cls.endTime}`;
-              setChildrenData((prev) => {
-                const updated = [...prev];
-                if (updated[0] && !updated[0].ageGroupText) {
-                  updated[0] = { ...updated[0], ageGroupText: timeDesc, classScheduleId: cls.id };
-                }
-                return updated;
-              });
-            }
+            const ageLabel = getClassAgeLabel(cls);
+            const timeRange = formatClassTimeRange(cls);
+            const capDay = getShortDay(cls.day);
+            const dayTime = [capDay, timeRange].filter(Boolean).join(' ');
+            const timeDesc = [ageLabel, dayTime].filter(Boolean).join(' · ');
+            setChildrenData((prev) => {
+              const updated = [...prev];
+              if (updated[0] && !updated[0].ageGroupText) {
+                updated[0] = {
+                  ...updated[0],
+                  ageGroup: ageLabel,
+                  sessionTime: dayTime,
+                  ageGroupText: timeDesc,
+                  classScheduleId: cls.id || cls.classId
+                };
+              }
+              return updated;
+            });
           }
         })
         .catch((err) => console.warn('Could not load fallback class by ID in BookingFlow:', err));
@@ -216,23 +250,20 @@ export function BookingFlowPage() {
 
   const venueDay = useMemo(() => {
     if (selectedClass?.day) {
-      return selectedClass.day.charAt(0).toUpperCase() + selectedClass.day.slice(1).slice(0, 3);
+      return getShortDay(selectedClass.day);
     }
-    if (venue?.schedule?.day) {
-      return venue.schedule.day.slice(0, 3);
+    if (venue?.schedule?.day && venue.schedule.day !== '-') {
+      return getShortDay(venue.schedule.day);
     }
-    return 'Sat';
+    return '';
   }, [selectedClass, venue]);
 
   const venueTime = useMemo(() => {
-    if (selectedClass?.startTime) {
-      return selectedClass.startTime.toLowerCase().replace(/\s+/g, '');
-    }
-    const t = venue?.schedule?.classes?.[0]?.time;
-    if (t) {
-      return t.split('-')[0].trim().toLowerCase().replace(/\s+/g, '');
-    }
-    return '7:15am';
+    const fromSelected = formatClassStartTime(selectedClass);
+    if (fromSelected) return fromSelected;
+    const fromSchedule = formatClassStartTime(venue?.schedule?.classes?.[0]);
+    if (fromSchedule) return fromSchedule;
+    return '';
   }, [selectedClass, venue]);
 
   const handleAccountSubmit = async (accountData) => {
@@ -241,7 +272,9 @@ export function BookingFlowPage() {
 
     try {
       const venueId = Number(venue?.venueId || venue?.id) || 5;
-      const trialDate = selectedDate?.isoDate || '2026-10-24';
+      const trialDate =
+        selectedDate?.isoDate ||
+        getNextWeekdayIso(selectedClass?.day || venue?.schedule?.day || 'Saturday');
       const totalStudents = childrenCount || 1;
 
       const students = childrenData.slice(0, childrenCount).map((c, idx) => {
@@ -259,7 +292,12 @@ export function BookingFlowPage() {
         const medicalInformation =
           c.hasMedical === 'Yes' && c.medicalDetails ? c.medicalDetails : 'NA';
         const classScheduleId = Number(
-          c.classScheduleId || c.classId || venue?.schedule?.classes?.[0]?.classId || 12
+          c.classScheduleId ||
+          c.classId ||
+          selectedClass?.classId ||
+          selectedClass?.id ||
+          venue?.schedule?.classes?.[0]?.classId ||
+          0
         );
 
         return {
@@ -372,6 +410,7 @@ export function BookingFlowPage() {
       {currentStep === 'success' ? (
         <Step7SuccessScreen
           venue={venue}
+          selectedClass={selectedClass}
           selectedDate={selectedDate}
           childrenData={childrenData.slice(0, childrenCount)}
           parentData={parentData}
@@ -433,7 +472,11 @@ export function BookingFlowPage() {
                 <div className="lg:hidden mb-4">
                   <div className="inline-flex items-center gap-2 border border-[#CFE3F5] rounded-full px-3.5 py-1.5 bg-white text-xs font-bold text-[#042C89] shadow-2xs">
                     <MapPin className="w-3.5 h-3.5 text-[#00A3E0] shrink-0 stroke-[2.5]" />
-                    <span>{venue?.name || 'Chelsea Academy'} · {venueDay} from {venueTime}</span>
+                    <span>
+                      {venue?.name || 'Samba Venue'}
+                      {venueDay ? ` · ${venueDay}` : ''}
+                      {venueTime ? ` from ${venueTime}` : ''}
+                    </span>
                   </div>
                 </div>
 
@@ -466,6 +509,8 @@ export function BookingFlowPage() {
                       childIndex={parseInt(currentStep.split('-')[1], 10)}
                       totalChildren={childrenCount}
                       childData={childrenData[parseInt(currentStep.split('-')[1], 10)]}
+                      venue={venue}
+                      selectedClass={selectedClass}
                       updateChildData={updateChildData}
                       onContinue={goToNextStep}
                       onBack={goToPrevStep}
@@ -500,6 +545,7 @@ export function BookingFlowPage() {
                       parentEmail={parentData.email}
                       accountStatus={accountStatus}
                       venue={venue}
+                      selectedClass={selectedClass}
                       selectedDate={selectedDate}
                       childrenData={childrenData.slice(0, childrenCount)}
                       onSubmit={handleAccountSubmit}
@@ -516,6 +562,7 @@ export function BookingFlowPage() {
               <div className="lg:col-span-4 sticky top-6 hidden lg:block">
                 <BookingSidebar
                   venue={venue}
+                  selectedClass={selectedClass}
                   selectedDate={selectedDate}
                   childrenCount={childrenCount}
                   childrenData={childrenData.slice(0, childrenCount)}
@@ -542,6 +589,8 @@ export function BookingFlowPage() {
                   type="button"
                   onClick={() => {
                     setVenue(v);
+                    setSelectedClass(null);
+                    setSelectedDate(null);
                     setShowVenuePicker(false);
                   }}
                   className={`w-full text-left p-3.5 rounded-2xl border transition-all ${

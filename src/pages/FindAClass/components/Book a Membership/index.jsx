@@ -189,8 +189,11 @@ export function BookMembershipPage() {
               setVenue((prev) => ({
                 ...prev,
                 ...cls.venue,
+                venueId: cls.venue.id ?? prev?.venueId,
                 name: cls.venue.name || prev?.name,
-                address: cls.venue.address || prev?.address
+                venueName: cls.venue.name || prev?.venueName,
+                address: cls.venue.address || prev?.address,
+                venueClasses: Array.isArray(cls.venueClasses) ? cls.venueClasses : prev?.venueClasses
               }));
 
               const plans = cls.venue.paymentGroups?.[0]?.paymentPlans || [];
@@ -198,6 +201,11 @@ export function BookMembershipPage() {
 
               const termList = cls.venue.termGroups?.[0]?.terms || [];
               if (termList.length > 0) setTerms(termList);
+            } else if (Array.isArray(cls.venueClasses)) {
+              setVenue((prev) => ({
+                ...prev,
+                venueClasses: cls.venueClasses
+              }));
             }
           }
         })
@@ -379,6 +387,8 @@ export function BookMembershipPage() {
         const medicalInformation =
           c.hasMedical === 'Yes' && c.medicalDetails ? c.medicalDetails : 'None';
 
+        const childClassId = Number(c.classScheduleId || classScheduleId) || classScheduleId;
+
         return {
           studentFirstName: c.firstName?.trim() || `Child ${idx + 1}`,
           studentLastName: c.lastName?.trim() || mergedParent.lastName?.trim() || '',
@@ -386,8 +396,8 @@ export function BookMembershipPage() {
           age: Number(c.age) || 7,
           gender,
           medicalInformation,
-          selectedClassId: classScheduleId,
-          classScheduleId
+          selectedClassId: childClassId,
+          classScheduleId: childClassId
         };
       });
 
@@ -575,6 +585,7 @@ export function BookMembershipPage() {
               {currentStep === 'start-date' && (
                 <Step3StartDate
                   venueId={Number(venue?.venueId || venue?.id || selectedClass?.venueId || venueParam) || null}
+                  venue={venue}
                   selectedClass={selectedClass}
                   terms={terms}
                   selectedPlan={selectedPlan}

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Container } from '../../../../components/common/Container';
 import { ChildAvatar } from './ChildAvatar';
+import { getClassAgeLabel, formatClassTimeRange, getClassDay } from '../../../../utils/classHelpers';
 
 export function Step6Success({
   venue,
@@ -30,15 +31,12 @@ export function Step6Success({
 }) {
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
 
-  const venueTitle = venue?.venueName || venue?.name || 'Wimbledon Community Sports Hub';
-  const venueAddress = venue?.address || 'Tunnel Avenue, London';
-  const classTime =
-    selectedClass?.time ||
-    (selectedClass?.startTime ? `${selectedClass.startTime} – ${selectedClass.endTime}` : '4:00 – 5:00pm');
-  const classDay = selectedClass?.day
-    ? selectedClass.day.charAt(0).toUpperCase() + selectedClass.day.slice(1)
-    : 'Tuesday';
-  const classAge = selectedClass?.className || selectedClass?.ageGroup || '4–5 Years';
+  const activeClass = selectedClass || venue?.schedule?.classes?.[0] || null;
+  const venueTitle = venue?.venueName || venue?.name || 'Samba Venue';
+  const venueAddress = venue?.address || '';
+  const classTime = formatClassTimeRange(activeClass);
+  const classDay = getClassDay(activeClass, venue) || 'Saturday';
+  const classAge = getClassAgeLabel(activeClass);
 
   // Persistent booking reference (never changes across re-renders)
   const bookingRef = useMemo(() => {

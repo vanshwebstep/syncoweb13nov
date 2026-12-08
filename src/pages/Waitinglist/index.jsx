@@ -10,6 +10,14 @@ import {
   getAgeId,
   getParentPortalLoginUrl,
 } from "../../services/venueService";
+import {
+  getVenueClassesList,
+  formatClassTimeRange,
+  formatClassStartTime,
+  getShortDay,
+  capFirst,
+  LEVEL_AGE_MAP,
+} from "../../utils/classHelpers";
 import "./waitinglist-translated.css";
 
 function getChildAgeId(kid) {
@@ -33,66 +41,68 @@ function getChildAgeId(kid) {
 }
 
 function normalizeVenue(apiVenue, selectedClass) {
-  if (!apiVenue) return null;
+  if (!apiVenue && !selectedClass) return null;
 
-  const vId = Number(apiVenue.venueId || apiVenue.id) || 5;
-  const vName = apiVenue.venueName || apiVenue.name || "Samba Venue";
-  const address = apiVenue.address || `${apiVenue.area || 'London'}, UK`;
-  const phone = apiVenue.phone || "020 7205 2723";
+  const baseVenue = apiVenue || selectedClass?.venue || {};
+  const vId = Number(baseVenue.venueId || baseVenue.id || selectedClass?.venue?.id) || 5;
+  const vName =
+    selectedClass?.venue?.name ||
+    baseVenue.venueName ||
+    baseVenue.name ||
+    "Samba Venue";
+  const address =
+    selectedClass?.venue?.address ||
+    baseVenue.address ||
+    (baseVenue.area && baseVenue.area !== "-" ? `${baseVenue.area}, UK` : "");
+  const phone = baseVenue.phone || "020 7205 2723";
 
-  // Build slots from classes if available
-  const slots = {
-    "4–5s": "4:00 – 5:00pm",
-    "6–7s": "5:00 – 6:00pm",
-    "8–9s": "6:00 – 7:00pm",
-    "10–12s": "7:00 – 8:00pm",
-  };
+  const venueClasses = getVenueClassesList(baseVenue, selectedClass);
+  const slots = {};
 
-  let primaryDay = "Saturdays";
-  let shortDay = "Sat";
-
-  const classes = apiVenue.schedule?.classes || [];
-  if (classes.length > 0) {
-    primaryDay = classes[0].day ? `${classes[0].day}s` : "Saturdays";
-    shortDay = classes[0].day ? classes[0].day.slice(0, 3) : "Sat";
-    classes.forEach((c) => {
-      const name = (c.className || c.ageGroup || '').toLowerCase();
-      if (name.includes('4') || name.includes('5')) slots["4–5s"] = c.time || slots["4–5s"];
-      if (name.includes('6') || name.includes('7')) slots["6–7s"] = c.time || slots["6–7s"];
-      if (name.includes('8') || name.includes('9')) slots["8–9s"] = c.time || slots["8–9s"];
-      if (name.includes('10') || name.includes('11') || name.includes('12')) slots["10–12s"] = c.time || slots["10–12s"];
+  venueClasses.forEach((cls) => {
+    const r = cls.ageRange;
+    const t = cls.formattedTime || formatClassTimeRange(cls);
+    if (!r || !t) return;
+    LEVEL_AGE_MAP.forEach((lvl) => {
+      if (r.min <= lvl.max && r.max >= lvl.min && !slots[lvl.slotKey]) {
+        slots[lvl.slotKey] = t;
+      }
     });
-  } else if (apiVenue.classes && typeof apiVenue.classes === 'object') {
-    const dayKeys = Object.keys(apiVenue.classes);
-    if (dayKeys.length > 0) {
-      primaryDay = dayKeys[0].charAt(0).toUpperCase() + dayKeys[0].slice(1) + "s";
-      shortDay = dayKeys[0].slice(0, 3).toUpperCase();
-      const firstDayClasses = apiVenue.classes[dayKeys[0]] || [];
-      firstDayClasses.forEach((c) => {
-        const name = (c.className || '').toLowerCase();
-        if (name.includes('4') || name.includes('5')) slots["4–5s"] = c.time || slots["4–5s"];
-        if (name.includes('6') || name.includes('7')) slots["6–7s"] = c.time || slots["6–7s"];
-        if (name.includes('8') || name.includes('9')) slots["8–9s"] = c.time || slots["8–9s"];
-        if (name.includes('10') || name.includes('11') || name.includes('12')) slots["10–12s"] = c.time || slots["10–12s"];
+  });
+
+  // Ensure selectedClass time wins for its own age slot(s)
+  if (selectedClass) {
+    const selNorm = venueClasses.find(
+      (c) => String(c.classId ?? c.id) === String(selectedClass.classId ?? selectedClass.id)
+    );
+    const r = selNorm?.ageRange;
+    const t = selNorm?.formattedTime || formatClassTimeRange(selectedClass);
+    if (r && t) {
+      LEVEL_AGE_MAP.forEach((lvl) => {
+        if (r.min <= lvl.max && r.max >= lvl.min) {
+          slots[lvl.slotKey] = t;
+        }
       });
     }
   }
 
-  if (selectedClass) {
-    if (selectedClass.day) {
-      const capDay = selectedClass.day.charAt(0).toUpperCase() + selectedClass.day.slice(1);
-      primaryDay = `${capDay}s`;
-      shortDay = selectedClass.day.slice(0, 3).charAt(0).toUpperCase() + selectedClass.day.slice(1, 3);
-    }
-    const name = (selectedClass.className || selectedClass.ageGroup || '').toLowerCase();
-    if (name.includes('4') || name.includes('5')) slots["4–5s"] = selectedClass.time || slots["4–5s"];
-    if (name.includes('6') || name.includes('7')) slots["6–7s"] = selectedClass.time || slots["6–7s"];
-    if (name.includes('8') || name.includes('9')) slots["8–9s"] = selectedClass.time || slots["8–9s"];
-    if (name.includes('10') || name.includes('11') || name.includes('12')) slots["10–12s"] = selectedClass.time || slots["10–12s"];
-  }
+  const primaryCls =
+    (selectedClass &&
+      venueClasses.find(
+        (c) => String(c.classId ?? c.id) === String(selectedClass.classId ?? selectedClass.id)
+      )) ||
+    venueClasses[0] ||
+    selectedClass ||
+    null;
+
+  const rawDay = primaryCls?.day || baseVenue.primaryDay || baseVenue.schedule?.day || "";
+  const capDay = capFirst(rawDay);
+  const primaryDay = capDay ? (capDay.endsWith("s") ? capDay : `${capDay}s`) : "";
+  const shortDay = getShortDay(capDay);
+  const startTime = formatClassStartTime(primaryCls);
 
   return {
-    ...apiVenue,
+    ...baseVenue,
     id: vId,
     venueId: vId,
     name: vName,
@@ -100,8 +110,10 @@ function normalizeVenue(apiVenue, selectedClass) {
     phone,
     day: primaryDay,
     shortDay,
+    time: startTime,
     slots,
-    selectedClassId: selectedClass?.classId || selectedClass?.id || null
+    venueClasses,
+    selectedClassId: selectedClass?.classId || selectedClass?.id || primaryCls?.classId || null
   };
 }
 
@@ -129,6 +141,7 @@ const Waitinglist = () => {
 
   const fetchedClassIdRef = useRef(null);
   const fetchedVenueRef = useRef(null);
+  const selectedClassRef = useRef(null);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -150,7 +163,7 @@ const Waitinglist = () => {
                 (v.venueName && v.venueName.toLowerCase().includes(venueParam.toLowerCase()))
             );
             if (match) {
-              setVenue((prev) => normalizeVenue(match, null) || prev);
+              setVenue((prev) => normalizeVenue(match, selectedClassRef.current) || prev);
             }
           }
         })
@@ -163,6 +176,7 @@ const Waitinglist = () => {
         .then((cls) => {
           if (cls) {
             console.log('Waitinglist loaded class by ID:', cls);
+            selectedClassRef.current = cls;
             setSelectedClass(cls);
             setVenue((prev) => normalizeVenue(prev, cls) || prev);
           }

@@ -1,6 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Check, ArrowRight, ArrowLeft, Loader2 } from 'lucide-react';
 import { fetchClassById } from '../../../services/venueService';
+import {
+  formatClassStartTime,
+  toLocalIsoDate,
+  normalizeIsoDate,
+  isSessionExpired
+} from '../../../utils/classHelpers';
 
 const YELLOW_SPLASH = 'https://webstepdev.com/demo/syncoWebsiteImages/find-a-class/yellow.png';
 
@@ -14,12 +20,93 @@ const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', '
 const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
+function extractDatesFromTerms(terms, cls, timeText, statusType, statusText) {
+  const results = [];
+  terms.forEach((term) => {
+    const exclusions = Array.isArray(term.exclusionDates)
+      ? term.exclusionDates.map(normalizeIsoDate).filter(Boolean)
+      : [];
+    const sessions = Array.isArray(term.sessionsMap) ? term.sessionsMap : [];
+
+    sessions.forEach((s) => {
+      const status = String(s?.status || '').toLowerCase();
+      if (
+        s?.isAvailable === false ||
+        status === 'cancelled' ||
+        status === 'excluded' ||
+        status === 'unavailable'
+      ) {
+        return;
+      }
+      const rawDate = s?.sessionDate || s?.date || (typeof s === 'string' ? s : null);
+      const dStr = normalizeIsoDate(rawDate);
+      if (dStr && !exclusions.includes(dStr) && !results.some((x) => x.isoDate === dStr)) {
+        try {
+          const dateObj = new Date(dStr + 'T12:00:00Z');
+          if (!isNaN(dateObj.getTime())) {
+            const dayNum = String(dateObj.getUTCDate());
+            const monthShort = MONTHS[dateObj.getUTCMonth()];
+            const fullDate = `${DAYS[dateObj.getUTCDay()]} ${dayNum} ${FULL_MONTHS[dateObj.getUTCMonth()]}`;
+
+            results.push({
+              id: `date-${dStr}`,
+              isoDate: dStr,
+              dayNum,
+              monthShort,
+              fullDate,
+              timeText,
+              statusType,
+              statusText,
+              rawSession: s
+            });
+          }
+        } catch (err) {
+          console.warn('Error parsing session date:', dStr, err);
+        }
+      }
+    });
+
+    // Fallback: If sessionsMap is empty, generate dates between startDate and endDate
+    const termStart = normalizeIsoDate(term.startDate);
+    const termEnd = normalizeIsoDate(term.endDate);
+    if (sessions.length === 0 && termStart && termEnd) {
+      const targetDayName = (term.day || cls?.day || 'saturday').toLowerCase();
+      const targetDayIdx = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'].indexOf(targetDayName);
+      if (targetDayIdx !== -1) {
+        let cur = new Date(termStart + 'T12:00:00Z');
+        const end = new Date(termEnd + 'T12:00:00Z');
+        while (cur <= end) {
+          if (cur.getUTCDay() === targetDayIdx) {
+            const dStr = cur.toISOString().split('T')[0];
+            if (!exclusions.includes(dStr) && !results.some((x) => x.isoDate === dStr)) {
+              const dayNum = String(cur.getUTCDate());
+              const monthShort = MONTHS[cur.getUTCMonth()];
+              const fullDate = `${DAYS[cur.getUTCDay()]} ${dayNum} ${FULL_MONTHS[cur.getUTCMonth()]}`;
+              results.push({
+                id: `date-${dStr}`,
+                isoDate: dStr,
+                dayNum,
+                monthShort,
+                fullDate,
+                timeText,
+                statusType,
+                statusText,
+                rawSession: null
+              });
+            }
+          }
+          cur.setUTCDate(cur.getUTCDate() + 1);
+        }
+      }
+    }
+  });
+  return results;
+}
+
 /**
  * Extract dynamic session dates from class API data (termGroups -> terms -> sessionsMap)
  */
 export function extractDynamicDates(cls, venue) {
-  const allDates = [];
-
   const termGroups = cls?.venue?.termGroups || venue?.termGroups || [];
   const directTerms = cls?.terms || venue?.terms || [];
 
@@ -64,14 +151,11 @@ export function extractDynamicDates(cls, venue) {
   }
 
   // Format time text from class start time
-  const timeText = cls?.startTime
-    ? `From ${cls.startTime.toLowerCase().replace(/\s+/g, '')}`
-    : venue?.schedule?.classes?.[0]?.time
-    ? `From ${venue.schedule.classes[0].time.split('-')[0].trim().toLowerCase()}`
-    : 'From 7:15am';
+  const formattedStart =
+    formatClassStartTime(cls) || formatClassStartTime(venue?.schedule?.classes?.[0]);
+  const timeText = formattedStart ? `From ${formattedStart}` : '';
 
   // Capacity calculation
-  const total = Number(cls?.totalCapacity) || 20;
   const spotsLeft = cls?.spacesLeft != null
     ? Math.max(0, Number(cls.spacesLeft))
     : (cls?.spotsLeft != null
@@ -90,88 +174,40 @@ export function extractDynamicDates(cls, venue) {
     statusText = `Only ${spotsLeft} place${spotsLeft === 1 ? '' : 's'} left`;
   }
 
-  // Extract from sessionsMap
-  filteredTerms.forEach((term) => {
-    const exclusions = Array.isArray(term.exclusionDates) ? term.exclusionDates : [];
-    const sessions = Array.isArray(term.sessionsMap) ? term.sessionsMap : [];
+  // 1. Extract from matched terms and keep only non-expired dates
+  let upcoming = extractDatesFromTerms(filteredTerms, cls, timeText, statusType, statusText)
+    .filter((x) => !isSessionExpired(x.isoDate, cls))
+    .sort((a, b) => a.isoDate.localeCompare(b.isoDate));
 
-    sessions.forEach((s) => {
-      const dStr = s.sessionDate || s.date || (typeof s === 'string' ? s : null);
-      if (dStr && !exclusions.includes(dStr) && !allDates.some((x) => x.isoDate === dStr)) {
-        try {
-          const dateObj = new Date(dStr + 'T12:00:00Z');
-          if (!isNaN(dateObj.getTime())) {
-            const dayNum = String(dateObj.getUTCDate());
-            const monthShort = MONTHS[dateObj.getUTCMonth()];
-            const fullDate = `${DAYS[dateObj.getUTCDay()]} ${dayNum} ${FULL_MONTHS[dateObj.getUTCMonth()]}`;
+  // 2. If matched termIds were all expired, check other terms on the same weekday before falling back
+  if (upcoming.length === 0 && filteredTerms !== termsList) {
+    const clsDay = cls?.day?.toLowerCase();
+    const sameDayTerms = clsDay
+      ? termsList.filter((t) => !t.day || t.day.toLowerCase() === clsDay)
+      : termsList;
+    upcoming = extractDatesFromTerms(sameDayTerms, cls, timeText, statusType, statusText)
+      .filter((x) => !isSessionExpired(x.isoDate, cls))
+      .sort((a, b) => a.isoDate.localeCompare(b.isoDate));
+  }
 
-            allDates.push({
-              id: `date-${dStr}`,
-              isoDate: dStr,
-              dayNum,
-              monthShort,
-              fullDate,
-              timeText,
-              statusType,
-              statusText,
-              rawSession: s
-            });
-          }
-        } catch (err) {
-          console.warn('Error parsing session date:', dStr, err);
-        }
-      }
-    });
-
-    // Fallback: If sessionsMap is empty, generate dates between startDate and endDate
-    if (sessions.length === 0 && term.startDate && term.endDate) {
-      const targetDayName = (term.day || cls?.day || 'saturday').toLowerCase();
-      const targetDayIdx = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'].indexOf(targetDayName);
-      if (targetDayIdx !== -1) {
-        let cur = new Date(term.startDate + 'T12:00:00Z');
-        const end = new Date(term.endDate + 'T12:00:00Z');
-        while (cur <= end) {
-          if (cur.getUTCDay() === targetDayIdx) {
-            const dStr = cur.toISOString().split('T')[0];
-            if (!exclusions.includes(dStr) && !allDates.some((x) => x.isoDate === dStr)) {
-              const dayNum = String(cur.getUTCDate());
-              const monthShort = MONTHS[cur.getUTCMonth()];
-              const fullDate = `${DAYS[cur.getUTCDay()]} ${dayNum} ${FULL_MONTHS[cur.getUTCMonth()]}`;
-              allDates.push({
-                id: `date-${dStr}`,
-                isoDate: dStr,
-                dayNum,
-                monthShort,
-                fullDate,
-                timeText,
-                statusType,
-                statusText,
-                rawSession: null
-              });
-            }
-          }
-          cur.setUTCDate(cur.getUTCDate() + 1);
-        }
-      }
-    }
-  });
-
-  // Graceful fallback: If no dates found at all, generate next 4 upcoming occurrences of target day
-  if (allDates.length === 0) {
+  // 3. Fallback: If no upcoming dates exist in terms (missing or all expired), generate next 4 upcoming occurrences
+  if (upcoming.length === 0) {
     const targetDayName = (cls?.day || venue?.schedule?.day || 'saturday').toLowerCase();
     const targetDayIdx = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'].indexOf(targetDayName);
     const dayIdx = targetDayIdx !== -1 ? targetDayIdx : 6;
 
-    let cur = new Date();
-    while (cur.getDay() !== dayIdx) {
-      cur.setDate(cur.getDate() + 1);
-    }
+    const cur = new Date();
+    cur.setHours(12, 0, 0, 0);
+    let diff = (dayIdx - cur.getDay() + 7) % 7;
+    if (diff === 0) diff = 7;
+    cur.setDate(cur.getDate() + diff);
+
     for (let i = 0; i < 4; i++) {
-      const dStr = cur.toISOString().split('T')[0];
+      const dStr = toLocalIsoDate(cur);
       const dayNum = String(cur.getDate());
       const monthShort = MONTHS[cur.getMonth()];
       const fullDate = `${DAYS[cur.getDay()]} ${dayNum} ${FULL_MONTHS[cur.getMonth()]}`;
-      allDates.push({
+      upcoming.push({
         id: `date-${dStr}`,
         isoDate: dStr,
         dayNum,
@@ -186,14 +222,7 @@ export function extractDynamicDates(cls, venue) {
     }
   }
 
-  // Sort ascending by date
-  allDates.sort((a, b) => a.isoDate.localeCompare(b.isoDate));
-
-  // Filter future session dates from today
-  const todayStr = new Date().toISOString().split('T')[0];
-  const upcoming = allDates.filter((x) => x.isoDate >= todayStr);
-
-  return upcoming.length > 0 ? upcoming : allDates;
+  return upcoming;
 }
 
 export function Step2SelectDate({
@@ -211,9 +240,7 @@ export function Step2SelectDate({
 
   // Sync internal class if parent prop updates
   useEffect(() => {
-    if (classData) {
-      setInternalClass(classData);
-    }
+    setInternalClass(classData || null);
   }, [classData]);
 
   // Fetch class by ID if not passed from parent
@@ -224,7 +251,7 @@ export function Step2SelectDate({
       classId ||
       venue?.schedule?.classes?.[0]?.classId ||
       venue?.classes?.[Object.keys(venue?.classes || {})[0]]?.[0]?.classId ||
-      12;
+      null;
 
     if (targetClassId) {
       setIsLoading(true);

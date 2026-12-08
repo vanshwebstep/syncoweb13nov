@@ -1,14 +1,14 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Check, ArrowRight, ArrowLeft } from 'lucide-react';
+import {
+  getVenueClassesList,
+  findMatchingClassForAge,
+  formatVenueClassesSummary,
+  getClassAgeLabel,
+  formatClassTimeRange
+} from '../../../utils/classHelpers';
 
 const YELLOW_SPLASH = 'https://webstepdev.com/demo/syncoWebsiteImages/find-a-class/yellow.png';
-
-const AGE_GROUPS = [
-  { min: 4, max: 5, label: '4–5 Years', time: 'Sat 7:15 – 8:15am' },
-  { min: 6, max: 7, label: '6–7 Years', time: 'Sat 8:15 – 9:15am' },
-  { min: 8, max: 9, label: '8–9 Years', time: 'Sat 9:15 – 10:15am' },
-  { min: 10, max: 12, label: '10–12 Years', time: 'Sat 10:15 – 11:15am' }
-];
 
 function calcAge(day, month, year) {
   const d = parseInt(day, 10);
@@ -77,6 +77,8 @@ export function StepChildDetails({
   totalChildren,
   childData,
   defaultLastName = '',
+  venue = null,
+  selectedClass = null,
   updateChildData,
   onContinue,
   onBack
@@ -89,12 +91,67 @@ export function StepChildDetails({
   const [gender, setGender] = useState(childData?.gender || '');
   const [hasMedical, setHasMedical] = useState(childData?.hasMedical || '');
   const [medicalDetails, setMedicalDetails] = useState(childData?.medicalDetails || '');
+  const [allowAgeOverride, setAllowAgeOverride] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
+  const venueClasses = useMemo(
+    () => getVenueClassesList(venue, selectedClass),
+    [venue, selectedClass]
+  );
+
+  const preferredClassId = selectedClass?.classId || selectedClass?.id || null;
+
+  const fallbackVenueClass = useMemo(() => {
+    if (venueClasses.length === 0) return null;
+    if (preferredClassId != null) {
+      const match = venueClasses.find(
+        (c) => String(c.classId ?? c.id) === String(preferredClassId)
+      );
+      if (match) return match;
+    }
+    return venueClasses[0];
+  }, [venueClasses, preferredClassId]);
+
   const age = useMemo(() => calcAge(dobDay, dobMonth, dobYear), [dobDay, dobMonth, dobYear]);
-  const group = useMemo(
-    () => (age === null ? null : AGE_GROUPS.find((g) => age >= g.min && age <= g.max) || null),
-    [age]
+
+  const matchedClass = useMemo(() => {
+    if (age === null || venueClasses.length === 0) return null;
+    return findMatchingClassForAge(venueClasses, age, preferredClassId, {
+      preferFreeTrial: true
+    });
+  }, [age, venueClasses, preferredClassId]);
+
+  // Reset override if child's age matches a real class
+  useEffect(() => {
+    if (matchedClass && allowAgeOverride) {
+      setAllowAgeOverride(false);
+    }
+  }, [matchedClass, allowAgeOverride]);
+
+  const activeClass = matchedClass || (allowAgeOverride ? fallbackVenueClass : null);
+
+  const group = useMemo(() => {
+    if (!activeClass) return null;
+    const label = activeClass.ageLabel || getClassAgeLabel(activeClass);
+    const timeStr = activeClass.formattedTime || formatClassTimeRange(activeClass);
+    const dayTime = [activeClass.shortDay, timeStr].filter(Boolean).join(' ');
+    return {
+      label,
+      time: dayTime,
+      rawTime: timeStr,
+      classId: activeClass.classId || activeClass.id || null
+    };
+  }, [activeClass]);
+
+  const isAgeOutOfVenueRange =
+    age !== null && venueClasses.length > 0 && !matchedClass;
+  const isStandardAgeOut =
+    age !== null && venueClasses.length === 0 && (age < 4 || age > 12);
+
+  const venueName = venue?.venueName || venue?.name || selectedClass?.venue?.name || 'this venue';
+  const availableSummary = useMemo(
+    () => formatVenueClassesSummary(venueClasses),
+    [venueClasses]
   );
 
   const nameDisplay = firstName.trim() || 'Your child';
@@ -106,8 +163,10 @@ export function StepChildDetails({
     dob:
       age === null
         ? 'Please enter a valid date of birth'
-        : !group
+        : isStandardAgeOut
         ? 'Sessions are for ages 4–12'
+        : isAgeOutOfVenueRange && !allowAgeOverride
+        ? `No class for age ${age} at ${venueName}${availableSummary ? ` (available: ${availableSummary})` : ''}.`
         : '',
     gender: !gender ? 'Please choose one' : '',
     hasMedical: !hasMedical ? 'Please choose one' : '',
@@ -122,6 +181,13 @@ export function StepChildDetails({
   }, [updateChildData]);
 
   useEffect(() => {
+    const resolvedClassId =
+      group?.classId ||
+      fallbackVenueClass?.classId ||
+      selectedClass?.classId ||
+      selectedClass?.id ||
+      null;
+
     updateRef.current?.(childIndex, {
       firstName: firstName.trim(),
       lastName: lastName.trim(),
@@ -134,7 +200,10 @@ export function StepChildDetails({
       age,
       ageGroup: group?.label || '',
       sessionTime: group?.time || '',
-      ageGroupText: group ? `${group.label} · ${group.time}` : '',
+      ageGroupText: group
+        ? [group.label, group.time].filter(Boolean).join(' · ')
+        : '',
+      classScheduleId: resolvedClassId,
       isValid
     });
   }, [
@@ -149,6 +218,8 @@ export function StepChildDetails({
     medicalDetails,
     age,
     group,
+    fallbackVenueClass,
+    selectedClass,
     isValid
   ]);
 
@@ -168,9 +239,12 @@ export function StepChildDetails({
       ? 'second child?'
       : `child ${childIndex + 1}?`;
 
-  const isRightGroup = childIndex === 0 && (age === 4 || age === 5);
+  const isRightGroup =
+    matchedClass &&
+    preferredClassId != null &&
+    String(matchedClass.classId ?? matchedClass.id) === String(preferredClassId);
   const bannerPhrase = isRightGroup
-    ? `${nameDisplay} is ${age}, so ${gender === 'Girl' ? "she's" : "he's"} in the right group`
+    ? `${nameDisplay} is ${age}, so ${gender === 'Girl' ? "she's" : gender === 'Boy' ? "he's" : "they're"} in the right group`
     : `${nameDisplay} is ${age}, so we've placed ${pronoun} in`;
 
   return (
@@ -261,7 +335,7 @@ export function StepChildDetails({
           )}
         </div>
 
-        {group && (
+        {matchedClass && group && (
           <div className="sm:mt-[22px] bg-[#E7FAF2] rounded-[14px] px-3.5 py-2.5 min-h-[66px] flex items-center gap-2.5">
             <span className="w-5 h-5 rounded-full bg-[#0D7A4A] text-white flex items-center justify-center shrink-0">
               <Check className="w-3 h-3 stroke-[3.5]" />
@@ -271,9 +345,40 @@ export function StepChildDetails({
                 {bannerPhrase}
               </div>
               <div className="text-[#067A4B] font-normal text-[12.5px] md:text-[13px] mt-0.5 leading-tight">
-                {group.label} · {group.time}
+                {[group.label, group.time].filter(Boolean).join(' · ')}
               </div>
             </div>
+          </div>
+        )}
+
+        {isAgeOutOfVenueRange && (
+          <div className="sm:mt-[22px] bg-[#FFFBEB] border border-[#FCD34D] rounded-[14px] px-3.5 py-2.5 min-h-[66px] flex flex-col gap-1.5">
+            <div className="flex items-start gap-2">
+              <span className="w-5 h-5 rounded-full bg-[#F59E0B] text-white flex items-center justify-center shrink-0 text-xs font-bold mt-0.5">
+                !
+              </span>
+              <div className="min-w-0">
+                <div className="font-bold text-[#92400E] text-[12.5px] leading-tight">
+                  {nameDisplay} is {age} — no age {age} class at {venueName}
+                </div>
+                {availableSummary && (
+                  <div className="text-[#B45309] font-normal text-[11.5px] mt-0.5 leading-tight">
+                    Available here: {availableSummary}
+                  </div>
+                )}
+              </div>
+            </div>
+            {fallbackVenueClass && (
+              <button
+                type="button"
+                onClick={() => setAllowAgeOverride((prev) => !prev)}
+                className="text-[11px] font-bold text-[#92400E] hover:underline self-start ml-7 cursor-pointer text-left"
+              >
+                {allowAgeOverride
+                  ? `✓ Proceeding with ${fallbackVenueClass.ageLabel}${fallbackVenueClass.formattedTime ? ` (${fallbackVenueClass.shortDay} ${fallbackVenueClass.formattedTime})` : ''}`
+                  : `Proceed anyway with ${fallbackVenueClass.ageLabel}${fallbackVenueClass.formattedTime ? ` (${fallbackVenueClass.shortDay} ${fallbackVenueClass.formattedTime})` : ''}`}
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -342,7 +447,7 @@ export function StepChildDetails({
         <button
           type="button"
           onClick={onBack}
-          className="hidden md:block text-[#042C89] hover:text-[#002B9A] font-bold text-[15px] flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+          className="hidden sm:inline-flex items-center gap-1.5 text-[#042C89] hover:text-[#002B9A] font-bold text-[15px] transition-colors cursor-pointer shrink-0"
         >
           <ArrowLeft className="w-3.5 h-3.5 stroke-[2.5]" />
           <span>Back</span>

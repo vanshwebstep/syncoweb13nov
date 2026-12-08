@@ -1,5 +1,12 @@
 import React, { useMemo } from 'react';
 import { MapPin, Clock } from 'lucide-react';
+import {
+  getClassAgeLabel,
+  formatClassTimeRange,
+  formatClassStartTime,
+  getClassDay,
+  getShortDay
+} from '../../../../utils/classHelpers';
 
 export function MembershipSidebar({
   venue,
@@ -18,21 +25,24 @@ export function MembershipSidebar({
   totalToday = null,
   appliedDiscount = 0
 }) {
-  const venueTitle = venue?.venueName || venue?.name || 'Wimbledon';
-  const classDay = selectedClass?.day
-    ? selectedClass.day.charAt(0).toUpperCase() + selectedClass.day.slice(1)
-    : 'Tuesday';
-  const classDayPlural = classDay.endsWith('s') ? classDay : `${classDay}s`;
-  const classTime =
-    selectedClass?.time ||
-    (selectedClass?.startTime ? `${selectedClass.startTime} – ${selectedClass.endTime}` : '4:00 – 5:00pm');
-  const classAge = selectedClass?.className || selectedClass?.ageGroup || '4–5 Years';
-  const classLevel = selectedClass?.level || 'Beginners';
+  const activeClass = selectedClass || venue?.schedule?.classes?.[0] || null;
+  const venueTitle = venue?.venueName || venue?.name || 'Samba Venue';
+  const classDay = getClassDay(activeClass, venue);
+  const classDayPlural = classDay ? (classDay.endsWith('s') ? classDay : `${classDay}s`) : '';
+  const classTime = formatClassTimeRange(activeClass);
+  const classAge = getClassAgeLabel(activeClass);
+  const classLevel = activeClass?.level && activeClass.level !== '-' ? activeClass.level : '';
 
-  // Format short top pill label e.g. "Membership · Wimbledon · Tue 4:00pm"
-  const shortDay = classDay.slice(0, 3);
-  const startTimeSimple = selectedClass?.startTime || (classTime ? classTime.split('–')[0].trim() : '4:00pm');
-  const topPillText = `Membership · ${venueTitle} · ${shortDay} ${startTimeSimple}`;
+  // Format short top pill label e.g. "Membership · Romford · Sat 9:30am"
+  const shortDay = getShortDay(classDay);
+  const startTimeSimple = formatClassStartTime(activeClass);
+  const topPillText = [
+    'Membership',
+    venueTitle,
+    [shortDay, startTimeSimple].filter(Boolean).join(' ')
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   // Plan row label: e.g. "12 months · £51.99"
   const planDuration = selectedPlan?.duration || 12;
@@ -138,15 +148,17 @@ export function MembershipSidebar({
           </span>
 
           <h3 className="text-[18px] sm:text-[20px] font-bold text-white leading-tight">
-            {venueTitle} · {classDayPlural}
+            {[venueTitle, classDayPlural].filter(Boolean).join(' · ')}
           </h3>
 
-          <div className="flex items-center gap-1.5 text-white/80 text-[12px] sm:text-[13px] mt-1.5">
-            <Clock className="w-3.5 h-3.5 text-white/80 shrink-0" />
-            <span className="truncate">
-              {classTime} · {classAge} · {classLevel}
-            </span>
-          </div>
+          {(classTime || classAge || classLevel) && (
+            <div className="flex items-center gap-1.5 text-white/80 text-[12px] sm:text-[13px] mt-1.5">
+              <Clock className="w-3.5 h-3.5 text-white/80 shrink-0" />
+              <span className="truncate">
+                {[classTime, classAge, classLevel].filter(Boolean).join(' · ')}
+              </span>
+            </div>
+          )}
         </div>
 
         {/* White Summary Body */}

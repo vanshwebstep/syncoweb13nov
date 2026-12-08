@@ -124,15 +124,13 @@ const WaitingListConfirmed = ({
   /* ----- children ----- */
   const kidList = (kids.length ? kids : DEFAULT_KIDS).map((c) => {
     const group = c.group || groupFor(calcAge(c.dd, c.mm, c.yyyy));
+    const slotTime = c.slotText || (group && venue.slots?.[group]) || venue.time || "";
     return {
       name: (c.firstName || "").trim(),
-      ageGroup: groupToYears(group),
-      slot:
-        group && venue.slots?.[group]
-          ? `${venue.shortDay} ${venue.slots[group]}`
-          : venue.shortDay
-          ? `${venue.shortDay} ${venue.time || ""}`.trim()
-          : "",
+      ageGroup: c.ageGroup || groupToYears(group),
+      slot: slotTime
+        ? [venue.shortDay, slotTime].filter(Boolean).join(" ")
+        : "",
     };
   });
 

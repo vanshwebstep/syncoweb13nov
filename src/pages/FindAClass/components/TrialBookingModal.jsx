@@ -2,6 +2,13 @@ import React, { useState } from 'react';
 import { X, Calendar, Clock, CheckCircle2, Trophy, Sparkles, MapPin, ArrowRight, Loader2, ChevronDown } from 'lucide-react';
 import { bookFreeTrial } from '../../../services/venueService';
 import { COUNTRY_CODES } from './Book a Membership/SambaLoginModal';
+import {
+  getVenueClassesList,
+  findMatchingClassForAge,
+  getClassAgeLabel,
+  formatClassTimeRange,
+  getNextWeekdayIso
+} from '../../../utils/classHelpers';
 
 export function TrialBookingModal({ isOpen, onClose, venue, selectedClass }) {
   const [formData, setFormData] = useState({
@@ -21,6 +28,17 @@ export function TrialBookingModal({ isOpen, onClose, venue, selectedClass }) {
 
   if (!isOpen || !venue) return null;
 
+  const venueClasses = getVenueClassesList(venue, selectedClass);
+  const ageNum = Number(formData.childAge) || 5;
+  const preferredId = selectedClass?.classId || selectedClass?.id || null;
+  const matchedClass =
+    findMatchingClassForAge(venueClasses, ageNum, preferredId, { preferFreeTrial: true }) ||
+    selectedClass ||
+    venueClasses[0] ||
+    venue?.schedule?.classes?.[0];
+  const displayTime = formatClassTimeRange(matchedClass) || matchedClass?.time || '-';
+  const displayAgeLabel = getClassAgeLabel(matchedClass) || matchedClass?.ageGroup || matchedClass?.className || '-';
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
@@ -37,16 +55,16 @@ export function TrialBookingModal({ isOpen, onClose, venue, selectedClass }) {
 
       const venueId = Number(venue?.venueId || venue?.id) || 5;
       const classScheduleId = Number(
+        matchedClass?.classId ||
+        matchedClass?.id ||
         selectedClass?.classId ||
         selectedClass?.id ||
         venue?.schedule?.classes?.[0]?.classId ||
-        12
+        0
       );
 
-      // Next Saturday YYYY-MM-DD
-      const nextDate = new Date();
-      nextDate.setDate(nextDate.getDate() + ((6 - nextDate.getDay() + 7) % 7 || 7));
-      const trialDate = nextDate.toISOString().split('T')[0];
+      // Next session day YYYY-MM-DD
+      const trialDate = getNextWeekdayIso(matchedClass?.day || venue?.schedule?.day || 'Saturday');
 
       let rawPhone = (formData.parentPhone || '').trim();
       let dialCode = formData.dialCode || '44';
@@ -72,7 +90,6 @@ export function TrialBookingModal({ isOpen, onClose, venue, selectedClass }) {
       }
       const formattedPhoneNumber = localDigits ? `+${dialCode}${localDigits}` : `+${dialCode}7700900123`;
 
-      const ageNum = Number(formData.childAge) || 5;
       const birthYear = new Date().getFullYear() - ageNum;
       const dateOfBirth = `${birthYear}-01-01`;
 
@@ -146,7 +163,7 @@ export function TrialBookingModal({ isOpen, onClose, venue, selectedClass }) {
               Book a FREE Trial
             </h2>
             <p className="text-slate-400 text-xs sm:text-sm font-medium mt-0.5">
-              {venue.venueName || venue.name || '-'} · {selectedClass?.time || venue.schedule?.classes?.[0]?.time || '-'}
+              {venue.venueName || venue.name || '-'} · {displayTime}
             </p>
           </div>
           <button
@@ -188,7 +205,7 @@ export function TrialBookingModal({ isOpen, onClose, venue, selectedClass }) {
               </div>
               <div className="flex items-center gap-2 text-slate-700">
                 <Clock className="w-4 h-4 text-[#0DD180]" />
-                <span className="font-semibold">{selectedClass?.time || '-'}</span>
+                <span className="font-semibold">{displayTime}</span>
               </div>
             </div>
 
@@ -211,7 +228,7 @@ export function TrialBookingModal({ isOpen, onClose, venue, selectedClass }) {
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-[#00A3E0]" />
                 <span className="font-bold text-[#061838]">
-                  {selectedClass?.ageGroup || selectedClass?.className || '-'}
+                  {displayAgeLabel}
                 </span>
               </div>
               <span className="bg-[#0DD180] text-white font-extrabold text-[10px] px-2 py-0.5 rounded-full">

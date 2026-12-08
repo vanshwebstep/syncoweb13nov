@@ -7,6 +7,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { Container } from '../../../components/common/Container';
+import { formatClassTimeRange } from '../../../utils/classHelpers';
 
 const YELLOW_SPLASH = 'https://webstepdev.com/demo/syncoWebsiteImages/find-a-class/yellow-splash-2.png';
 const SPLASH = 'https://webstepdev.com/demo/syncoWebsiteImages/find-a-class/yellow.png';
@@ -60,6 +61,7 @@ const WhatsAppIcon = (props) => (
 
 export function Step7SuccessScreen({
   venue,
+  selectedClass = null,
   selectedDate,
   childrenData = [],
   parentData,
@@ -80,20 +82,24 @@ export function Step7SuccessScreen({
     headlineNames = `${childrenNames.slice(0, -1).join(', ')} & ${childrenNames[childrenNames.length - 1]}`;
   }
 
+  const fallbackClassTime =
+    formatClassTimeRange(selectedClass) ||
+    formatClassTimeRange(venue?.schedule?.classes?.[0]) ||
+    '';
+
   const displayChildren = childrenData.length > 0
     ? childrenData
     : [
-        { firstName: 'Leo', sessionTime: '7:15 – 8:15am' },
-        { firstName: 'Mia', sessionTime: '8:15 – 9:15am' }
+        { firstName: 'Leo', sessionTime: fallbackClassTime }
       ];
 
-  const getChildTime = (child, idx) => {
+  const getChildTime = (child) => {
     if (child?.sessionTime) return child.sessionTime.replace(/^[A-Za-z]+,?\s*/, '');
     if (child?.ageGroupText) {
       const parts = child.ageGroupText.split('·');
       if (parts.length > 1) return parts[parts.length - 1].trim();
     }
-    return idx === 1 ? '8:15 – 9:15am' : '7:15 – 8:15am';
+    return fallbackClassTime;
   };
 
   const venueName = venue?.name || 'Chelsea Academy';
@@ -229,18 +235,21 @@ export function Step7SuccessScreen({
                   <p className="text-[#797A88] text-[13px] font-medium truncate mt-0.5">{venueAddress}</p>
 
                   <div className="mt-2 space-y-1 text-[11px] md:text-[14px]">
-                    {displayChildren.map((child, idx) => (
-                      <div key={idx} className="flex items-center gap-1.5 font-bold text-[#34353B]">
-                        <img
-                          src={clock_main}
-                          alt=""
-                          className="w-3.5 h-3.5 object-contain shrink-0"
-                        />
-                        <span>
-                          {child?.firstName || (idx === 1 ? 'Mia' : 'Leo')} · {getChildTime(child, idx)}
-                        </span>
-                      </div>
-                    ))}
+                    {displayChildren.map((child, idx) => {
+                      const t = getChildTime(child, idx);
+                      return (
+                        <div key={idx} className="flex items-center gap-1.5 font-bold text-[#34353B]">
+                          <img
+                            src={clock_main}
+                            alt=""
+                            className="w-3.5 h-3.5 object-contain shrink-0"
+                          />
+                          <span>
+                            {child?.firstName || `Child ${idx + 1}`}{t ? ` · ${t}` : ''}
+                          </span>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               </div>

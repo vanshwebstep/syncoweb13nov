@@ -1,6 +1,11 @@
 import React, { useMemo, useEffect, useState } from 'react';
 import { Check, ArrowRight, ArrowLeft } from 'lucide-react';
 import { fetchMembershipPaymentPreview } from '../../../../services/venueService';
+import {
+  getClassDay,
+  normalizeIsoDate,
+  isSessionExpired
+} from '../../../../utils/classHelpers';
 
 const YELLOW_SPLASH = 'https://webstepdev.com/demo/syncoWebsiteImages/find-a-class/yellow.png';
 
@@ -15,6 +20,7 @@ const FULL_MONTHS = [
 
 export function Step3StartDate({
   venueId = null,
+  venue = null,
   selectedClass,
   terms = [],
   selectedPlan,
@@ -25,59 +31,135 @@ export function Step3StartDate({
   onBack,
   onBreakdownChange
 }) {
-  const dayName = selectedClass?.day
-    ? selectedClass.day.charAt(0).toUpperCase() + selectedClass.day.slice(1)
-    : 'Tuesday';
+  const dayName = getClassDay(selectedClass, venue) || 'Saturday';
   const dayAbbr = dayName.slice(0, 3).toUpperCase();
   const dayPlural = dayName.endsWith('s') ? dayName : `${dayName}s`;
 
-  // Compute the next 4 dates dynamically from API terms or upcoming dates
+  // Compute the next 4 non-expired dates dynamically from API terms or upcoming dates
   const availableDates = useMemo(() => {
-    // 1. Try to find session dates from API terms
-    const termDates = [];
-    if (Array.isArray(terms)) {
-      terms.forEach((term) => {
-        if (Array.isArray(term.sessionsMap)) {
-          term.sessionsMap.forEach((s) => {
-            if (s.sessionDate) {
-              const d = new Date(s.sessionDate);
-              if (!isNaN(d.getTime())) {
-                termDates.push(d);
-              }
-            }
-          });
-        }
-      });
+    const DAY_MAP = {
+      sunday: 0,
+      monday: 1,
+      tuesday: 2,
+      wednesday: 3,
+      thursday: 4,
+      friday: 5,
+      saturday: 6
+    };
+    const targetDay = DAY_MAP[dayName.toLowerCase()] ?? 6;
+
+    // Collect terms from props + venue/selectedClass
+    const rawTerms = [];
+    if (Array.isArray(terms) && terms.length > 0) {
+      rawTerms.push(...terms);
+    } else {
+      const termGroups = selectedClass?.venue?.termGroups || venue?.termGroups || [];
+      if (Array.isArray(termGroups)) {
+        termGroups.forEach((tg) => {
+          if (Array.isArray(tg.terms)) rawTerms.push(...tg.terms);
+        });
+      }
+      if (Array.isArray(venue?.terms)) rawTerms.push(...venue.terms);
     }
 
-    // Filter future dates
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
+    // Filter terms by class termIds or matching weekday
+    let parsedTermIds = null;
+    if (selectedClass?.termIds) {
+      try {
+        const parsed =
+          typeof selectedClass.termIds === 'string'
+            ? JSON.parse(selectedClass.termIds)
+            : selectedClass.termIds;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          parsedTermIds = parsed.map(Number);
+        }
+      } catch {
+        parsedTermIds = null;
+      }
+    }
 
-    let futureDates = termDates
-      .filter((d) => d >= now)
-      .sort((a, b) => a - b);
+    let filteredTerms = rawTerms;
+    if (parsedTermIds && parsedTermIds.length > 0) {
+      const matched = rawTerms.filter((t) => parsedTermIds.includes(Number(t.id)));
+      if (matched.length > 0) filteredTerms = matched;
+    } else if (dayName) {
+      const matched = rawTerms.filter(
+        (t) => !t.day || t.day.toLowerCase() === dayName.toLowerCase()
+      );
+      if (matched.length > 0) filteredTerms = matched;
+    }
 
-    // 2. If no valid upcoming dates in API terms, generate next 4 occurrences of this weekday
-    if (futureDates.length < 4) {
-      const DAY_MAP = {
-        sunday: 0,
-        monday: 1,
-        tuesday: 2,
-        wednesday: 3,
-        thursday: 4,
-        friday: 5,
-        saturday: 6
-      };
-      const targetDay = DAY_MAP[dayName.toLowerCase()] ?? 2; // default Tuesday
+    const extractFromTerms = (list) => {
+      const found = [];
+      const seen = new Set();
+      list.forEach((term) => {
+        const exclusions = Array.isArray(term.exclusionDates)
+          ? term.exclusionDates.map(normalizeIsoDate).filter(Boolean)
+          : [];
+        const sessions = Array.isArray(term.sessionsMap) ? term.sessionsMap : [];
 
-      const generated = [];
+        if (sessions.length > 0) {
+          sessions.forEach((s) => {
+            const status = String(s?.status || '').toLowerCase();
+            if (
+              s?.isAvailable === false ||
+              status === 'cancelled' ||
+              status === 'excluded' ||
+              status === 'unavailable'
+            ) {
+              return;
+            }
+            const iso = normalizeIsoDate(s?.sessionDate || s?.date || s);
+            if (!iso || exclusions.includes(iso) || seen.has(iso)) return;
+            if (isSessionExpired(iso, selectedClass)) return;
+            const [y, m, d] = iso.split('-').map(Number);
+            seen.add(iso);
+            found.push(new Date(y, m - 1, d));
+          });
+        } else {
+          const tStart = normalizeIsoDate(term.startDate || term.start);
+          const tEnd = normalizeIsoDate(term.endDate || term.end);
+          if (tStart && tEnd) {
+            const [sy, sm, sd] = tStart.split('-').map(Number);
+            const [ey, em, ed] = tEnd.split('-').map(Number);
+            const cur = new Date(sy, sm - 1, sd);
+            const end = new Date(ey, em - 1, ed);
+            while (cur <= end) {
+              if (cur.getDay() === targetDay) {
+                const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+                if (!exclusions.includes(iso) && !seen.has(iso) && !isSessionExpired(iso, selectedClass)) {
+                  seen.add(iso);
+                  found.push(new Date(cur));
+                }
+              }
+              cur.setDate(cur.getDate() + 1);
+            }
+          }
+        }
+      });
+      return found.sort((a, b) => a - b);
+    };
+
+    let futureDates = extractFromTerms(filteredTerms);
+
+    // If matched termIds were expired, check other same-day terms at the venue
+    if (futureDates.length === 0 && filteredTerms !== rawTerms) {
+      const sameDayTerms = rawTerms.filter(
+        (t) => !t.day || t.day.toLowerCase() === dayName.toLowerCase()
+      );
+      futureDates = extractFromTerms(sameDayTerms);
+    }
+
+    // Fallback: If no valid upcoming dates in API terms (or all expired), generate next 4 occurrences of this weekday
+    if (futureDates.length === 0) {
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
       const cursor = new Date(now);
-      // find next occurrence
       let daysToAdd = (targetDay - cursor.getDay() + 7) % 7;
       if (daysToAdd === 0) daysToAdd = 7;
       cursor.setDate(cursor.getDate() + daysToAdd);
 
+      const generated = [];
       for (let i = 0; i < 4; i++) {
         generated.push(new Date(cursor));
         cursor.setDate(cursor.getDate() + 7);
@@ -105,12 +187,14 @@ export function Step3StartDate({
         formattedDate: `${dayName} ${dayNum} ${monthFull} ${year}`
       };
     });
-  }, [terms, dayName, dayAbbr]);
+  }, [terms, venue, selectedClass, dayName, dayAbbr]);
 
-  // Set default selected date
+  // Keep selected date valid whenever availableDates updates
   useEffect(() => {
-    if (!selectedDate && availableDates.length > 0) {
-      setSelectedDate(availableDates[0]);
+    if (availableDates.length > 0) {
+      if (!selectedDate || !availableDates.some((d) => d.isoDate === selectedDate?.isoDate)) {
+        setSelectedDate(availableDates[0]);
+      }
     }
   }, [selectedDate, availableDates, setSelectedDate]);
 

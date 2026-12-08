@@ -1,4 +1,5 @@
 import { VENUES_DATA } from '../data/findAClassData.js';
+import { parseClassAgeRange, ageToAgeId } from '../utils/classHelpers.js';
 
 export const BASE_URL =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL) ||
@@ -33,15 +34,13 @@ const toTitleCase = (str = '') =>
 
 const capFirst = (s = '') => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
 
-/** "4-5 years", "4–5 Years", "6-8 Years", "10–12 Years" -> '4-5' | '6-7' | '8-9' | '10-12' */
-export const getAgeId = (name = '') => {
+/** "4-5 years", "4–5 Years", "6-8 Years", "10–12 Years" (or level fallback) -> '4-5' | '6-7' | '8-9' | '10-12' */
+export const getAgeId = (name = '', level = '') => {
+  const parsed = parseClassAgeRange(name, level);
+  if (parsed?.id) return parsed.id;
   const nums = (String(name).match(/\d+/g) || []).map(Number);
   if (!nums.length) return '4-5';
-  const mid = (nums[0] + (nums[1] ?? nums[0])) / 2;
-  if (mid < 6) return '4-5';
-  if (mid < 8) return '6-7';
-  if (mid < 10) return '8-9';
-  return '10-12';
+  return ageToAgeId(nums[0], nums[1] ?? nums[0]);
 };
 
 /* ------------------------------------------------------------------ */
@@ -171,15 +170,18 @@ export function transformApiVenue(raw) {
           statusText = `Only ${spotsLeft} place${spotsLeft === 1 ? '' : 's'} left`;
         }
 
-        const ageId = getAgeId(c.className);
+        const parsedRange = parseClassAgeRange(c);
+        const ageId = parsedRange?.id || getAgeId(c.className, c.level);
 
         scheduleClasses.push({
           id: String(c.classId || `${venueIdStr}-${dayKey}-${scheduleClasses.length}`),
           classId: c.classId,
+          className: c.className || '',
           time: c.time || '-',
           timeShort: `${capDay} ${c.time || ''}`.trim(),
           day: capDay,
           ageId,
+          ageRange: parsedRange,
           ageGroup: c.className ? `${c.className} · ${c.level || 'Beginner'}` : (c.level || '-'),
           ageSimple: c.className || '-',
           level: c.level || '-',
@@ -285,8 +287,10 @@ export function transformApiVenue(raw) {
   // Derive age range from classes: min age to max age (e.g. "4–5" or "4–12")
   const allAges = [];
   scheduleClasses.forEach((c) => {
-    const nums = (String(c.className || c.ageGroup).match(/\d+/g) || []).map(Number);
-    nums.forEach((n) => allAges.push(n));
+    const r = c.ageRange || parseClassAgeRange(c);
+    if (r) {
+      allAges.push(r.min, r.max);
+    }
   });
   const minAge = allAges.length ? Math.min(...allAges) : 4;
   const maxAge = allAges.length ? Math.max(...allAges) : 12;

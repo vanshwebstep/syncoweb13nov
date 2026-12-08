@@ -5,6 +5,14 @@ import { Loader2, UserCheck } from "lucide-react";
 import { checkParentEmail, createWaitingListBooking } from "../../../services/venueService";
 import { SambaLoginModal } from "../../FindAClass/components/Book a Membership/SambaLoginModal";
 import { LegalDocumentModal } from "../../../components/legal/LegalDocumentModal";
+import {
+  getVenueClassesList,
+  findMatchingClassForAge,
+  formatVenueClassesSummary,
+  getClassAgeLabel,
+  formatClassTimeRange,
+  getShortDay
+} from "../../../utils/classHelpers";
 
 const WL = "https://webstepdev.com/demo/syncoWebsiteImages/waitinglist";
 const IMG = {
@@ -203,10 +211,11 @@ function Progress({ step, pct }) {
 }
 
 function WaitingPill({ venue, className = "inline-flex" }) {
+  const dayTime = [venue.shortDay, venue.time].filter(Boolean).join(" ");
   return (
     <span className={`poppins ${className} items-center gap-1.5 bg-[#FFF4E0] text-[#9A5B00] text-[12px] font-semibold px-3 py-1.5 rounded-full mb-6 sm:mb-8`}>
       <ClockIcon size={12} tone="brown" />
-      Waiting list · {venue.name} · {venue.shortDay} {venue.time}
+      {[ "Waiting list", venue.name, dayTime ].filter(Boolean).join(" · ")}
     </span>
   );
 }
@@ -378,11 +387,20 @@ function StepWhoJoining({ venue, count, setCount, onNext, onBack, onOpenLogin })
 }
 
 /* ---------- STEP 2: Tell us about your child ---------- */
-function StepChild({ venue, child, update, index, total, onNext, onBack, onTrial }) {
+function StepChild({ venue, selectedClass = null, child, update, index, total, onNext, onBack, onTrial }) {
   const name = child.firstName.trim();
   const age = calcAge(child.dd, child.mm, child.yyyy);
   const group = groupFor(age);
-  const slot = group ? venue.slots[group] : null;
+  const venueClasses = getVenueClassesList(venue, selectedClass);
+  const preferredId = selectedClass?.classId || selectedClass?.id || venue?.selectedClassId || null;
+  const matchedClass = age != null ? findMatchingClassForAge(venueClasses, age, preferredId) : null;
+  const slot = matchedClass
+    ? (matchedClass.formattedTime || formatClassTimeRange(matchedClass))
+    : (group && venue.slots ? venue.slots[group] : null);
+  const dayLabel = matchedClass?.shortDay || venue.shortDay || '';
+  const ageLabel = matchedClass ? getClassAgeLabel(matchedClass) : groupToYears(group);
+  const availableSummary = formatVenueClassesSummary(venueClasses);
+  const hasVenueClasses = venueClasses.length > 0;
   const dobComplete = child.dd && child.mm && child.yyyy.length === 4;
   const pron = child.gender === "Boy" ? "he" : child.gender === "Girl" ? "she" : "they";
   const who = name || "Your child";
@@ -433,11 +451,21 @@ function StepChild({ venue, child, update, index, total, onNext, onBack, onTrial
               <InfoIcon color="#9A5B00" size={20} />
             </div>
             <span className="poppins text-[#9A5B00] text-[11px] sm:text-[12px] font-bold leading-snug">
-              {group ? (
+              {matchedClass || (!hasVenueClasses && group && slot) ? (
                 <>
                   {who} is {age}, so {pron}’ll join the waiting list for
                   <br />
-                  {groupToYears(group)} · {venue.shortDay} {slot}
+                  {[ageLabel, [dayLabel, slot].filter(Boolean).join(" ")].filter(Boolean).join(" · ")}
+                </>
+              ) : hasVenueClasses ? (
+                <>
+                  Sorry, {venue.name} doesn’t have a class for age {age}.
+                  {availableSummary && (
+                    <>
+                      <br />
+                      Available here: {availableSummary}
+                    </>
+                  )}
                 </>
               ) : (
                 <>Sorry, we don’t have a waiting list for age {age} yet.</>
@@ -484,7 +512,18 @@ function StepChild({ venue, child, update, index, total, onNext, onBack, onTrial
         </div>
       </div>
 
-      <NavButtons onBack={onBack} onNext={() => onNext({ age, group })} />
+      <NavButtons
+        onBack={onBack}
+        onNext={() =>
+          onNext({
+            age,
+            group,
+            matchedClass,
+            hasAvailableSlot: Boolean(matchedClass || (!hasVenueClasses && group && slot)),
+            availableSummary
+          })
+        }
+      />
     </>
   );
 }
@@ -693,13 +732,17 @@ function StepJoin({
       </p>
       <div className="border-t border-white/15 mt-3 pt-3 space-y-2">
         {kids.map((c, i) => {
-          const g = groupFor(calcAge(c.dd, c.mm, c.yyyy));
+          const age = calcAge(c.dd, c.mm, c.yyyy);
+          const g = groupFor(age);
+          const slotText = c.slotText || (g ? venue.slots?.[g] : "");
+          const label = c.ageGroup || (g ? groupToYears(g) : "");
           return (
             <p key={i} className="poppins text-white text-[12px] font-semibold flex items-center gap-2">
               <UserIcon size={13} />
               <span>
                 {c.firstName.trim() || `Child ${i + 1}`}
-                {g ? ` · ${groupToYears(g)} · ${venue.slots?.[g] || ""}` : ""}
+                {label ? ` · ${label}` : ""}
+                {slotText ? ` · ${[venue.shortDay, slotText].filter(Boolean).join(" ")}` : ""}
               </span>
             </p>
           );
@@ -1066,7 +1109,13 @@ function SummaryCard({ venue, count, kids, showChildren, onChange }) {
           <div className="pb-4 border-b border-[#E6EAF3] mb-4 space-y-3">
             {showChildren ? (
               kids.map((c, i) => {
-                const g = groupFor(calcAge(c.dd, c.mm, c.yyyy));
+                const age = calcAge(c.dd, c.mm, c.yyyy);
+                const g = groupFor(age);
+                const slotText = c.slotText || (g ? venue.slots?.[g] : "");
+                const label = c.ageGroup || (g ? groupToYears(g) : "");
+                const subText = label
+                  ? [label, [venue.shortDay, slotText].filter(Boolean).join(" ")].filter(Boolean).join(" · ")
+                  : "Details next";
                 return (
                   <div key={i} className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
@@ -1078,7 +1127,7 @@ function SummaryCard({ venue, count, kids, showChildren, onChange }) {
                           {c.firstName || `Child ${i + 1}`}
                         </p>
                         <p className="poppins text-[#797A88] text-[12px]">
-                          {g ? `${groupToYears(g)} · ${venue.shortDay} ${venue.slots[g]}` : "Details next"}
+                          {subText}
                         </p>
                       </div>
                     </div>
@@ -1172,13 +1221,27 @@ const WhoJoining = ({ venue = DEFAULT_VENUE, selectedClass = null, onExit, onTri
     setStep(2);
   };
 
-  const fromStep2 = ({ age, group }) => {
+  const fromStep2 = ({ age, group, matchedClass, hasAvailableSlot, availableSummary }) => {
     const c = kids[childIdx];
     if (!c.firstName.trim() || !c.lastName.trim()) return toast.error("Please enter the child’s first and last name.");
     if (age == null) return toast.error("Please enter a valid date of birth.");
-    if (!group) return toast.error(`Sorry, we don’t have a waiting list for age ${age} yet.`);
+    if (!hasAvailableSlot) {
+      return toast.error(
+        availableSummary
+          ? `Sorry, ${venue.name} doesn’t have a class for age ${age}. Available: ${availableSummary}`
+          : `Sorry, we don’t have a waiting list for age ${age} yet.`
+      );
+    }
     if (!c.gender) return toast.error("Please select boy or girl.");
     if (!c.needs) return toast.error("Please tell us about any medical or additional needs.");
+
+    if (matchedClass) {
+      updateChild({
+        classScheduleId: matchedClass.classId || matchedClass.id,
+        ageGroup: matchedClass.ageLabel || getClassAgeLabel(matchedClass),
+        slotText: matchedClass.formattedTime || formatClassTimeRange(matchedClass)
+      });
+    }
 
     if (childIdx < total - 1) setChildIdx(childIdx + 1);
     else setStep(3);
@@ -1221,23 +1284,21 @@ const WhoJoining = ({ venue = DEFAULT_VENUE, selectedClass = null, onExit, onTri
       const venueId = Number(venue?.venueId || venue?.id) || 5;
       const totalStudents = kids.length;
 
+      const venueClasses = getVenueClassesList(venue, selectedClass);
+      const preferredId = selectedClass?.classId || selectedClass?.id || venue?.selectedClassId || null;
+
       const students = kids.map((c) => {
         const age = calcAge(c.dd, c.mm, c.yyyy) || 6;
-        const g = groupFor(age);
-
-        let clsId = c.classScheduleId || selectedClass?.classId || selectedClass?.id;
-        if (!clsId && venue?.schedule?.classes?.length) {
-          const matched = venue.schedule.classes.find((cl) => {
-            const n = (cl.className || cl.ageGroup || '').toLowerCase();
-            if (g === '4–5s' && (n.includes('4') || n.includes('5'))) return true;
-            if (g === '6–7s' && (n.includes('6') || n.includes('7'))) return true;
-            if (g === '8–9s' && (n.includes('8') || n.includes('9'))) return true;
-            if (g === '10–12s' && (n.includes('10') || n.includes('11') || n.includes('12'))) return true;
-            return false;
-          });
-          clsId = matched?.classId || venue.schedule.classes[0]?.classId;
-        }
-        if (!clsId) clsId = 12;
+        const matched = findMatchingClassForAge(venueClasses, age, preferredId);
+        const clsId =
+          c.classScheduleId ||
+          matched?.classId ||
+          matched?.id ||
+          selectedClass?.classId ||
+          selectedClass?.id ||
+          venueClasses[0]?.classId ||
+          venue?.schedule?.classes?.[0]?.classId ||
+          0;
 
         let gender = 'male';
         if (c.gender) {
@@ -1385,6 +1446,7 @@ const WhoJoining = ({ venue = DEFAULT_VENUE, selectedClass = null, onExit, onTri
               <StepChild
                 key={childIdx}
                 venue={venue}
+                selectedClass={selectedClass}
                 child={kids[childIdx]}
                 update={updateChild}
                 index={childIdx}

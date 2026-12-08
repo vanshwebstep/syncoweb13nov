@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Eye, EyeOff, Check, ArrowRight, ArrowLeft, Loader2, User, MapPin } from 'lucide-react';
 import { LegalDocumentModal } from '../../../components/legal/LegalDocumentModal';
+import { getClassAgeLabel, formatClassTimeRange } from '../../../utils/classHelpers';
 
 const YELLOW_SPLASH = 'https://webstepdev.com/demo/syncoWebsiteImages/find-a-class/yellow.png';
 
@@ -11,6 +12,7 @@ export function Step6AccountCreation({
   parentEmail = '',
   accountStatus = null,
   venue = null,
+  selectedClass = null,
   selectedDate = null,
   childrenData = [],
   onSubmit,
@@ -132,14 +134,20 @@ export function Step6AccountCreation({
 
         {/* Children List */}
         <div className="space-y-2">
-          {childrenData.map((c, i) => (
-            <div key={i} className="flex items-center gap-2 text-[13px] text-white font-normal">
-              <User className="w-3.5 h-3.5 text-[#FFF] shrink-0 stroke-[3]" />
-              <span>
-                {c?.firstName || `Child ${i + 1}`} · {c?.ageGroup || '4–5 Years'} · {c?.sessionTime ? c.sessionTime.replace('Sat ', '') : '7:15 – 8:15am'}
-              </span>
-            </div>
-          ))}
+          {childrenData.map((c, i) => {
+            const fallbackCls = selectedClass || venue?.schedule?.classes?.[0];
+            const ageLabel = c?.ageGroup || getClassAgeLabel(fallbackCls) || (c?.age ? `${c.age} Years` : '');
+            const rawSessionTime = c?.sessionTime
+              ? c.sessionTime.replace(/^[A-Za-z]+,?\s*/, '')
+              : formatClassTimeRange(fallbackCls);
+            const parts = [c?.firstName || `Child ${i + 1}`, ageLabel, rawSessionTime].filter(Boolean);
+            return (
+              <div key={i} className="flex items-center gap-2 text-[13px] text-white font-normal">
+                <User className="w-3.5 h-3.5 text-[#FFF] shrink-0 stroke-[3]" />
+                <span>{parts.join(' · ')}</span>
+              </div>
+            );
+          })}
         </div>
       </div>
 

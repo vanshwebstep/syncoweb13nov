@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, Bell, CheckCircle2, MapPin, Clock, ArrowRight } from 'lucide-react';
+import { getClassAgeLabel, formatClassTimeRange } from '../../../utils/classHelpers';
 
 export function WaitingListModal({ isOpen, onClose, venue, selectedClass }) {
   const [phone, setPhone] = useState('');
@@ -8,6 +9,9 @@ export function WaitingListModal({ isOpen, onClose, venue, selectedClass }) {
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   if (!isOpen || !venue) return null;
+
+  const displayTime = formatClassTimeRange(selectedClass) || selectedClass?.time || '-';
+  const displayAge = getClassAgeLabel(selectedClass) || selectedClass?.ageGroup || selectedClass?.className || '-';
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -36,7 +40,7 @@ export function WaitingListModal({ isOpen, onClose, venue, selectedClass }) {
               <span>Join Waiting List</span>
             </h2>
             <p className="text-slate-400 text-xs sm:text-sm font-medium mt-0.5">
-              {venue.venueName || venue.name || '-'} · {selectedClass?.time || '-'}
+              {venue.venueName || venue.name || '-'} · {displayTime}
             </p>
           </div>
           <button
@@ -80,7 +84,7 @@ export function WaitingListModal({ isOpen, onClose, venue, selectedClass }) {
               <div className="font-extrabold text-[#061838]">{venue.venueName || venue.name || '-'}</div>
               <div className="text-slate-600 flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-[#00A3E0]" />
-                <span>{selectedClass?.time || '-'} · {selectedClass?.ageGroup || selectedClass?.className || '-'}</span>
+                <span>{displayTime} · {displayAge}</span>
               </div>
             </div>
 

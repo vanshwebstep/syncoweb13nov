@@ -7,9 +7,11 @@ import {
   PhoneCallIcon,
   MessageCircle
 } from 'lucide-react';
+import { getClassAgeLabel, formatClassTimeRange, getShortDay } from '../../../utils/classHelpers';
 
 export function BookingSidebar({
   venue,
+  selectedClass = null,
   selectedDate,
   childrenCount,
   childrenData = [],
@@ -116,7 +118,14 @@ const user = `${IMG_BASE}/user.png`;
                           {child.firstName}
                         </div>
                         <div className="text-[12px] text-[#34353B] font-regular leading-none mt-0.5 truncate">
-                          {child.ageGroupText || `${child.age || '5'} Years · 7:15 – 8:15am`}
+                          {child.ageGroupText || (() => {
+                            const fallbackCls = selectedClass || venue?.schedule?.classes?.[0];
+                            const ageText = fallbackCls ? getClassAgeLabel(fallbackCls) : (child.age ? `${child.age} Years` : '');
+                            const timeText = fallbackCls ? formatClassTimeRange(fallbackCls) : '';
+                            const dayStr = fallbackCls?.day ? getShortDay(fallbackCls.day) : '';
+                            const dayTime = [dayStr, timeText].filter(Boolean).join(' ');
+                            return [ageText, dayTime].filter(Boolean).join(' · ') || 'Class selected';
+                          })()}
                         </div>
                       </>
                     ) : (

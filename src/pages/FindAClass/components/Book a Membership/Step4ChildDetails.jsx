@@ -1,6 +1,16 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Check, ArrowRight, ArrowLeft } from 'lucide-react';
 import { ChildAvatar } from './ChildAvatar';
+import {
+  parseClassAgeRange,
+  getVenueClassesList,
+  findMatchingClassForAge,
+  formatVenueClassesSummary,
+  getClassAgeLabel,
+  formatClassTimeRange,
+  formatClassStartTime,
+  getShortDay
+} from '../../../../utils/classHelpers';
 
 const YELLOW_SPLASH = 'https://webstepdev.com/demo/syncoWebsiteImages/find-a-class/yellow.png';
 
@@ -32,13 +42,6 @@ function calcAge(day, month, year) {
 
 const digitsOnly = (v) => v.replace(/\D/g, '');
 
-function parseAgeRange(ageStr = '') {
-  const nums = (String(ageStr).match(/\d+/g) || []).map(Number);
-  if (!nums.length) return { min: 4, max: 12 };
-  if (nums.length === 1) return { min: nums[0], max: nums[0] };
-  return { min: Math.min(nums[0], nums[1]), max: Math.max(nums[0], nums[1]) };
-}
-
 export function Step4ChildDetails({
   childIndex = 0,
   totalChildren = 1,
@@ -67,6 +70,49 @@ export function Step4ChildDetails({
 
   const age = useMemo(() => calcAge(dobDay, dobMonth, dobYear), [dobDay, dobMonth, dobYear]);
 
+  const venueClasses = useMemo(
+    () => getVenueClassesList(venue, selectedClass),
+    [venue, selectedClass]
+  );
+
+  const activeClass = selectedClass || venueClasses[0] || null;
+
+  const nameDisplay = firstName.trim() || `Child ${childIndex + 1}`;
+  const pronoun = gender === 'Girl' ? 'she' : 'he';
+
+  const classTime = formatClassTimeRange(activeClass);
+  const classAge = getClassAgeLabel(activeClass);
+  const classLevel = activeClass?.level && activeClass.level !== '-' ? activeClass.level : '';
+  const classDay = getShortDay(activeClass?.day || venue?.primaryDay || venue?.schedule?.day || '');
+  const classStartTime = formatClassStartTime(activeClass);
+
+  const ageRange = useMemo(
+    () => parseClassAgeRange(activeClass) || { min: 4, max: 12 },
+    [activeClass]
+  );
+  const isAgeMatch = useMemo(() => {
+    if (age == null) return true;
+    return age >= ageRange.min && age <= ageRange.max;
+  }, [age, ageRange]);
+
+  // Find a matching class in venue if age doesn't match
+  const suggestedClass = useMemo(() => {
+    if (isAgeMatch || age == null || venueClasses.length === 0) return null;
+    return findMatchingClassForAge(venueClasses, age);
+  }, [isAgeMatch, age, venueClasses]);
+
+  const availableSummary = useMemo(
+    () => formatVenueClassesSummary(venueClasses),
+    [venueClasses]
+  );
+
+  const resolvedChildClassId =
+    (isAgeMatch ? (activeClass?.classId || activeClass?.id) : null) ||
+    (allowAgeOverride ? (activeClass?.classId || activeClass?.id) : null) ||
+    activeClass?.classId ||
+    activeClass?.id ||
+    null;
+
   // Keep parent state updated
   useEffect(() => {
     updateChildData(childIndex, {
@@ -78,7 +124,8 @@ export function Step4ChildDetails({
       age,
       gender,
       hasMedical,
-      medicalDetails
+      medicalDetails,
+      classScheduleId: resolvedChildClassId
     });
   }, [
     childIndex,
@@ -91,6 +138,7 @@ export function Step4ChildDetails({
     gender,
     hasMedical,
     medicalDetails,
+    resolvedChildClassId,
     updateChildData
   ]);
 
@@ -111,47 +159,12 @@ export function Step4ChildDetails({
     setDobYear(val);
   };
 
-  const nameDisplay = firstName.trim() || `Child ${childIndex + 1}`;
-  const pronoun = gender === 'Girl' ? 'she' : 'he';
-
-  const classTime = selectedClass?.time || (selectedClass?.startTime ? `${selectedClass.startTime} – ${selectedClass.endTime}` : '4:00 – 5:00pm');
-  const classAge = selectedClass?.className || selectedClass?.ageGroup || '4–5 Years';
-  const classLevel = selectedClass?.level || 'Beginners';
-  const classDay = selectedClass?.day ? selectedClass.day.charAt(0).toUpperCase() + selectedClass.day.slice(1).slice(0, 3) : 'Tue';
-  const classStartTime = selectedClass?.startTime || '4:00pm';
-
-  const ageRange = useMemo(() => parseAgeRange(classAge), [classAge]);
-  const isAgeMatch = useMemo(() => {
-    if (age == null) return true;
-    return age >= ageRange.min && age <= ageRange.max;
-  }, [age, ageRange]);
-
-  // Find a matching class in venue if age doesn't match
-  const suggestedClass = useMemo(() => {
-    if (isAgeMatch || age == null || !venue) return null;
-    const allVenueClasses = [];
-    if (venue.classes && typeof venue.classes === 'object') {
-      Object.entries(venue.classes).forEach(([day, list]) => {
-        if (Array.isArray(list)) {
-          list.forEach((cls) => allVenueClasses.push({ ...cls, day }));
-        }
-      });
-    } else if (Array.isArray(venue.schedule?.classes)) {
-      allVenueClasses.push(...venue.schedule.classes);
-    }
-
-    return allVenueClasses.find((cls) => {
-      const r = parseAgeRange(cls.className || cls.ageGroup);
-      return age >= r.min && age <= r.max;
-    });
-  }, [isAgeMatch, age, venue]);
-
   const errors = {
     firstName: !firstName.trim() ? 'Please enter first name' : '',
     lastName: !lastName.trim() ? 'Please enter last name' : '',
     dob: age == null ? 'Please enter a valid date of birth' : '',
     ageMismatch: (age != null && !isAgeMatch && !allowAgeOverride)
-      ? `${nameDisplay} is ${age} years old. This class is for ${classAge} (${ageRange.min}–${ageRange.max} years).`
+      ? `${nameDisplay} is ${age} years old. This class is for ${classAge || `${ageRange.min}–${ageRange.max} Years`}.`
       : ''
   };
 
@@ -295,7 +308,7 @@ export function Step4ChildDetails({
                   {age != null ? `${nameDisplay} is ${age}, so ${pronoun}'s in the right class` : `Matches class age criteria`}
                 </p>
                 <p className="text-[11px] text-[#047857] mt-0.5 leading-tight truncate">
-                  {classAge} · {classLevel} · {classDay} {classStartTime}
+                  {[classAge, classLevel, [classDay, classStartTime].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}
                 </p>
               </div>
             </div>
@@ -305,10 +318,12 @@ export function Step4ChildDetails({
                 <span className="w-5 h-5 rounded-full bg-[#F59E0B] text-white flex items-center justify-center shrink-0 text-xs font-bold mt-0.5">!</span>
                 <div className="min-w-0">
                   <p className="text-[12px] sm:text-[13px] font-bold text-[#92400E] leading-tight">
-                    {nameDisplay} is {age} years old (Class is for {classAge})
+                    {nameDisplay} is {age} years old (Class is for {classAge || `${ageRange.min}–${ageRange.max} Years`})
                   </p>
                   <p className="text-[11px] text-[#B45309] mt-0.5 leading-tight">
-                    Children develop best with their peer age group.
+                    {!suggestedClass && availableSummary
+                      ? `Available at this venue: ${availableSummary}.`
+                      : 'Children develop best with their peer age group.'}
                   </p>
                 </div>
               </div>
@@ -322,7 +337,10 @@ export function Step4ChildDetails({
                   }}
                   className="self-start text-[11px] font-bold text-white bg-[#0B2A8A] hover:bg-[#08206b] px-3.5 py-1.5 rounded-full transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
                 >
-                  <span>Switch to {suggestedClass.className || suggestedClass.ageGroup} class</span>
+                  <span>
+                    Switch to {getClassAgeLabel(suggestedClass)} class
+                    {suggestedClass.formattedTime ? ` (${suggestedClass.shortDay} ${suggestedClass.formattedTime})` : ''}
+                  </span>
                   <ArrowRight className="w-3 h-3" />
                 </button>
               )}
