@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Check, Gift } from 'lucide-react';
 import { ModalShell } from './ModalShell';
-import { fetchVenueByIdOrName } from '../../../services/venueService';
+import { fetchVenueByIdOrName, resolvePlanAmounts } from '../../../services/venueService';
 
 const months = 'https://webstepdev.com/demo/syncoWebsiteImages/find-a-class/12-months.png';
 const month = 'https://webstepdev.com/demo/syncoWebsiteImages/find-a-class/1-month.png';
@@ -154,14 +154,20 @@ export function PricesModal({ isOpen, onClose, venue }) {
   const getAnnualSavings = (planItem) => {
     const dur = Number(planItem.duration);
     if (dur !== 12) return null;
-    const price12 = Number(planItem.price);
+    const { monthly: price12 } = resolvePlanAmounts(planItem, 12);
     if (!Number.isFinite(price12)) return null;
     const comparePlan =
       plansForStudentCount.find((p) => Number(p.duration) === 1) ||
       plansForStudentCount.find((p) => Number(p.duration) === 6);
     if (comparePlan && comparePlan.price != null) {
-      const diff = Math.round((Number(comparePlan.price) - price12) * 12);
-      return diff > 0 ? diff : null;
+      const { monthly: compareMonthly } = resolvePlanAmounts(
+        comparePlan,
+        Number(comparePlan.duration) || 1
+      );
+      if (Number.isFinite(compareMonthly)) {
+        const diff = Math.round((compareMonthly - price12) * 12);
+        return diff > 0 ? diff : null;
+      }
     }
     return null;
   };
@@ -285,7 +291,8 @@ export function PricesModal({ isOpen, onClose, venue }) {
           const badge = getPlanBadge(planItem);
           const subtitle = getPlanSubtitle(planItem);
           const tooltip = planItem.termsAndCondition ? stripHtml(planItem.termsAndCondition) : undefined;
-          const displayPrice = formatPlanPrice(planItem.price);
+          const { monthly: resolvedMonthly } = resolvePlanAmounts(planItem, dur);
+          const displayPrice = formatPlanPrice(resolvedMonthly ?? planItem.price);
           const intervalLabel = planItem.interval || 'month';
           const annualSavings = getAnnualSavings(planItem);
 

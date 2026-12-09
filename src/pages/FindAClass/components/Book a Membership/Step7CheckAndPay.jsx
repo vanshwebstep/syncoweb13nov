@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Tag, List, BookOpen, Check, Sparkles, Loader2 } 
 import { TermsModal } from './TermsModal';
 import { PaymentModal } from './PaymentModal';
 import { ChildAvatar } from './ChildAvatar';
-import { applyDiscountCode } from '../../../../services/venueService';
+import { applyDiscountCode, resolvePlanAmounts } from '../../../../services/venueService';
 
 const YELLOW_SPLASH = 'https://webstepdev.com/demo/syncoWebsiteImages/find-a-class/yellow.png';
 
@@ -49,10 +49,11 @@ export function Step7CheckAndPay({
   const planDuration = selectedPlan?.duration || 12;
 
   // Monthly single child price
-  const baseMonthlyPrice = Number(
-    selectedPlan?.monthlyPrice ||
-    (selectedPlan?.price ? (selectedPlan.price / planDuration) : 51.99)
-  );
+  const resolvedMonthly =
+    selectedPlan?.monthlyPrice != null
+      ? Number(selectedPlan.monthlyPrice)
+      : resolvePlanAmounts(selectedPlan, planDuration).monthly;
+  const baseMonthlyPrice = Number(resolvedMonthly ?? 51.99);
 
   // Total monthly direct debit across all children
   const totalMonthlyDirectDebit = (baseMonthlyPrice * totalChildren).toFixed(2);

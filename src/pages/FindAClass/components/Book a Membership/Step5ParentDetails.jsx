@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowRight, ArrowLeft, Eye, EyeOff, Check, Loader2, ChevronDown } from 'lucide-react';
 import { COUNTRY_CODES } from './SambaLoginModal';
 import { getParentPortalLoginUrl } from '../../../../services/venueService';
@@ -51,6 +51,33 @@ export function Step5ParentDetails({
   const [password, setPassword] = useState(parentData?.password || '');
   const [showPassword, setShowPassword] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  // Sync parent form fields back to parent state so Back/Next navigation preserves them
+  useEffect(() => {
+    if (!updateParentData) return;
+    updateParentData({
+      firstName,
+      lastName,
+      email,
+      dialCode,
+      phone,
+      relationship,
+      hearAbout,
+      goal,
+      password
+    });
+  }, [
+    firstName,
+    lastName,
+    email,
+    dialCode,
+    phone,
+    relationship,
+    hearAbout,
+    goal,
+    password,
+    updateParentData
+  ]);
 
   const primaryChild = childrenData?.[0];
   const childName = primaryChild?.firstName?.trim() || 'your child';

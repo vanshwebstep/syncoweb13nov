@@ -7,6 +7,7 @@ import {
   getClassDay,
   getShortDay
 } from '../../../../utils/classHelpers';
+import { resolvePlanAmounts } from '../../../../services/venueService';
 
 export function MembershipSidebar({
   venue,
@@ -46,10 +47,11 @@ export function MembershipSidebar({
 
   // Plan row label: e.g. "12 months · £51.99"
   const planDuration = selectedPlan?.duration || 12;
-  const singleMonthlyPrice = Number(
-    selectedPlan?.monthlyPrice ||
-    (selectedPlan?.price ? selectedPlan.price / planDuration : 51.99)
-  );
+  const resolvedMonthly =
+    selectedPlan?.monthlyPrice != null
+      ? Number(selectedPlan.monthlyPrice)
+      : resolvePlanAmounts(selectedPlan, planDuration).monthly;
+  const singleMonthlyPrice = Number(resolvedMonthly ?? 51.99);
   const totalMonthlyPrice = (singleMonthlyPrice * childrenCount).toFixed(2);
 
   const hasPlan = Boolean(selectedPlan);

@@ -339,7 +339,8 @@ export function BookingFlowPage() {
         friends: 'To make new friends',
         active: 'To get active and exercise'
       };
-      const interestReason = REASON_MAP[selectedReason] || 'To improve their technical football skills';
+      const mainGoal = REASON_MAP[selectedReason] || selectedReason || 'To build their confidence';
+      const interestReason = mainGoal;
 
       const resolvedEmail = (accountData.email || parentData.email || '').trim();
       const resolvedFirstName = (accountData.firstName || parentData.firstName || 'Parent').trim();
@@ -367,6 +368,7 @@ export function BookingFlowPage() {
           relationToChild: relation,
           howDidYouHear: parentData.hearAbout || 'Other',
           interestReason,
+          mainGoal,
           interestReasonOther: parentData.otherSource || 'NA',
           password: accountData.password || '123456'
         }
@@ -377,6 +379,7 @@ export function BookingFlowPage() {
         trialDate,
         totalStudents,
         students,
+        mainGoal,
         password: accountData.password || '123456',
         parents
       };

@@ -80,6 +80,7 @@ export function BookMembershipPage() {
     firstName: '',
     lastName: '',
     email: '',
+    dialCode: '44',
     phone: '',
     relationship: 'Mum',
     hearAbout: 'Friend or family',
@@ -275,9 +276,9 @@ export function BookMembershipPage() {
     });
   }, []);
 
-  const updateParentData = (data) => {
+  const updateParentData = useCallback((data) => {
     setParentData((prev) => ({ ...prev, ...data }));
-  };
+  }, []);
 
   // Progress Bar %
   const progressPercent = useMemo(() => {
@@ -426,6 +427,14 @@ export function BookMembershipPage() {
       const lastName = mergedParent.lastName?.trim() || '';
       const email = mergedParent.email?.trim().toLowerCase() || '';
 
+      const GOAL_REASON_MAP = {
+        confidence: 'To build their confidence',
+        skills: 'To improve their technical football skills',
+        friends: 'To make new friends',
+        active: 'To get active and exercise'
+      };
+      const mainGoal = GOAL_REASON_MAP[mergedParent.goal] || mergedParent.goal || 'To build their confidence';
+
       const parents = [
         {
           parentFirstName: firstName,
@@ -433,7 +442,9 @@ export function BookMembershipPage() {
           parentEmail: email,
           parentPhoneNumber: formattedPhoneNumber,
           relationToChild: relation,
-          howDidYouHear: mergedParent.hearAbout || 'Google'
+          howDidYouHear: mergedParent.hearAbout || 'Google',
+          interestReason: mainGoal,
+          mainGoal
         }
       ];
 
@@ -461,6 +472,7 @@ export function BookMembershipPage() {
           startDate,
           totalStudents,
           students,
+          mainGoal,
           parents,
           emergency
         }

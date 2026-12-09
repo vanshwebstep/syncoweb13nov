@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { Check, ArrowRight, ArrowLeft } from 'lucide-react';
+import { resolvePlanAmounts } from '../../../../services/venueService';
 
 const YELLOW_SPLASH = 'https://webstepdev.com/demo/syncoWebsiteImages/find-a-class/yellow.png';
 
@@ -77,7 +78,10 @@ export function Step2PickPlan({
         badge = 'MOST POPULAR';
       }
 
-      const monthlyPrice = dur ? (Number(p.price) / dur).toFixed(2) : Number(p.price).toFixed(2);
+      const { monthly, total } = resolvePlanAmounts(p, dur);
+      const monthlyNum = monthly != null ? monthly : Number(p.price) || 0;
+      const monthlyPrice = monthlyNum.toFixed(2);
+      const totalPrice = total != null ? total : Number(p.price) || 0;
       const apiFeatures = parsePackageFeatures(p);
 
       const subtitle = is12
@@ -94,7 +98,7 @@ export function Step2PickPlan({
         isBestValue: is12,
         badge,
         monthlyPrice,
-        totalPrice: Number(p.price),
+        totalPrice,
         priceLesson: p.priceLesson ? Number(p.priceLesson).toFixed(2) : null,
         joiningFee: p.joiningFee,
         features:
@@ -110,11 +114,18 @@ export function Step2PickPlan({
     });
   }, [paymentPlans, childrenCount]);
 
-  // If no plan selected yet, default to the 12-month plan (or first available)
+  // Default to the 12-month plan (or keep selected plan in sync when count/plans update)
   React.useEffect(() => {
-    if (!selectedPlan && formattedPlans.length > 0) {
-      const defaultP = formattedPlans.find((p) => p.duration === 12) || formattedPlans[0];
+    if (formattedPlans.length === 0) return;
+    const match = selectedPlan && formattedPlans.find((p) => p.id === selectedPlan.id);
+    if (!match) {
+      const sameDur = selectedPlan?.duration
+        ? formattedPlans.find((p) => Number(p.duration) === Number(selectedPlan.duration))
+        : null;
+      const defaultP = sameDur || formattedPlans.find((p) => p.duration === 12) || formattedPlans[0];
       setSelectedPlan(defaultP);
+    } else if (match.monthlyPrice !== selectedPlan.monthlyPrice) {
+      setSelectedPlan(match);
     }
   }, [selectedPlan, formattedPlans, setSelectedPlan]);
 
