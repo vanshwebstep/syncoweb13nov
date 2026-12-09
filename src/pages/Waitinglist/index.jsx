@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
+import { Loader2 } from "lucide-react";
 import WhoJoining from "./components/WhoJoining";
 import WaitingListConfirmed from "./components/WaitingListConfirmed";
 import {
   fetchDynamicVenues,
   fetchClassById,
+  fetchVenueByIdOrName,
   getDistanceMiles,
   getAgeId,
   getParentPortalLoginUrl,
@@ -18,6 +20,16 @@ import {
   LEVEL_AGE_MAP,
 } from "../../utils/classHelpers";
 import "./waitinglist-translated.css";
+
+function pickText(...vals) {
+  for (const v of vals) {
+    if (v != null) {
+      const s = String(v).trim();
+      if (s && s !== "-") return s;
+    }
+  }
+  return "";
+}
 
 function getChildAgeId(kid) {
   if (!kid) return null;
@@ -39,21 +51,19 @@ function getChildAgeId(kid) {
   return getAgeId(String(age));
 }
 
-function normalizeVenue(apiVenue, selectedClass) {
+function normalizeVenue(apiVenue, selectedClass, fallbackClassId = null) {
   if (!apiVenue && !selectedClass) return null;
 
   const baseVenue = apiVenue || selectedClass?.venue || {};
-  const vId = Number(baseVenue.venueId || baseVenue.id || selectedClass?.venue?.id) || 5;
+  const vId =
+    Number(baseVenue.venueId || baseVenue.id || selectedClass?.venue?.id || selectedClass?.venueId) || 5;
   const vName =
-    selectedClass?.venue?.name ||
-    baseVenue.venueName ||
-    baseVenue.name ||
-    "Samba Venue";
+    pickText(selectedClass?.venue?.name, baseVenue.venueName, baseVenue.name) || "Samba Venue";
+  const areaText = pickText(baseVenue.area, selectedClass?.venue?.area);
   const address =
-    selectedClass?.venue?.address ||
-    baseVenue.address ||
-    (baseVenue.area && baseVenue.area !== "-" ? `${baseVenue.area}, UK` : "");
-  const phone = baseVenue.phone || "020 7205 2723";
+    pickText(selectedClass?.venue?.address, baseVenue.address) ||
+    (areaText ? `${areaText}, UK` : "");
+  const phone = pickText(baseVenue.phone) || "020 7205 2723";
 
   const venueClasses = getVenueClassesList(baseVenue, selectedClass);
   const slots = {};
@@ -112,7 +122,11 @@ function normalizeVenue(apiVenue, selectedClass) {
     time: startTime,
     slots,
     venueClasses,
-    selectedClassId: selectedClass?.classId || selectedClass?.id || primaryCls?.classId || null
+    selectedClassId:
+      selectedClass?.classId ||
+      selectedClass?.id ||
+      primaryCls?.classId ||
+      (fallbackClassId ? Number(fallbackClassId) || null : null)
   };
 }
 
@@ -127,10 +141,10 @@ const Waitinglist = () => {
   const [allVenues, setAllVenues] = useState([]);
   const [selectedClass, setSelectedClass] = useState(null);
   const [confirmed, setConfirmed] = useState(null);
+  const [isLoadingVenue, setIsLoadingVenue] = useState(true);
 
-  const fetchedClassIdRef = useRef(null);
-  const fetchedVenueRef = useRef(null);
   const selectedClassRef = useRef(null);
+  const matchedVenueRef = useRef(null);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -138,43 +152,76 @@ const Waitinglist = () => {
 
   // Load dynamic venue and class by ID (same API as booking flow)
   useEffect(() => {
-    const venueKey = venueParam || '__default__';
-    if (fetchedVenueRef.current !== venueKey) {
-      fetchedVenueRef.current = venueKey;
-      fetchDynamicVenues()
-        .then((dynamicVenues) => {
-          if (Array.isArray(dynamicVenues) && dynamicVenues.length > 0) {
-            setAllVenues(dynamicVenues);
-            const match = venueParam
-              ? dynamicVenues.find(
-                  (v) =>
-                    String(v.id) === String(venueParam) ||
-                    String(v.venueId) === String(venueParam) ||
-                    (v.name && v.name.toLowerCase().includes(venueParam.toLowerCase())) ||
-                    (v.venueName && v.venueName.toLowerCase().includes(venueParam.toLowerCase()))
-                )
-              : dynamicVenues[0];
-            if (match) {
-              setVenue((prev) => normalizeVenue(match, selectedClassRef.current) || prev);
-            }
-          }
-        })
-        .catch((err) => console.warn('Could not load dynamic venues in Waitinglist:', err));
-    }
+    let active = true;
+    setIsLoadingVenue(true);
+    selectedClassRef.current = null;
+    matchedVenueRef.current = null;
+    setSelectedClass(null);
 
-    if (classIdParam && fetchedClassIdRef.current !== classIdParam) {
-      fetchedClassIdRef.current = classIdParam;
-      fetchClassById(classIdParam)
-        .then((cls) => {
-          if (cls) {
-            console.log('Waitinglist loaded class by ID:', cls);
+    const findVenueMatch = (list, targetParam) => {
+      if (!Array.isArray(list) || list.length === 0 || !targetParam) return null;
+      const lower = String(targetParam).toLowerCase();
+      return (
+        list.find(
+          (v) =>
+            String(v.id) === String(targetParam) ||
+            String(v.venueId) === String(targetParam) ||
+            (v.name && v.name.toLowerCase().includes(lower)) ||
+            (v.venueName && v.venueName.toLowerCase().includes(lower))
+        ) || null
+      );
+    };
+
+    const venuesPromise = fetchDynamicVenues()
+      .then(async (dynamicVenues) => {
+        if (!active) return;
+        const list = Array.isArray(dynamicVenues) ? dynamicVenues : [];
+        if (list.length > 0) {
+          setAllVenues(list);
+        }
+
+        let match = venueParam ? findVenueMatch(list, venueParam) : null;
+        if (!match && venueParam) {
+          try {
+            match = await fetchVenueByIdOrName(venueParam);
+          } catch (_) {
+            match = null;
+          }
+        }
+        if (!match && !venueParam) {
+          const clsVenueId = selectedClassRef.current?.venue?.id || selectedClassRef.current?.venueId;
+          match = (clsVenueId && findVenueMatch(list, clsVenueId)) || list[0] || null;
+        }
+
+        if (active && match) {
+          matchedVenueRef.current = match;
+          setVenue((prev) => normalizeVenue(match, selectedClassRef.current, classIdParam) || prev);
+        }
+      })
+      .catch((err) => console.warn('Could not load dynamic venues in Waitinglist:', err));
+
+    const classPromise = classIdParam
+      ? fetchClassById(classIdParam)
+          .then((cls) => {
+            if (!active || !cls) return;
             selectedClassRef.current = cls;
             setSelectedClass(cls);
-            setVenue((prev) => normalizeVenue(prev, cls) || prev);
-          }
-        })
-        .catch((err) => console.warn('Could not load class by ID in Waitinglist:', err));
-    }
+            setVenue((prev) =>
+              normalizeVenue(matchedVenueRef.current || prev, cls, classIdParam) || prev
+            );
+          })
+          .catch((err) => console.warn('Could not load class by ID in Waitinglist:', err))
+      : Promise.resolve();
+
+    Promise.allSettled([venuesPromise, classPromise]).finally(() => {
+      if (active) {
+        setIsLoadingVenue(false);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
   }, [venueParam, classIdParam]);
 
   const nearbyVenues = useMemo(() => {
@@ -203,16 +250,26 @@ const Waitinglist = () => {
           openClasses[0];
 
         const vLat = v.lat != null ? Number(v.lat) : (v.latitude != null ? Number(v.latitude) : null);
-        const vLng = v.lng != null ? Number(v.longitude) : (v.longitude != null ? Number(v.longitude) : null);
-        const dist =
-          curLat && curLng && vLat && vLng
-            ? getDistanceMiles(curLat, curLng, vLat, vLng)
-            : v.distanceMiles != null && Number.isFinite(Number(v.distanceMiles))
-            ? Number(v.distanceMiles)
-            : null;
+        const vLng = v.lng != null ? Number(v.lng) : (v.longitude != null ? Number(v.longitude) : null);
+        const hasCoords =
+          curLat != null &&
+          curLng != null &&
+          vLat != null &&
+          vLng != null &&
+          Number.isFinite(curLat) &&
+          Number.isFinite(curLng) &&
+          Number.isFinite(vLat) &&
+          Number.isFinite(vLng);
+        const dist = hasCoords
+          ? getDistanceMiles(curLat, curLng, vLat, vLng)
+          : v.distanceMiles != null && Number.isFinite(Number(v.distanceMiles))
+          ? Number(v.distanceMiles)
+          : null;
 
-        const shortDay = (bestClass?.day || v.primaryDay || '').slice(0, 3);
-        const slot = bestClass ? `${shortDay} ${bestClass.time || ''}`.trim() : '';
+        const rawBestDay = pickText(bestClass?.day, v.primaryDay);
+        const shortDay = getShortDay(rawBestDay);
+        const bestTime = formatClassTimeRange(bestClass) || pickText(bestClass?.time);
+        const slot = bestClass ? [shortDay, bestTime].filter(Boolean).join(' ') : '';
 
         return {
           id: v.venueId || v.id,
@@ -239,7 +296,14 @@ const Waitinglist = () => {
   return (
     <div className="waitinglist-page-container">
       <main className="w-full overflow-x-hidden">
-        {confirmed ? (
+        {isLoadingVenue ? (
+          <div className="min-h-[60vh] bg-[#F6F8FC] flex flex-col items-center justify-center p-6 text-center">
+            <Loader2 className="w-8 h-8 text-[#042C89] animate-spin mb-3" />
+            <p className="poppins text-[#042C89] text-sm font-semibold">
+              Loading class waiting list...
+            </p>
+          </div>
+        ) : confirmed ? (
           <WaitingListConfirmed
             {...confirmed}
             nearby={nearbyVenues}
@@ -254,9 +318,18 @@ const Waitinglist = () => {
           />
         ) : (
           <WhoJoining
-            venue={venue}
+            venue={venue || undefined}
             selectedClass={selectedClass}
             onComplete={setConfirmed}
+            onTrial={(alt) => {
+              const targetVenue = alt?.venueId || alt?.id || '';
+              const cId = alt?.classId ? `&classId=${encodeURIComponent(alt.classId)}` : '';
+              if (targetVenue) {
+                navigate(`/book-trial?venue=${encodeURIComponent(targetVenue)}${cId}`);
+              } else {
+                navigate('/find-a-class');
+              }
+            }}
             onExit={() => navigate('/find-a-class')}
           />
         )}

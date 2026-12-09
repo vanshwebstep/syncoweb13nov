@@ -121,15 +121,19 @@ const WaitingListConfirmed = ({
   onManage,
   whatsappUrl = "https://wa.me/442072052723",
 }) => {
+  const safeVenue = venue || DEFAULT_VENUE;
+  const safeKids = Array.isArray(kids) && kids.length ? kids : DEFAULT_KIDS;
+
   /* ----- children ----- */
-  const kidList = (kids.length ? kids : DEFAULT_KIDS).map((c) => {
+  const kidList = safeKids.map((c) => {
     const group = c.group || groupFor(calcAge(c.dd, c.mm, c.yyyy));
-    const slotTime = c.slotText || (group && venue.slots?.[group]) || venue.time || "";
+    const slotTime = c.slotText || (group && safeVenue.slots?.[group]) || safeVenue.time || "";
+    const dayPrefix = c.shortDay || safeVenue.shortDay || "";
     return {
       name: (c.firstName || "").trim(),
       ageGroup: c.ageGroup || groupToYears(group),
       slot: slotTime
-        ? [venue.shortDay, slotTime].filter(Boolean).join(" ")
+        ? [dayPrefix, slotTime].filter(Boolean).join(" ")
         : "",
     };
   });
@@ -146,9 +150,9 @@ const WaitingListConfirmed = ({
   const firstAgeGroup = kidList[0]?.ageGroup || "";
   const nearbyList =
     nearby ||
-    venue.nearby ||
-    (venue.alternative
-      ? [{ name: venue.alternative.name, slot: venue.alternative.day, ageGroup: firstAgeGroup }]
+    safeVenue.nearby ||
+    (safeVenue.alternative
+      ? [{ name: safeVenue.alternative.name, slot: safeVenue.alternative.day, ageGroup: firstAgeGroup }]
       : []);
 
   const steps = [
@@ -250,9 +254,11 @@ const WaitingListConfirmed = ({
                 </span>
                 <div className="min-w-0">
                   <h3 className="poppins text-[#042C89] font-bold text-[16px] sm:text-[20px] leading-tight">
-                    {venue.name}
+                    {safeVenue.name}
                   </h3>
-                  <p className="poppins text-[#797A88] text-[12px] sm:text-[13px] mb-1.5 sm:mb-2">{venue.address}</p>
+                  {safeVenue.address && (
+                    <p className="poppins text-[#797A88] text-[12px] sm:text-[13px] mb-1.5 sm:mb-2">{safeVenue.address}</p>
+                  )}
                   <div className="space-y-1 sm:mb-2">
                     {kidList.map((k, i) => (
                       <p

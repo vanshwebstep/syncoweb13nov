@@ -2,7 +2,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { Container } from "../../../components/common/Container";
 import { useToast } from "../../../components/common/Toaster";
-import { loginParent } from "../../../services/venueService";
+import { loginParent, PARENT_PORTAL_URL } from "../../../services/venueService";
 
 const BASE = "https://webstepdev.com/demo/syncoWebsiteImages/waitinglist";
 const IMG = {
@@ -125,7 +125,7 @@ export function OfferPage({ data: propData, onLogin, onKeep, onRemove, onForgot 
     if (onKeep) {
       onKeep();
     } else {
-      toast.info(`Moved ${childName} to the back of the queue. We'll text you when the next space opens.`);
+      (toast.info || toast.success)(`Moved ${childName} to the back of the queue. We'll text you when the next space opens.`);
       navigate(`/waiting-list/offer-expired?child=${encodeURIComponent(childName)}&venue=${encodeURIComponent(venueName)}`);
     }
   };
@@ -134,7 +134,7 @@ export function OfferPage({ data: propData, onLogin, onKeep, onRemove, onForgot 
     if (onRemove) {
       onRemove();
     } else {
-      toast.info(`${childName} has been removed from the waiting list.`);
+      (toast.info || toast.success)(`${childName} has been removed from the waiting list.`);
       navigate('/find-a-class');
     }
   };
@@ -268,7 +268,13 @@ export function OfferPage({ data: propData, onLogin, onKeep, onRemove, onForgot 
                 <div className="text-right mb-5">
                   <button
                     type="button"
-                    onClick={() => onForgot?.()}
+                    onClick={() => {
+                      if (onForgot) {
+                        onForgot();
+                      } else {
+                        window.open(`${PARENT_PORTAL_URL}/auth/forgot-password`, '_blank', 'noopener,noreferrer');
+                      }
+                    }}
                     className="poppins text-[#00A6E3] text-[12px] sm:text-[13px] font-bold hover:underline cursor-pointer"
                   >
                     Forgot password?

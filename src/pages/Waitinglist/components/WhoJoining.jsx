@@ -79,15 +79,25 @@ const emptyChild = () => ({
   yyyy: "",
   gender: "",
   needs: "",
+  medicalDetails: "",
 });
 
 function calcAge(d, m, y) {
-  if (!d || !m || y.length !== 4) return null;
-  const dt = new Date(+y, +m - 1, +d);
+  const dStr = String(d || "").trim();
+  const mStr = String(m || "").trim();
+  const yStr = String(y || "").trim();
+  if (!dStr || !mStr || yStr.length !== 4) return null;
+  const day = Number(dStr);
+  const month = Number(mStr);
+  const year = Number(yStr);
+  if (!day || !month || !year || year < 1900 || month < 1 || month > 12 || day < 1 || day > 31) {
+    return null;
+  }
+  const dt = new Date(year, month - 1, day);
   if (
-    dt.getFullYear() !== +y ||
-    dt.getMonth() !== +m - 1 ||
-    dt.getDate() !== +d ||
+    dt.getFullYear() !== year ||
+    dt.getMonth() !== month - 1 ||
+    dt.getDate() !== day ||
     dt > new Date()
   )
     return null;
@@ -95,6 +105,7 @@ function calcAge(d, m, y) {
   let age = now.getFullYear() - dt.getFullYear();
   const md = now.getMonth() - dt.getMonth();
   if (md < 0 || (md === 0 && now.getDate() < dt.getDate())) age--;
+  if (age < 0 || age > 25) return null;
   return age;
 }
 
@@ -211,11 +222,12 @@ function Progress({ step, pct }) {
 }
 
 function WaitingPill({ venue, className = "inline-flex" }) {
-  const dayTime = [venue.shortDay, venue.time].filter(Boolean).join(" ");
+  const safeVenue = venue || DEFAULT_VENUE;
+  const dayTime = [safeVenue.shortDay, safeVenue.time].filter(Boolean).join(" ");
   return (
     <span className={`poppins ${className} items-center gap-1.5 bg-[#FFF4E0] text-[#9A5B00] text-[12px] font-semibold px-3 py-1.5 rounded-full mb-6 sm:mb-8`}>
       <ClockIcon size={12} tone="brown" />
-      {[ "Waiting list", venue.name, dayTime ].filter(Boolean).join(" · ")}
+      {[ "Waiting list", safeVenue.name, dayTime ].filter(Boolean).join(" · ")}
     </span>
   );
 }
@@ -388,20 +400,21 @@ function StepWhoJoining({ venue, count, setCount, onNext, onBack, onOpenLogin })
 
 /* ---------- STEP 2: Tell us about your child ---------- */
 function StepChild({ venue, selectedClass = null, child, update, index, total, onNext, onBack, onTrial }) {
-  const name = child.firstName.trim();
+  const safeVenue = venue || DEFAULT_VENUE;
+  const name = (child.firstName || "").trim();
   const age = calcAge(child.dd, child.mm, child.yyyy);
   const group = groupFor(age);
-  const venueClasses = getVenueClassesList(venue, selectedClass);
-  const preferredId = selectedClass?.classId || selectedClass?.id || venue?.selectedClassId || null;
+  const venueClasses = getVenueClassesList(safeVenue, selectedClass);
+  const preferredId = selectedClass?.classId || selectedClass?.id || safeVenue?.selectedClassId || null;
   const matchedClass = age != null ? findMatchingClassForAge(venueClasses, age, preferredId) : null;
   const slot = matchedClass
     ? (matchedClass.formattedTime || formatClassTimeRange(matchedClass))
-    : (group && venue.slots ? venue.slots[group] : null);
-  const dayLabel = matchedClass?.shortDay || venue.shortDay || '';
+    : (group && safeVenue.slots ? safeVenue.slots[group] : null);
+  const dayLabel = matchedClass?.shortDay || safeVenue.shortDay || '';
   const ageLabel = matchedClass ? getClassAgeLabel(matchedClass) : groupToYears(group);
   const availableSummary = formatVenueClassesSummary(venueClasses);
   const hasVenueClasses = venueClasses.length > 0;
-  const dobComplete = child.dd && child.mm && child.yyyy.length === 4;
+  const dobComplete = Boolean(child.dd && child.mm && String(child.yyyy || "").length === 4);
   const pron = child.gender === "Boy" ? "he" : child.gender === "Girl" ? "she" : "they";
   const who = name || "Your child";
 
@@ -422,8 +435,16 @@ function StepChild({ venue, selectedClass = null, child, update, index, total, o
     <>
       <StepTop onBack={onBack} label="About 1 min" />
       <Progress step={2} />
-      <WaitingPill venue={venue} />
-      <Heading line1="Tell us about" line2={total > 1 ? `your child.` : "your child."} />
+      <WaitingPill venue={safeVenue} />
+      <Heading
+        line1={index === 0 ? "Tell us about" : "And your"}
+        line2={index === 0 ? "your child." : index === 1 ? "second child?" : `child ${index + 1}?`}
+      />
+      {total > 1 && (
+        <p className="poppins text-[#797A88] text-[13px] font-bold -mt-1 mb-4">
+          Child {index + 1} of {total}
+        </p>
+      )}
       <div className="mb-5 sm:mb-7" />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-5">
@@ -459,7 +480,7 @@ function StepChild({ venue, selectedClass = null, child, update, index, total, o
                 </>
               ) : hasVenueClasses ? (
                 <>
-                  Sorry, {venue.name} doesn’t have a class for age {age}.
+                  Sorry, {safeVenue.name} doesn’t have a class for age {age}.
                   {availableSummary && (
                     <>
                       <br />
@@ -475,11 +496,11 @@ function StepChild({ venue, selectedClass = null, child, update, index, total, o
         )}
       </div>
 
-      {group && venue.alternative && (
+      {group && safeVenue.alternative && (
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2 bg-[#E7FAF2] rounded-[12px] px-4 py-3 sm:py-3.5 mb-5 sm:mb-7">
           <span className="poppins text-[#067A4B] text-[11px] sm:text-[14px] font-bold">
-            Good news: {venue.alternative.name} has a {group} space
-            <span className="hidden sm:inline"> on {venue.alternative.day}.</span>
+            Good news: {safeVenue.alternative.name} has a {group} space
+            <span className="hidden sm:inline"> on {safeVenue.alternative.day}.</span>
           </span>
           <button
             type="button"
@@ -505,11 +526,28 @@ function StepChild({ venue, selectedClass = null, child, update, index, total, o
             <label className={labelClass}>Any medical or additional needs?</label>
             <div className="grid grid-cols-2 gap-3">
               {["No", "Yes"].map((v) => (
-                <Chip key={v} label={v} selected={child.needs === v} onClick={() => update({ needs: v })} />
+                <Chip
+                  key={v}
+                  label={v}
+                  selected={child.needs === v}
+                  onClick={() => update({ needs: v, ...(v === "No" ? { medicalDetails: "" } : {}) })}
+                />
               ))}
             </div>
           </div>
         </div>
+        {child.needs === "Yes" && (
+          <div className="mt-4">
+            <label className={labelClass}>Medical or additional needs details (optional)</label>
+            <input
+              type="text"
+              placeholder="e.g. asthma inhaler, allergies, or support needs"
+              value={child.medicalDetails || ""}
+              onChange={(e) => update({ medicalDetails: e.target.value })}
+              className={inputClass}
+            />
+          </div>
+        )}
       </div>
 
       <NavButtons
@@ -635,6 +673,7 @@ function StepJoin({
   onEdit,
   isSubmitting
 }) {
+  const safeVenue = venue || DEFAULT_VENUE;
   const [mode, setMode] = useState(() => {
     if (accountStatus?.checked) {
       return accountStatus.exists ? 'login' : 'register';
@@ -654,8 +693,15 @@ function StepJoin({
       setMode(accountStatus.exists ? 'login' : 'register');
       if (accountStatus.parentInfo) setExistingParentInfo(accountStatus.parentInfo);
       if (accountStatus.email) setEmail(accountStatus.email);
+      setError('');
     }
   }, [accountStatus]);
+
+  const isVerifiedExistingEmail = Boolean(
+    accountStatus?.exists &&
+    accountStatus?.email &&
+    email.trim().toLowerCase() === accountStatus.email.trim().toLowerCase()
+  );
 
   const handleEmailChange = (val) => {
     setEmail(val);
@@ -667,6 +713,10 @@ function StepJoin({
     e?.preventDefault();
     if (isSubmitting) return;
 
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
+      setError('Please enter a valid email address');
+      return;
+    }
     if (!password) {
       setError('Please enter your password');
       return;
@@ -684,7 +734,7 @@ function StepJoin({
       });
     } catch (err) {
       console.error('Waiting list submit error:', err);
-      setError(err.message || 'Incorrect password. Please try again.');
+      setError(err?.message || 'Incorrect password. Please try again.');
     }
   };
 
@@ -706,13 +756,18 @@ function StepJoin({
     }
 
     setError('');
-    await onSubmit?.({
-      email: email.trim(),
-      password,
-      firstName: parent.firstName?.trim() || '',
-      lastName: parent.lastName?.trim() || '',
-      isExistingAccount: false
-    });
+    try {
+      await onSubmit?.({
+        email: email.trim(),
+        password,
+        firstName: parent.firstName?.trim() || '',
+        lastName: parent.lastName?.trim() || '',
+        isExistingAccount: false
+      });
+    } catch (err) {
+      console.error('Waiting list register submit error:', err);
+      setError(err?.message || 'Unable to join the waiting list. Please try again.');
+    }
   };
 
   const MobileSummary = (
@@ -724,25 +779,28 @@ function StepJoin({
         </button>
       </div>
       <h3 className="poppins text-white font-bold text-[16px] leading-tight mb-1.5">
-        {venue.name} · {venue.day}
+        {safeVenue.name}{safeVenue.day ? ` · ${safeVenue.day}` : ""}
       </h3>
-      <p className="poppins text-[#C9D3F0] text-[12px] inline-flex items-center gap-1.5">
-        <PinIcon size={12} />
-        {venue.address}
-      </p>
+      {safeVenue.address && (
+        <p className="poppins text-[#C9D3F0] text-[12px] inline-flex items-center gap-1.5">
+          <PinIcon size={12} />
+          {safeVenue.address}
+        </p>
+      )}
       <div className="border-t border-white/15 mt-3 pt-3 space-y-2">
         {kids.map((c, i) => {
           const age = calcAge(c.dd, c.mm, c.yyyy);
           const g = groupFor(age);
-          const slotText = c.slotText || (g ? venue.slots?.[g] : "");
+          const slotText = c.slotText || (g ? safeVenue.slots?.[g] : "");
           const label = c.ageGroup || (g ? groupToYears(g) : "");
+          const dayShort = c.shortDay || safeVenue.shortDay;
           return (
             <p key={i} className="poppins text-white text-[12px] font-semibold flex items-center gap-2">
               <UserIcon size={13} />
               <span>
-                {c.firstName.trim() || `Child ${i + 1}`}
+                {(c.firstName || "").trim() || `Child ${i + 1}`}
                 {label ? ` · ${label}` : ""}
-                {slotText ? ` · ${[venue.shortDay, slotText].filter(Boolean).join(" ")}` : ""}
+                {slotText ? ` · ${[dayShort, slotText].filter(Boolean).join(" ")}` : ""}
               </span>
             </p>
           );
@@ -808,12 +866,19 @@ function StepJoin({
             <input
               type="email"
               value={email}
-              readOnly
-              className={`${inputClass} bg-[#F6F8FC] text-[#475569] cursor-not-allowed`}
+              onChange={(e) => handleEmailChange(e.target.value)}
+              readOnly={isVerifiedExistingEmail}
+              className={
+                isVerifiedExistingEmail
+                  ? `${inputClass} bg-[#F6F8FC] text-[#475569] cursor-not-allowed`
+                  : inputClass
+              }
             />
-            <span className="poppins text-[#797A88] text-[11px] block mt-1.5">
-              Verified existing parent account
-            </span>
+            {isVerifiedExistingEmail && (
+              <span className="poppins text-[#797A88] text-[11px] block mt-1.5">
+                Verified existing parent account
+              </span>
+            )}
           </div>
 
           <div>
@@ -1086,6 +1151,7 @@ function StepJoin({
 
 /* ---------- Right: Summary (desktop only) ---------- */
 function SummaryCard({ venue, count, kids, showChildren, onChange }) {
+  const safeVenue = venue || DEFAULT_VENUE;
   return (
     <aside className="hidden lg:block w-full lg:w-[360px] lg:shrink-0">
       <div className="bg-white rounded-[22px] overflow-hidden shadow-[0_10px_30px_rgba(4,44,137,0.08)] border border-[#E6EAF3]">
@@ -1097,12 +1163,14 @@ function SummaryCard({ venue, count, kids, showChildren, onChange }) {
             </button>
           </div>
           <h3 className="poppins text-white font-bold text-[20px] leading-tight mb-2">
-            {venue.name} · {venue.day}
+            {safeVenue.name}{safeVenue.day ? ` · ${safeVenue.day}` : ""}
           </h3>
-          <p className="poppins text-[#C9D3F0] text-[13px] inline-flex items-center gap-1.5">
-            <PinIcon size={13} />
-            {venue.address}
-          </p>
+          {safeVenue.address && (
+            <p className="poppins text-[#C9D3F0] text-[13px] inline-flex items-center gap-1.5">
+              <PinIcon size={13} />
+              {safeVenue.address}
+            </p>
+          )}
         </div>
 
         <div className="px-6 py-5">
@@ -1111,16 +1179,17 @@ function SummaryCard({ venue, count, kids, showChildren, onChange }) {
               kids.map((c, i) => {
                 const age = calcAge(c.dd, c.mm, c.yyyy);
                 const g = groupFor(age);
-                const slotText = c.slotText || (g ? venue.slots?.[g] : "");
+                const slotText = c.slotText || (g ? safeVenue.slots?.[g] : "");
                 const label = c.ageGroup || (g ? groupToYears(g) : "");
+                const dayShort = c.shortDay || safeVenue.shortDay;
                 const subText = label
-                  ? [label, [venue.shortDay, slotText].filter(Boolean).join(" ")].filter(Boolean).join(" · ")
+                  ? [label, [dayShort, slotText].filter(Boolean).join(" ")].filter(Boolean).join(" · ")
                   : "Details next";
                 return (
                   <div key={i} className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <span className="w-[30px] h-[30px] rounded-full bg-[#00A6E3] text-white poppins font-bold text-[13px] flex items-center justify-center shrink-0">
-                        {(c.firstName.trim()[0] || "?").toUpperCase()}
+                        {((c.firstName || "").trim()[0] || "?").toUpperCase()}
                       </span>
                       <div className="min-w-0">
                         <p className="poppins text-[#34353B] text-[14px] font-bold leading-tight truncate">
@@ -1173,7 +1242,7 @@ function SummaryCard({ venue, count, kids, showChildren, onChange }) {
           <WhatsAppIcon size={14} />
           Questions? WhatsApp us
         </span>
-        <span className="poppins text-[#797A88] text-[13px]">{venue.phone}</span>
+        <span className="poppins text-[#797A88] text-[13px]">{safeVenue.phone}</span>
       </div>
     </aside>
   );
@@ -1181,6 +1250,7 @@ function SummaryCard({ venue, count, kids, showChildren, onChange }) {
 
 /* ---------- Main ---------- */
 const WhoJoining = ({ venue = DEFAULT_VENUE, selectedClass = null, onExit, onTrial, onLogin, onSubmit, onComplete }) => {
+  const safeVenue = venue || DEFAULT_VENUE;
   const toast = useToast();
   const [step, setStep] = useState(1);
   const [count, setCount] = useState(1);
@@ -1190,6 +1260,7 @@ const WhoJoining = ({ venue = DEFAULT_VENUE, selectedClass = null, onExit, onTri
     firstName: "",
     lastName: "",
     email: "",
+    dialCode: "44",
     phone: "",
     relation: "",
     heard: "",
@@ -1222,13 +1293,13 @@ const WhoJoining = ({ venue = DEFAULT_VENUE, selectedClass = null, onExit, onTri
   };
 
   const fromStep2 = ({ age, group, matchedClass, hasAvailableSlot, availableSummary }) => {
-    const c = kids[childIdx];
+    const c = kids[childIdx] || emptyChild();
     if (!c.firstName.trim() || !c.lastName.trim()) return toast.error("Please enter the child’s first and last name.");
     if (age == null) return toast.error("Please enter a valid date of birth.");
     if (!hasAvailableSlot) {
       return toast.error(
         availableSummary
-          ? `Sorry, ${venue.name} doesn’t have a class for age ${age}. Available: ${availableSummary}`
+          ? `Sorry, ${safeVenue.name} doesn’t have a class for age ${age}. Available: ${availableSummary}`
           : `Sorry, we don’t have a waiting list for age ${age} yet.`
       );
     }
@@ -1239,7 +1310,15 @@ const WhoJoining = ({ venue = DEFAULT_VENUE, selectedClass = null, onExit, onTri
       updateChild({
         classScheduleId: matchedClass.classId || matchedClass.id,
         ageGroup: matchedClass.ageLabel || getClassAgeLabel(matchedClass),
-        slotText: matchedClass.formattedTime || formatClassTimeRange(matchedClass)
+        slotText: matchedClass.formattedTime || formatClassTimeRange(matchedClass),
+        shortDay: matchedClass.shortDay || safeVenue.shortDay || ''
+      });
+    } else {
+      updateChild({
+        classScheduleId: null,
+        ageGroup: group ? groupToYears(group) : '',
+        slotText: group && safeVenue.slots ? safeVenue.slots[group] || '' : '',
+        shortDay: safeVenue.shortDay || ''
       });
     }
 
@@ -1253,7 +1332,7 @@ const WhoJoining = ({ venue = DEFAULT_VENUE, selectedClass = null, onExit, onTri
   const fromStep3 = async () => {
     const { firstName, lastName, email, phone, relation, heard } = parent;
     if (!firstName.trim() || !lastName.trim()) return toast.error("Please enter your first and last name.");
-    if (!/^\S+@\S+\.\S+$/.test(email)) return toast.error("Please enter a valid email address.");
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return toast.error("Please enter a valid email address.");
     if (phone.replace(/\D/g, "").length < 9) return toast.error("Please enter a valid mobile number.");
     if (!relation) return toast.error("Please select your relationship to the child.");
     if (!heard) return toast.error("Please tell us how you heard about us.");
@@ -1281,24 +1360,27 @@ const WhoJoining = ({ venue = DEFAULT_VENUE, selectedClass = null, onExit, onTri
   const fromStep4 = async (authData) => {
     setIsSubmitting(true);
     try {
-      const venueId = Number(venue?.venueId || venue?.id) || 5;
+      const venueId = Number(safeVenue?.venueId || safeVenue?.id) || 5;
       const totalStudents = kids.length;
 
-      const venueClasses = getVenueClassesList(venue, selectedClass);
-      const preferredId = selectedClass?.classId || selectedClass?.id || venue?.selectedClassId || null;
+      const venueClasses = getVenueClassesList(safeVenue, selectedClass);
+      const preferredId = selectedClass?.classId || selectedClass?.id || safeVenue?.selectedClassId || null;
 
       const students = kids.map((c) => {
-        const age = calcAge(c.dd, c.mm, c.yyyy) || 6;
+        const age = calcAge(c.dd, c.mm, c.yyyy) ?? 6;
         const matched = findMatchingClassForAge(venueClasses, age, preferredId);
-        const clsId =
+        const rawClsId =
           c.classScheduleId ||
           matched?.classId ||
           matched?.id ||
           selectedClass?.classId ||
           selectedClass?.id ||
           venueClasses[0]?.classId ||
-          venue?.schedule?.classes?.[0]?.classId ||
+          safeVenue?.schedule?.classes?.[0]?.classId ||
+          safeVenue?.selectedClassId ||
           0;
+        const parsedClsId = Number(rawClsId);
+        const classScheduleId = Number.isFinite(parsedClsId) ? parsedClsId : 0;
 
         let gender = 'male';
         if (c.gender) {
@@ -1310,21 +1392,32 @@ const WhoJoining = ({ venue = DEFAULT_VENUE, selectedClass = null, onExit, onTri
         const dd = String(c.dd || '01').padStart(2, '0');
         const yyyy = c.yyyy || '2019';
 
+        const medicalInformation =
+          c.needs === 'Yes'
+            ? (c.medicalDetails?.trim() || 'Yes')
+            : (c.needs?.trim() || 'NA');
+
         return {
           studentFirstName: c.firstName.trim() || 'Child',
           studentLastName: c.lastName.trim() || parent.lastName.trim() || 'Student',
           dateOfBirth: `${yyyy}-${mm}-${dd}`,
           age,
           gender,
-          medicalInformation: c.needs?.trim() || 'NA',
-          classScheduleId: Number(clsId)
+          medicalInformation,
+          classScheduleId
         };
       });
 
-      let phone = (parent.phone || '').trim();
-      const dial = parent.dialCode || '44';
-      if (!phone.startsWith('+')) {
-        let digits = phone.replace(/\D/g, '');
+      const rawPhone = (parent.phone || '').trim();
+      let dial = parent.dialCode || '44';
+      let phone = '';
+      if (rawPhone.startsWith('+')) {
+        const cleanDigits = rawPhone.slice(1).replace(/\D/g, '');
+        phone = `+${cleanDigits}`;
+        const matchedDial = ['353', '971', '44', '91', '61', '1'].find((code) => cleanDigits.startsWith(code));
+        if (matchedDial) dial = matchedDial;
+      } else {
+        let digits = rawPhone.replace(/\D/g, '');
         if (digits.startsWith('0')) {
           digits = digits.slice(1);
         } else if (digits.startsWith(dial) && digits.length > 10) {
@@ -1348,7 +1441,7 @@ const WhoJoining = ({ venue = DEFAULT_VENUE, selectedClass = null, onExit, onTri
           parentLastName: resolvedLastName,
           parentEmail: resolvedEmail,
           parentPhoneNumber: phone,
-          dialCode: phone.startsWith('+91') ? '91' : '44',
+          dialCode: dial,
           relationToChild: relation,
           interestReason: "To build my child's confidence",
           interestReasonOther: "NA",
@@ -1378,21 +1471,24 @@ const WhoJoining = ({ venue = DEFAULT_VENUE, selectedClass = null, onExit, onTri
       console.log('Submitting waiting list payload:', payload);
       let result;
       if (onSubmit) {
-        result = await onSubmit({ venue, children: kids, parent, account: { email: resolvedEmail, password: resolvedPassword }, payload });
+        result = await onSubmit({ venue: safeVenue, children: kids, parent, account: { email: resolvedEmail, password: resolvedPassword }, payload });
       } else {
         result = await createWaitingListBooking(payload);
       }
       console.log('Waiting list response:', result);
 
-      if (result?.token) {
+      const token = result?.token || result?.data?.token || result?.data?.accessToken;
+      if (token) {
         try {
-          localStorage.setItem('parent_token', result.token);
+          localStorage.setItem('token', token);
+          localStorage.setItem('parentToken', token);
+          localStorage.setItem('parent_token', token);
         } catch (e) {}
       }
 
       toast.success("You’re on the waiting list!");
       onComplete?.({
-        venue,
+        venue: safeVenue,
         kids,
         parent: {
           ...parent,
@@ -1430,7 +1526,7 @@ const WhoJoining = ({ venue = DEFAULT_VENUE, selectedClass = null, onExit, onTri
           <div className="w-full lg:flex-1 lg:min-w-0 text-left">
             {step === 1 && (
               <StepWhoJoining
-                venue={venue}
+                venue={safeVenue}
                 count={count}
                 setCount={setCount}
                 onNext={fromStep1}
@@ -1445,21 +1541,21 @@ const WhoJoining = ({ venue = DEFAULT_VENUE, selectedClass = null, onExit, onTri
             {step === 2 && (
               <StepChild
                 key={childIdx}
-                venue={venue}
+                venue={safeVenue}
                 selectedClass={selectedClass}
-                child={kids[childIdx]}
+                child={kids[childIdx] || emptyChild()}
                 update={updateChild}
                 index={childIdx}
                 total={total}
                 onNext={fromStep2}
                 onBack={goBack}
-                onTrial={() => onTrial?.(kids[childIdx])}
+                onTrial={() => onTrial?.(safeVenue.alternative)}
               />
             )}
 
             {step === 3 && (
               <StepParent
-                venue={venue}
+                venue={safeVenue}
                 parent={parent}
                 update={updateParent}
                 childName={kids[0]?.firstName.trim()}
@@ -1471,7 +1567,7 @@ const WhoJoining = ({ venue = DEFAULT_VENUE, selectedClass = null, onExit, onTri
 
             {step === 4 && (
               <StepJoin
-                venue={venue}
+                venue={safeVenue}
                 kids={kids}
                 childName={kids[0]?.firstName.trim()}
                 parent={parent}
@@ -1490,7 +1586,7 @@ const WhoJoining = ({ venue = DEFAULT_VENUE, selectedClass = null, onExit, onTri
 
           {/* RIGHT (desktop only) */}
           <SummaryCard
-            venue={venue}
+            venue={safeVenue}
             count={count}
             kids={kids}
             showChildren={step >= 3}

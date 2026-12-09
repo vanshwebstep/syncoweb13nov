@@ -61,7 +61,7 @@ export function parseClassAgeRange(clsOrStr, fallbackLevel = '') {
   }
 
   const candidates = isObj
-    ? [clsOrStr.ageSimple, clsOrStr.ages, clsOrStr.className, clsOrStr.ageGroup]
+    ? [clsOrStr.ageSimple, clsOrStr.ages, clsOrStr.className, clsOrStr.ageGroup, clsOrStr.level]
     : [clsOrStr];
 
   for (const raw of candidates) {
@@ -234,6 +234,9 @@ export function getVenueClassesList(venue, selectedClass = null) {
 
   if (Array.isArray(selectedClass?.venueClasses)) {
     selectedClass.venueClasses.forEach((c) => pushRaw(c));
+  }
+  if (Array.isArray(venue?.venueClasses)) {
+    venue.venueClasses.forEach((c) => pushRaw(c));
   }
   if (Array.isArray(venue?.schedule?.classes)) {
     venue.schedule.classes.forEach((c) => pushRaw(c, venue?.schedule?.day));
