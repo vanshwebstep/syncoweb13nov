@@ -16,7 +16,7 @@ const STEPS = [
 
 export function Section5() {
   return (
-    <section className="relative z-0 w-full overflow-hidden pt-8 pb-10 sm:py-16 lg:py-20">
+    <section className="relative z-0 w-full overflow-hidden pt-8 pb-10 sm:py-16 lg:py-16">
       {/* Background (sea) */}
       <img
         src={mapbg}
@@ -97,11 +97,12 @@ export function Section5() {
           </div>
 
           {/* ===== Right: Map (desktop only) ===== */}
-          <div className="hidden lg:flex lg:col-span-5 justify-end">
+          {/* Column same rahega, image column se bahar (right side) overflow karegi => text safe */}
+          <div className="hidden lg:flex lg:col-span-5 justify-end items-center relative">
             <img
               src={rioMapImg}
               alt="Road to Rio Map illustration"
-              className="w-full max-w-[560px] h-auto object-contain drop-shadow-2xl select-none"
+              className="h-auto object-contain drop-shadow-2xl select-none shrink-0 lg:w-[620px] xl:w-[620px] 2xl:w-[620px] lg:max-w-none lg:-mr-16 xl:-mr-24 2xl:-mr-32"
             />
           </div>
         </div>

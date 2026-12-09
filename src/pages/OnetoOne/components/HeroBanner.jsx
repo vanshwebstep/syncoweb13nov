@@ -71,7 +71,7 @@ export function HeroBanner() {
       <path
         d="M2 11 C 70 3, 190 2, 298 7"
         stroke="#FFFFFF"
-        strokeWidth="4"
+        strokeWidth="6"
         strokeLinecap="round"
         vectorEffect="non-scaling-stroke"
       />

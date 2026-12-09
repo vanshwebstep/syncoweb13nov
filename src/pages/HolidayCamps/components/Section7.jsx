@@ -5,7 +5,7 @@ import imgLearn from 'https://webstepdev.com/demo/syncoWebsiteImages/tech1.png';
 import imgMaster from 'https://webstepdev.com/demo/syncoWebsiteImages/tech2.png';
 import imgTest from 'https://webstepdev.com/demo/syncoWebsiteImages/tech3.png';
 import imgPlay from 'https://webstepdev.com/demo/syncoWebsiteImages/tech4.png';
-import texture from 'https://webstepdev.com/demo/syncoWebsiteImages/legalpage/hero.svg';
+import texture from 'https://webstepdev.com/demo/syncoWebsiteImages/blog/hero.png';
 const BASE = 'https://webstepdev.com/demo/syncoWebsiteImages';
 
 // Corner swoosh SVGs
